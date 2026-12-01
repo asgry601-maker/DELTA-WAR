@@ -133,3 +133,12 @@ The maritime route planner is now connected to individual military vessels:
 The maritime engine validates the complete proposed route before changing the vessel's current route. If validation fails, the vessel keeps its previous route. If validation succeeds, its progress resets to the first waypoint and movement begins immediately. Commercial and civilian vessels remain on their automatic shipping lanes and cannot receive manual route orders.
 
 A headless engine test confirmed that route assignment updates the vessel path, the vessel moves along the newly assigned path, a land-crossing route is rejected, and a rejected route leaves the previous valid path intact. Browser interaction and rendering still require a local PC test.
+
+
+### Queued military route changes (no teleporting)
+
+When a new manual order is confirmed while a military vessel is already moving, the active route is not replaced immediately. The vessel completes its current route to its original final waypoint, then automatically continues from that exact endpoint onto the newly assigned route. The newly assigned route is anchored at the active route's final waypoint; its first clicked point is treated as the requested origin, and subsequent waypoints define the onward path. This preserves intermediate water waypoints while preventing the vessel from spawning at a new location.
+
+If the vessel is idle, a new order starts from its current geographic position and proceeds through the new route's subsequent waypoints. The UI reports when an order is queued behind the current voyage. Route validation happens before the pending order is stored, so invalid water paths do not overwrite a valid queued order.
+
+Engine simulation checks passed for: no position/path jump when the order is issued, completion at the old destination, handoff at that exact point, and continued movement toward the new destination.
