@@ -91,6 +91,7 @@
   const landPolygonRegistry = window.DeltaWarLandPolygons.create();
   let landBoundaryObject = null;
   let selectedAdmin1Id = null;
+  let selectedLandHex = null;
   let adminLoadRequestId = 0;
   let selectedLandPolygonId = null;
   let selectedCountryId = null;
@@ -295,7 +296,101 @@
     ctx.closePath();
   }
 
-  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells, selectedPolygonId, selectedAdminId) {
+  // Land uses the same staggered hex layout as the ocean, at a finer scale
+  // so there is enough room for future buildings and infrastructure markers.
+  const LAND_HEX_RADIUS_DEG = 3;
+  const LAND_HEX_HALF_HEIGHT_DEG = Math.sqrt(3) * LAND_HEX_RADIUS_DEG / 2;
+  const LAND_HEX_ROW_STEP_DEG = Math.sqrt(3) * LAND_HEX_RADIUS_DEG;
+  const LAND_HEX_COL_STEP_DEG = 1.5 * LAND_HEX_RADIUS_DEG;
+
+  function landHexCell(lat, lon) {
+    const x = normalizeLongitude(lon) + 180;
+    const y = 90 - lat;
+    const baseCol = Math.round(x / LAND_HEX_COL_STEP_DEG);
+    const baseRow = Math.round(y / LAND_HEX_ROW_STEP_DEG);
+    for (let dc = -2; dc <= 2; dc++) {
+      const col = baseCol + dc;
+      const offset = (Math.abs(col) % 2) * LAND_HEX_HALF_HEIGHT_DEG;
+      for (let dr = -2; dr <= 2; dr++) {
+        const row = baseRow + dr;
+        const cx = col * LAND_HEX_COL_STEP_DEG;
+        const cy = row * LAND_HEX_ROW_STEP_DEG + offset;
+        const dx = Math.abs(x - cx);
+        const dy = Math.abs(y - cy);
+        const radius = LAND_HEX_RADIUS_DEG;
+        if (dx <= radius && dy <= LAND_HEX_HALF_HEIGHT_DEG &&
+            Math.sqrt(3) * dx + dy <= Math.sqrt(3) * radius) {
+          return {
+            col: col,
+            row: row,
+            id: "LAND-HX-" + col + "-" + row,
+            centerLon: cx - 180,
+            centerLat: 90 - cy
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function traceLandHex(ctx, cell, width, height) {
+    const cx = mapX(cell.centerLon, width);
+    const cy = mapY(cell.centerLat, height);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3;
+      const x = cx + Math.cos(angle) * LAND_HEX_RADIUS_DEG * width / 360;
+      const y = cy + Math.sin(angle) * LAND_HEX_HALF_HEIGHT_DEG * height / 180;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawLandHexGrid(ctx, features, width, height, selectedHex) {
+    // Clip the global lattice to the actual land polygons, including coastlines.
+    ctx.save();
+    ctx.beginPath();
+    (features || []).forEach(function (feature) {
+      ringsOf(feature.geometry).forEach(function (ring) {
+        drawRing(ctx, ring, width, height);
+      });
+    });
+    try { ctx.clip("evenodd"); } catch (error) { ctx.clip(); }
+
+    ctx.lineWidth = 1.05;
+    ctx.strokeStyle = "rgba(133,190,204,0.42)";
+    const maxCol = Math.ceil(360 / LAND_HEX_COL_STEP_DEG) + 2;
+    const maxRow = Math.ceil(180 / LAND_HEX_ROW_STEP_DEG) + 2;
+    for (let col = -1; col <= maxCol; col++) {
+      const offset = (Math.abs(col) % 2) * LAND_HEX_HALF_HEIGHT_DEG;
+      for (let row = -1; row <= maxRow; row++) {
+        const cell = {
+          col: col,
+          row: row,
+          id: "LAND-HX-" + col + "-" + row,
+          centerLon: -180 + col * LAND_HEX_COL_STEP_DEG,
+          centerLat: 90 - (row * LAND_HEX_ROW_STEP_DEG + offset)
+        };
+        traceLandHex(ctx, cell, width, height);
+        ctx.stroke();
+      }
+    }
+
+    if (selectedHex) {
+      ctx.save();
+      traceLandHex(ctx, selectedHex, width, height);
+      ctx.fillStyle = "rgba(255,190,75,0.48)";
+      ctx.fill();
+      ctx.strokeStyle = "#ffe09a";
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells, selectedPolygonId, selectedAdminId, selectedHex) {
     const width = 2048;
     const height = 1024;
     const canvas = document.createElement("canvas");
@@ -431,6 +526,10 @@
         ctx.stroke();
       });
     });
+
+    // Strategic land hexes are always visible on land, clipped precisely to coastlines.
+    // The lattice is texture-painted on the sphere and remains flush with the surface.
+    drawLandHexGrid(ctx, features.concat(ukFeatures || []), width, height, selectedHex);
 
     // Highlight only the exact selected land polygon component.
     // The overlay is painted into the Earth texture, never raised above the globe.
@@ -579,7 +678,7 @@
   // Selection is painted into the globe texture; regions are never extruded.
   function refreshSelectionTexture() {
     const oldMap = earthMaterial.map;
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells, selectedLandPolygonId, selectedAdmin1Id);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells, selectedLandPolygonId, selectedAdmin1Id, selectedLandHex);
     earthMaterial.needsUpdate = true;
     if (oldMap) oldMap.dispose();
   }
@@ -711,6 +810,7 @@
       const id = props.id || ukSubunit.id || name;
       selectedCountryId = null;
       selectedUkSubunitId = id;
+      selectedLandHex = landHexCell(lat, lon);
       selectedOceanCell = null;
       oceanGridVisible = false;
       seaRouteMode = false;
@@ -719,10 +819,11 @@
       refreshSelectionTexture();
       updateRouteUI();
       const polygon = landPolygon && landPolygon.layer === "uk" ? landPolygon : null;
-      setRegion(adminHit ? adminHit.name : name, adminHit ? "UNITED KINGDOM · ADMIN 1" : "UNITED KINGDOM · LAND POLYGON", adminHit ? adminHit.id : (polygon ? polygon.id : "LAND-" + id), lat, lon);
+      setRegion("Land hex · " + (adminHit ? adminHit.name : name), adminHit ? "LAND HEX · UNITED KINGDOM · ADMIN 1" : "LAND HEX · UNITED KINGDOM", selectedLandHex ? selectedLandHex.id : (polygon ? polygon.id : "LAND-" + id), lat, lon);
     } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       selectedUkSubunitId = null;
+      selectedLandHex = landHexCell(lat, lon);
       selectedOceanCell = null;
       oceanGridVisible = false;
       seaRouteMode = false;
@@ -732,12 +833,13 @@
       updateRouteUI();
       const name = country.properties.ADMIN || country.properties.NAME || country.properties.name || "Land region";
       const iso = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
-      setRegion(adminHit ? adminHit.name : name, adminHit ? "ADMIN 1 · " + name : ("LAND · " + (landPolygon ? "SELECTED POLYGON" : "COUNTRY AREA")), adminHit ? adminHit.id : (landPolygon ? landPolygon.id : "LAND-" + iso), lat, lon);
+      setRegion("Land hex · " + (adminHit ? adminHit.name : name), adminHit ? "LAND HEX · ADMIN 1 · " + name : "LAND HEX · " + name, selectedLandHex ? selectedLandHex.id : (landPolygon ? landPolygon.id : "LAND-" + iso), lat, lon);
     } else {
       const hex = oceanHexCell(lat, lon);
       selectedCountryId = null;
       selectedUkSubunitId = null;
       selectedAdmin1Id = null;
+      selectedLandHex = null;
       updateAdminControls();
       if (!hex) return;
       oceanGridVisible = true;
@@ -761,7 +863,7 @@
     countryFeatures = data.features || [];
     landPolygonRegistry.rebuild(countryFeatures, ukSubunitFeatures);
     rebuildLandBoundaries();
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells, selectedLandPolygonId, selectedAdmin1Id, selectedLandHex);
     earthMaterial.needsUpdate = true;
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES";
     loadUKSubunits().catch(function (error) {
@@ -816,6 +918,33 @@
     }) : [];
   };
   window.DeltaWar.getSelectedAdmin1 = function () { return selectedAdmin1Id; };
+  window.DeltaWar.getSelectedLandHex = function () {
+    return selectedLandHex ? {
+      id: selectedLandHex.id,
+      column: selectedLandHex.col,
+      row: selectedLandHex.row,
+      centerLatitude: selectedLandHex.centerLat,
+      centerLongitude: selectedLandHex.centerLon,
+      admin1Id: selectedAdmin1Id,
+      countryId: selectedCountryId || (selectedUkSubunitId ? "GBR" : null)
+    } : null;
+  };
+  window.DeltaWar.getLandHexAt = function (latitude, longitude) {
+    if (!findLandFeature(longitude, latitude) && !findUKSubunit(normalizeLongitude(longitude), latitude)) return null;
+    const hex = landHexCell(latitude, longitude);
+    if (!hex) return null;
+    const admin = window.DeltaWarAdminBoundaries
+      ? window.DeltaWarAdminBoundaries.findAt(normalizeLongitude(longitude), latitude) : null;
+    return {
+      id: hex.id,
+      column: hex.col,
+      row: hex.row,
+      centerLatitude: hex.centerLat,
+      centerLongitude: hex.centerLon,
+      admin1Id: admin ? admin.id : null,
+      admin1Name: admin ? admin.name : null
+    };
+  };
   window.DeltaWar.isNavigableWater = function (latitude, longitude) {
     return countryFeatures.length > 0 && isWaterCoordinate(latitude, longitude);
   };
