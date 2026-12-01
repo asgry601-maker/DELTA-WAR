@@ -144,11 +144,50 @@
     ctx.fillRect(0, 0, width, height);
 
     // Subtle ocean texture, kept intentionally inexpensive for older GPUs.
+    // Deterministic ocean grain: selection redraws no longer reshuffle the sea texture.
+    let noiseSeed = 74291;
+    function oceanRandom() {
+      noiseSeed = (noiseSeed * 1664525 + 1013904223) >>> 0;
+      return noiseSeed / 4294967296;
+    }
     for (let i = 0; i < 9000; i++) {
-      const x = Math.random() * width;
-      const y = Math.random() * height;
+      const x = oceanRandom() * width;
+      const y = oceanRandom() * height;
       ctx.fillStyle = i % 3 ? "rgba(91,151,184,0.035)" : "rgba(0,9,25,0.06)";
-      ctx.fillRect(x, y, 1 + Math.random() * 5, 1 + Math.random() * 2);
+      ctx.fillRect(x, y, 1 + oceanRandom() * 5, 1 + oceanRandom() * 2);
+    }
+
+    // Ocean is divided into stable 10-degree selectable sectors.
+    // Draw this grid before land so country polygons naturally mask it.
+    ctx.save();
+    ctx.strokeStyle = "rgba(137,190,218,0.22)";
+    ctx.lineWidth = 1.15;
+    for (let lon = -180; lon <= 180; lon += 10) {
+      const x = mapX(lon, width);
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let lat = -80; lat <= 80; lat += 10) {
+      const y = mapY(lat, height);
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (selectedOcean) {
+      const x0 = mapX(selectedOcean.lon, width);
+      const x1 = mapX(selectedOcean.lon + 10, width);
+      const y0 = mapY(selectedOcean.lat + 10, height);
+      const y1 = mapY(selectedOcean.lat, height);
+      ctx.fillStyle = "rgba(255,190,75,0.28)";
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.strokeStyle = "#ffd36b";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
     }
 
     features.forEach(function (feature) {
@@ -188,18 +227,6 @@
         ctx.stroke();
       });
     });
-
-    if (selectedOcean) {
-      const x0 = mapX(selectedOcean.lon, width);
-      const x1 = mapX(selectedOcean.lon + 10, width);
-      const y0 = mapY(selectedOcean.lat + 10, height);
-      const y1 = mapY(selectedOcean.lat, height);
-      ctx.fillStyle = "rgba(255,190,75,0.28)";
-      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-      ctx.strokeStyle = "#ffd36b";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-    }
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
