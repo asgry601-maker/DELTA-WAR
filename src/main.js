@@ -555,19 +555,28 @@
   }
 
   window.DeltaWar = window.DeltaWar || {};
-  function orientShipOnGlobe(ship, position, nextPoint) {
+  function orientShipOnGlobe(ship, position, nextPoint, previousPoint) {
     const up = geoToGlobeVector(position.latitude, position.longitude, 1).normalize();
-    const current = up.clone().multiplyScalar(1.014);
-    ship.position.copy(current);
-    let forward = nextPoint
-      ? geoToGlobeVector(nextPoint.latitude, nextPoint.longitude, 1).normalize().sub(up.clone().multiplyScalar(up.dot(geoToGlobeVector(nextPoint.latitude, nextPoint.longitude, 1).normalize())))
-      : new THREE.Vector3(0, 0, 1);
-    if (forward.lengthSq() < 0.000001) forward = new THREE.Vector3(0, 0, 1).projectOnPlane(up);
+    ship.position.copy(up.clone().multiplyScalar(1.014));
+
+    let forward = new THREE.Vector3();
+    if (nextPoint) {
+      const next = geoToGlobeVector(nextPoint.latitude, nextPoint.longitude, 1).normalize();
+      forward.copy(next).addScaledVector(up, -next.dot(up));
+    } else if (previousPoint) {
+      const previous = geoToGlobeVector(previousPoint.latitude, previousPoint.longitude, 1).normalize();
+      // At the end of a route, preserve the direction of travel along the final segment.
+      forward.copy(previous).addScaledVector(up, -previous.dot(up)).negate();
+    } else {
+      forward.set(0, 0, 1).projectOnPlane(up);
+    }
+
+    if (forward.lengthSq() < 0.000001) forward.set(0, 0, 1).projectOnPlane(up);
+    if (forward.lengthSq() < 0.000001) forward.set(1, 0, 0).projectOnPlane(up);
     forward.normalize();
     const right = new THREE.Vector3().crossVectors(up, forward).normalize();
     forward = new THREE.Vector3().crossVectors(right, up).normalize();
-    const basis = new THREE.Matrix4().makeBasis(right, up, forward);
-    ship.quaternion.setFromRotationMatrix(basis);
+    ship.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, forward));
   }
 
   window.DeltaWar.addShipMarker = function (vesselId, latitude, longitude, headingDegrees) {
@@ -593,11 +602,17 @@
       if (!vessel || !vessel.position) return;
       const path = vessel.path || [];
       let nextPoint = null;
+      let previousPoint = null;
       if (path.length > 1) {
-        const segment = Math.min(path.length - 2, Math.floor(vessel.progress * (path.length - 1)));
-        nextPoint = path[segment + 1];
+        if (vessel.progress >= 0.999999) {
+          previousPoint = path[path.length - 2];
+        } else {
+          const segment = Math.min(path.length - 2, Math.floor(vessel.progress * (path.length - 1)));
+          previousPoint = path[segment];
+          nextPoint = path[segment + 1];
+        }
       }
-      orientShipOnGlobe(ship, vessel.position, nextPoint);
+      orientShipOnGlobe(ship, vessel.position, nextPoint, previousPoint);
     });
   }
 
@@ -618,25 +633,47 @@
     vesselRouteLine = null;
   }
 
+  function sphericalInterpolateVector(a, b, t) {
+    const start = a.clone().normalize();
+    const end = b.clone().normalize();
+    const dot = THREE.MathUtils.clamp(start.dot(end), -1, 1);
+    const angle = Math.acos(dot);
+    if (angle < 0.000001) return start;
+    const sinAngle = Math.sin(angle);
+    if (Math.abs(sinAngle) < 0.000001) {
+      // Nearly antipodal points have no unique short arc; choose a stable perpendicular.
+      const axis = new THREE.Vector3(0, 1, 0);
+      if (Math.abs(start.dot(axis)) > 0.9) axis.set(1, 0, 0);
+      const perpendicular = new THREE.Vector3().crossVectors(start, axis).normalize();
+      return start.multiplyScalar(Math.cos(Math.PI * t))
+        .add(perpendicular.multiplyScalar(Math.sin(Math.PI * t))).normalize();
+    }
+    return start.multiplyScalar(Math.sin((1 - t) * angle) / sinAngle)
+      .add(end.multiplyScalar(Math.sin(t * angle) / sinAngle)).normalize();
+  }
+
   function buildVesselRouteLine(path) {
     removeVesselRouteLine();
     if (!path || path.length < 2) return;
     const points = [];
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1], b = path[i];
-      const latA = a.latitude * Math.PI / 180, lonA = a.longitude * Math.PI / 180;
-      const latB = b.latitude * Math.PI / 180, lonB = b.longitude * Math.PI / 180;
-      const va = new THREE.Vector3(Math.cos(latA) * Math.cos(lonA), Math.sin(latA), -Math.cos(latA) * Math.sin(lonA)).normalize();
-      const vb = new THREE.Vector3(Math.cos(latB) * Math.cos(lonB), Math.sin(latB), -Math.cos(latB) * Math.sin(lonB)).normalize();
+      const va = geoToGlobeVector(a.latitude, a.longitude, 1).normalize();
+      const vb = geoToGlobeVector(b.latitude, b.longitude, 1).normalize();
       const angle = va.angleTo(vb);
-      const steps = Math.max(8, Math.ceil(angle * 28));
+      const steps = Math.max(12, Math.ceil(angle * 36));
       for (let step = (i === 1 ? 0 : 1); step <= steps; step++) {
-        const point = va.clone().lerp(vb, step / steps).normalize().multiplyScalar(1.009);
-        points.push(point);
+        points.push(sphericalInterpolateVector(va, vb, step / steps).multiplyScalar(1.009));
       }
     }
     const geometry = new THREE.BufferGeometry().setFromPoints(points);
-    const material = new THREE.LineDashedMaterial({ color: 0x68e4d0, dashSize: 0.025, gapSize: 0.014, transparent: true, opacity: 0.95 });
+    const material = new THREE.LineDashedMaterial({
+      color: 0x68e4d0,
+      dashSize: 0.025,
+      gapSize: 0.014,
+      transparent: true,
+      opacity: 0.95
+    });
     vesselRouteLine = new THREE.Line(geometry, material);
     vesselRouteLine.computeLineDistances();
     vesselRouteLine.renderOrder = 5;
