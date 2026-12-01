@@ -6,17 +6,27 @@ An independent 3D world-strategy project.
 
 The first application scaffold is now in the repository:
 - `index.html` — application entry point.
+- `START.bat` — Windows launcher; starts a local HTTP server and opens the game in the default browser.
 - `styles.css` — dark globe interface.
 - `src/main.js` — Three.js scene, camera controls, country texture generation, and geographic click picking.
 - `docs/3D_GLOBE_FOUNDATION.md` — design and architecture requirements.
+
+### Run on Windows
+
+1. Download the repository to your computer (Code → Download ZIP) and extract the ZIP.
+2. Make sure Python 3 is installed.
+3. Double-click `START.bat`.
+4. The launcher starts the local server and opens the game in your default browser.
+5. Keep the black server window open while playing. Close that window when you finish.
+
+If Windows says Python was not found, install Python 3 and run `START.bat` again. The launcher supports the Python launcher command (`py -3`) or the `python` command.
+
+Do not open `index.html` directly as a `file://` URL because the geographic data request requires HTTP.
 
 ### Prototype controls
 - Drag: rotate the globe.
 - Mouse wheel: zoom.
 - Click: identify a land country or an ocean grid sector.
-
-### Run locally
-Serve the repository directory through a local HTTP server, then open the served page in a browser. Do not open `index.html` directly as a `file://` URL because the geographic data request requires HTTP.
 
 The prototype loads Three.js and Natural Earth country GeoJSON from their public CDNs, so an internet connection is currently required.
 
