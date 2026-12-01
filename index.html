@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#061323">
   <title>DELTA WAR — World Globe</title>
+  <style>html,body{margin:0;width:100%;height:100%;background:#030b16;color:#e8f2ff;font-family:Arial,sans-serif}#app{min-height:100vh;background:radial-gradient(ellipse at center,#102b48,#020812)}#boot-message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px;background:#071525;border:1px solid #42627e;border-radius:8px;color:#d9eaff;z-index:99;text-align:center}</style>
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.126.1/build/three.min.js" onerror="document.getElementById('boot-message').textContent='Three.js could not be downloaded. Check internet access and reload.'"></script>
 </head>
 <body>
+  <div id="boot-message">DELTA WAR — Loading graphics engine…</div>
   <main id="app">
     <div id="globe-view" aria-label="Interactive three-dimensional Earth"></div>
     <header class="topbar">
@@ -31,5 +33,6 @@
     <div id="error-message" role="status"></div>
   </main>
   <script src="src/main.js"></script>
+  <script>window.addEventListener("load",function(){var b=document.getElementById("boot-message");if(b)b.style.display="none";});</script>
 </body>
 </html>
