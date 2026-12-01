@@ -47,9 +47,9 @@ The United Kingdom is split using a bundled local GeoJSON file at `data/uk_const
 
 Each feature stores its geographic bounding box and an approximate area calculated from the source polygon. The local file avoids a separate runtime request for this layer. All region fills and borders are painted onto the existing globe texture, so no region is extruded.
 
-### Fantasy ocean hex grid
+### Contextual fantasy ocean hex grid
 
-The ocean is tessellated into flat-top hexagonal cells instead of rectangular latitude/longitude sectors. Each cell has a stable ID in the form `OCEAN-HX-<column>-<row>`. The same hex-cell calculation is used for rendering and click selection, so the highlighted cell corresponds to the visible hex. Hexes are painted before land polygons, allowing coastlines to mask the ocean grid naturally. The selected hex receives a warm gold fill and outline without being raised from the globe.
+The ocean hex grid is hidden during normal globe browsing. It appears when the player clicks an ocean cell, showing the selected hex with a gold highlight. Selecting a land country or UK constituent country hides the grid again. The UI also exposes `window.DeltaWar.showOceanGrid()` and `window.DeltaWar.hideOceanGrid()` hooks so future ship-selection and maritime route-planning interactions can reveal or hide the hex overlay without changing the map renderer. Hex cells retain stable `OCEAN-HX-<column>-<row>` IDs and remain flush with the globe.
 
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
