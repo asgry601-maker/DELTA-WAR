@@ -166,6 +166,18 @@
       });
     });
 
+    if (selectedOcean) {
+      const x0 = mapX(selectedOcean.lon, width);
+      const x1 = mapX(selectedOcean.lon + 10, width);
+      const y0 = mapY(selectedOcean.lat + 10, height);
+      const y1 = mapY(selectedOcean.lat, height);
+      ctx.fillStyle = "rgba(255,190,75,0.28)";
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.strokeStyle = "#ffd36b";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    }
+
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
     if ("colorSpace" in texture) texture.colorSpace = THREE.SRGBColorSpace;
