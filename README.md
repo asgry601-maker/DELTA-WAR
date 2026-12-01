@@ -32,7 +32,7 @@ The prototype loads Three.js r126.1 and Natural Earth country GeoJSON from publi
 
 ### United Kingdom constituent countries
 
-The globe now uses a separate Natural Earth map-subunits layer to distinguish and select England, Scotland, Wales, and Northern Ireland independently. Their boundaries and selection colors are painted into the existing Earth texture, so the regions remain flush with the globe and do not create raised geometry. The sovereign country layer remains in place for all other countries.
+The globe now uses Natural Earth's Admin 0 Map Units layer (50m) to distinguish and select England, Scotland, Wales, and Northern Ireland independently. This is intentionally the map-units dataset, not the map-subunits dataset, because map units define the four constituent countries. Their boundaries and selection colors are painted into the existing Earth texture, so the regions remain flush with the globe and do not create raised geometry. The sovereign country layer remains in place for all other countries.
 
 This extra layer is loaded separately; if its data source is unavailable, the rest of the globe continues to load normally.
 
