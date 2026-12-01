@@ -30,6 +30,12 @@ Do not open `index.html` directly as a `file://` URL because the geographic data
 
 The prototype loads Three.js r126.1 and Natural Earth country GeoJSON from public CDNs, so an internet connection is currently required. Three.js r152+ requires WebGL 2; this project is pinned to r126.1 because the target legacy graphics adapter may only support WebGL 1.
 
+### United Kingdom constituent countries
+
+The globe now uses a separate Natural Earth map-subunits layer to distinguish and select England, Scotland, Wales, and Northern Ireland independently. Their boundaries and selection colors are painted into the existing Earth texture, so the regions remain flush with the globe and do not create raised geometry. The sovereign country layer remains in place for all other countries.
+
+This extra layer is loaded separately; if its data source is unavailable, the rest of the globe continues to load normally.
+
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
 
