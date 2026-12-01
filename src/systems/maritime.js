@@ -1,0 +1,183 @@
+(function () {
+  "use strict";
+
+  // Maritime simulation rules are deliberately separate from globe rendering.
+  // Military vessels follow player-confirmed hex waypoints; civilian/commercial
+  // vessels follow automatic continuous shipping lanes and never require hex orders.
+  var vessels = {};
+  var lanes = {};
+  var lastUpdate = 0;
+
+  function copyPoint(point) {
+    return { latitude: Number(point.latitude), longitude: Number(point.longitude) };
+  }
+
+  function validPoint(point) {
+    return point && isFinite(Number(point.latitude)) && isFinite(Number(point.longitude)) &&
+      Math.abs(Number(point.latitude)) <= 90 && Math.abs(Number(point.longitude)) <= 180;
+  }
+
+  function toVector(point) {
+    var lat = point.latitude * Math.PI / 180;
+    var lon = point.longitude * Math.PI / 180;
+    return {
+      x: Math.cos(lat) * Math.cos(lon),
+      y: Math.sin(lat),
+      z: -Math.cos(lat) * Math.sin(lon)
+    };
+  }
+
+  function toPoint(v) {
+    var length = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z) || 1;
+    var x = v.x / length, y = v.y / length, z = v.z / length;
+    return {
+      latitude: Math.asin(Math.max(-1, Math.min(1, y))) * 180 / Math.PI,
+      longitude: Math.atan2(-z, x) * 180 / Math.PI
+    };
+  }
+
+  function distanceRadians(a, b) {
+    var va = toVector(a), vb = toVector(b);
+    var dot = Math.max(-1, Math.min(1, va.x * vb.x + va.y * vb.y + va.z * vb.z));
+    return Math.acos(dot);
+  }
+
+  function interpolate(a, b, t) {
+    var va = toVector(a), vb = toVector(b);
+    var dot = Math.max(-1, Math.min(1, va.x * vb.x + va.y * vb.y + va.z * vb.z));
+    var angle = Math.acos(dot);
+    if (angle < 0.000001) return copyPoint(a);
+    var sinAngle = Math.sin(angle);
+    var wa = Math.sin((1 - t) * angle) / sinAngle;
+    var wb = Math.sin(t * angle) / sinAngle;
+    return toPoint({ x: va.x * wa + vb.x * wb, y: va.y * wa + vb.y * wb, z: va.z * wa + vb.z * wb });
+  }
+
+  function normalizePath(path) {
+    if (!Array.isArray(path) || path.length < 2) throw new Error("A maritime path needs at least two waypoints.");
+    var result = path.map(copyPoint);
+    result.forEach(function (point) {
+      if (!validPoint(point)) throw new Error("Invalid latitude/longitude in maritime path.");
+    });
+    return result;
+  }
+
+  function pathLength(path) {
+    var total = 0;
+    for (var i = 1; i < path.length; i++) total += distanceRadians(path[i - 1], path[i]);
+    return total;
+  }
+
+  function positionOnPath(path, progress) {
+    var lengths = [];
+    var total = 0;
+    for (var i = 1; i < path.length; i++) {
+      var length = distanceRadians(path[i - 1], path[i]);
+      lengths.push(length);
+      total += length;
+    }
+    if (!total) return copyPoint(path[path.length - 1]);
+    var remaining = Math.max(0, Math.min(1, progress)) * total;
+    for (var j = 0; j < lengths.length; j++) {
+      if (remaining <= lengths[j] || j === lengths.length - 1) {
+        return interpolate(path[j], path[j + 1], lengths[j] ? remaining / lengths[j] : 1);
+      }
+      remaining -= lengths[j];
+    }
+    return copyPoint(path[path.length - 1]);
+  }
+
+  function registerLane(id, config) {
+    if (!id || !config || !config.path) throw new Error("Shipping lane needs an ID and path.");
+    lanes[id] = { id: id, name: config.name || id, path: normalizePath(config.path), loop: config.loop !== false };
+    return lanes[id];
+  }
+
+  function registerVessel(config) {
+    if (!config || !config.id) throw new Error("Vessel ID is required.");
+    if (vessels[config.id]) throw new Error("Vessel ID already exists: " + config.id);
+    var type = config.type;
+    if (type !== "military" && type !== "commercial" && type !== "civilian") {
+      throw new Error("Vessel type must be military, commercial, or civilian.");
+    }
+    var path;
+    if (type === "military") {
+      if (!Array.isArray(config.hexRoute) || config.hexRoute.length < 2) {
+        throw new Error("Military vessels require a player-confirmed hex route.");
+      }
+      path = normalizePath(config.hexRoute);
+    } else {
+      var lane = lanes[config.laneId];
+      if (!lane) throw new Error("Commercial and civilian vessels require an existing automatic shipping lane.");
+      path = lane.path.slice();
+    }
+    vessels[config.id] = {
+      id: config.id,
+      name: config.name || config.id,
+      type: type,
+      className: config.className || (type === "military" ? "Naval vessel" : "Merchant vessel"),
+      origin: config.origin || path[0].name || "Origin",
+      destination: config.destination || path[path.length - 1].name || "Destination",
+      laneId: type === "military" ? null : config.laneId,
+      path: path,
+      loop: type === "military" ? false : !!lanes[config.laneId].loop,
+      speed: Math.max(0.00001, Number(config.speed) || (type === "military" ? 0.012 : 0.008)),
+      progress: 0,
+      moving: true,
+      position: copyPoint(path[0])
+    };
+    return getVessel(config.id);
+  }
+
+  function getVessel(id) {
+    var vessel = vessels[id];
+    if (!vessel) return null;
+    return {
+      id: vessel.id, name: vessel.name, type: vessel.type, className: vessel.className,
+      origin: vessel.origin, destination: vessel.destination, laneId: vessel.laneId,
+      progress: vessel.progress, moving: vessel.moving,
+      position: copyPoint(vessel.position),
+      path: vessel.path.map(copyPoint)
+    };
+  }
+
+  function update(deltaSeconds) {
+    var dt = Math.max(0, Math.min(1, Number(deltaSeconds) || 0));
+    Object.keys(vessels).forEach(function (id) {
+      var vessel = vessels[id];
+      if (!vessel.moving) return;
+      var length = pathLength(vessel.path) || 1;
+      vessel.progress += vessel.speed * dt / length;
+      if (vessel.progress >= 1) {
+        if (vessel.loop) vessel.progress = vessel.progress % 1;
+        else { vessel.progress = 1; vessel.moving = false; }
+      }
+      vessel.position = positionOnPath(vessel.path, vessel.progress);
+    });
+  }
+
+  function setMoving(id, moving) {
+    if (!vessels[id]) return false;
+    vessels[id].moving = !!moving;
+    return true;
+  }
+
+  function getVesselRoute(id) {
+    var vessel = vessels[id];
+    return vessel ? vessel.path.map(copyPoint) : [];
+  }
+
+  function listVessels() {
+    return Object.keys(vessels).map(getVessel);
+  }
+
+  window.DeltaWarMaritime = {
+    registerLane: registerLane,
+    registerVessel: registerVessel,
+    getVessel: getVessel,
+    listVessels: listVessels,
+    getVesselRoute: getVesselRoute,
+    setMoving: setMoving,
+    update: update
+  };
+})();
