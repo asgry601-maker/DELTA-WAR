@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061323">
+  <title>DELTA WAR — World Globe</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+</head>
+<body>
+  <main id="app">
+    <div id="globe-view" aria-label="Interactive three-dimensional Earth"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">Δ</span><div><strong>DELTA WAR</strong><small>GLOBAL THEATER</small></div></div>
+      <div class="top-status"><span class="status-dot"></span><span id="load-status">INITIALIZING GLOBE</span></div>
+    </header>
+    <section class="side-panel">
+      <div class="panel-kicker">GEOGRAPHIC INTELLIGENCE</div>
+      <h1 id="region-name">No region selected</h1>
+      <p id="region-type">Select a point on land or ocean.</p>
+      <div class="divider"></div>
+      <dl>
+        <div><dt>REGION ID</dt><dd id="region-id">—</dd></div>
+        <div><dt>LATITUDE</dt><dd id="region-lat">—</dd></div>
+        <div><dt>LONGITUDE</dt><dd id="region-lon">—</dd></div>
+      </dl>
+      <div class="panel-note">Land and ocean picking prototype</div>
+    </section>
+    <footer class="bottom-hint"><span>DRAG</span> Rotate globe <i></i><span>SCROLL</span> Zoom <i></i><span>CLICK</span> Select region</footer>
+    <div id="error-message" role="status"></div>
+  </main>
+  <script src="src/main.js"></script>
+</body>
+</html>
