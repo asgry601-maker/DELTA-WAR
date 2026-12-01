@@ -646,7 +646,7 @@
     const ship = window.DeltaWarShipModel.create(THREE);
     const position = vessel.position || { latitude: latitude, longitude: longitude };
     orientShipOnGlobe(ship, position, vessel.path && vessel.path[1]);
-    ship.scale.setScalar(0.025);
+    ship.scale.setScalar(0.045);
     ship.userData.vesselId = vesselId;
     ship.userData.isDeltaWarShip = true;
     globe.add(ship);
@@ -688,6 +688,13 @@
   function removeVesselRouteLine() {
     if (!vesselRouteLine) return;
     globe.remove(vesselRouteLine);
+    if (vesselRouteLine.userData.endpointMarkers) {
+      vesselRouteLine.userData.endpointMarkers.forEach(function (marker) {
+        globe.remove(marker);
+        marker.geometry.dispose();
+        marker.material.dispose();
+      });
+    }
     if (vesselRouteLine.geometry) vesselRouteLine.geometry.dispose();
     if (vesselRouteLine.material) vesselRouteLine.material.dispose();
     vesselRouteLine = null;
@@ -729,15 +736,33 @@
     const geometry = new THREE.BufferGeometry().setFromPoints(points);
     const material = new THREE.LineDashedMaterial({
       color: 0x68e4d0,
-      dashSize: 0.025,
-      gapSize: 0.014,
+      dashSize: 0.018,
+      gapSize: 0.009,
       transparent: true,
-      opacity: 0.95
+      opacity: 1,
+      depthWrite: false
     });
     vesselRouteLine = new THREE.Line(geometry, material);
     vesselRouteLine.computeLineDistances();
-    vesselRouteLine.renderOrder = 5;
+    vesselRouteLine.renderOrder = 8;
     globe.add(vesselRouteLine);
+
+    // Mark both ends so the route reads clearly as origin -> destination.
+    const endpointSpecs = [
+      { point: path[0], color: 0x68e4d0 },
+      { point: path[path.length - 1], color: 0xffc66d }
+    ];
+    endpointSpecs.forEach(function (spec) {
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.009, 8, 6),
+        new THREE.MeshBasicMaterial({ color: spec.color, depthWrite: false })
+      );
+      marker.position.copy(geoToGlobeVector(spec.point.latitude, spec.point.longitude, 1.018));
+      marker.renderOrder = 9;
+      globe.add(marker);
+      vesselRouteLine.userData.endpointMarkers = vesselRouteLine.userData.endpointMarkers || [];
+      vesselRouteLine.userData.endpointMarkers.push(marker);
+    });
   }
 
   window.DeltaWar.showVesselInfo = function (vesselId, clientX, clientY) {
@@ -750,12 +775,12 @@
     ui.vesselDestination.textContent = vessel.destination;
     ui.vesselRouteType.textContent = vessel.type === "military" ? "PLAYER-PLANNED HEX ROUTE" : "AUTOMATIC SHIPPING LANE";
     ui.vesselPanel.style.display = "block";
-    if (typeof clientX === "number" && typeof clientY === "number") {
-      const bounds = document.getElementById("app").getBoundingClientRect();
-      ui.vesselPanel.style.left = Math.max(12, Math.min(bounds.width - 270, clientX - bounds.left + 16)) + "px";
-      ui.vesselPanel.style.top = Math.max(82, Math.min(bounds.height - 180, clientY - bounds.top + 16)) + "px";
-      ui.vesselPanel.style.right = "auto";
-    }
+    // Keep the information card away from the vessel's route so it cannot hide
+    // the very path the player is trying to inspect.
+    ui.vesselPanel.style.left = "18px";
+    ui.vesselPanel.style.right = "auto";
+    ui.vesselPanel.style.top = "auto";
+    ui.vesselPanel.style.bottom = "86px";
     buildVesselRouteLine(vessel.path);
     return true;
   };
@@ -883,9 +908,10 @@
   loadGeography().then(function () {
     window.DeltaWarMaritime.setWaterValidator(isWaterCoordinate);
     const demoPath = [
-      { latitude: 7, longitude: -22 },
-      { latitude: 6, longitude: -19 },
-      { latitude: 5, longitude: -16 }
+      { latitude: 5, longitude: -42 },
+      { latitude: 4, longitude: -34 },
+      { latitude: 5, longitude: -26 },
+      { latitude: 7, longitude: -19 }
     ];
     window.DeltaWarMaritime.registerLane("DEMO-COASTAL-LANE", {
       name: "Demonstration lane",
@@ -899,6 +925,7 @@
       className: "Light frigate",
       origin: "Demo Port A",
       destination: "Demo Port B",
+      speed: 0.004,
       hexRoute: demoPath
     });
     window.DeltaWar.addShipMarker("DEMO-FRIGATE-01", demoPath[0].latitude, demoPath[0].longitude, 90);
