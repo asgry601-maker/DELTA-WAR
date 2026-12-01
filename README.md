@@ -163,3 +163,8 @@ A lightweight Three.js boundary layer now renders the registered land polygon ou
 Clicking a land polygon marks its outline in a warm gold accent; other borders remain dark and subdued. The UK constituent-country layer is drawn over the sovereign UK outline, matching its higher-priority click resolution. Antimeridian-crossing edges are skipped rather than drawing unwanted lines across the globe.
 
 The boundary layer is an initial visual implementation based on Natural Earth 1:110m geometry. It still needs browser verification on the target legacy GPU, and later province-scale data will replace/augment the current country-scale shapes.
+
+
+### Land polygon selection fill — phase 3
+
+The selected land polygon component now receives its own warm-gold fill overlay in the Earth canvas texture, in addition to the gold outline. The overlay uses the polygon record identified by the geographic hit-test, so selecting an island/component highlights that specific polygon rather than coloring every component owned by the same country. The fill is texture-painted on the existing sphere: the land remains completely flush with the globe, with no raised mesh or extrusion. Other country colors remain unchanged. This phase continues to use the current Natural Earth 1:110m geometry; administrative provinces are not yet included.
