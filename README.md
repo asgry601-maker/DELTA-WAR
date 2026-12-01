@@ -51,6 +51,18 @@ Each feature stores its geographic bounding box and an approximate area calculat
 
 The ocean hex grid is hidden during normal globe browsing. It appears when the player clicks an ocean cell, showing the selected hex with a gold highlight. Selecting a land country or UK constituent country hides the grid again. The UI also exposes `window.DeltaWar.showOceanGrid()` and `window.DeltaWar.hideOceanGrid()` hooks so future ship-selection and maritime route-planning interactions can reveal or hide the hex overlay without changing the map renderer. Hex cells retain stable `OCEAN-HX-<column>-<row>` IDs and remain flush with the globe.
 
+### Maritime route-planning prototype
+
+The geographic panel includes a first-pass sea-route planner:
+
+1. Press **Start route** to reveal the contextual ocean hex grid and enter route-planning mode.
+2. Click a starting ocean hex, then click neighboring hexes in travel order. Each accepted cell receives a stable `OCEAN-HX-<column>-<row>` ID.
+3. The planner rejects duplicate cells and non-adjacent jumps. Accepted cells are highlighted and connected by a dashed route line.
+4. **Undo** removes the last waypoint; **Clear** cancels the draft; **Confirm** locks the route draft.
+5. The route can be read by future gameplay systems through `window.DeltaWar.getSeaRoute()`, which returns ordered IDs and geographic center coordinates.
+
+This is a route-selection prototype only: it does not yet spawn or move ships, calculate navigational hazards, or validate coast/land obstruction. Hexes and route overlays are texture-painted and remain flush with the globe.
+
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
 
