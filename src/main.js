@@ -86,6 +86,7 @@
   const pointer = new THREE.Vector2();
   let countryFeatures = [];
   let ukSubunitFeatures = [];
+  const landPolygonRegistry = window.DeltaWarLandPolygons.create();
   let selectedCountryId = null;
   let selectedUkSubunitId = null;
   let selectedOceanCell = null;
@@ -518,6 +519,7 @@
     }
     const ukSubunit = findUKSubunit(lon, lat);
     const country = ukSubunit ? null : findCountry(lon, lat);
+    const landPolygon = landPolygonRegistry.findAt(lon, lat);
 
     if (ukSubunit) {
       const props = ukSubunit.properties || {};
@@ -532,7 +534,8 @@
       seaRouteCells = [];
       refreshSelectionTexture();
       updateRouteUI();
-      setRegion(name, "UNITED KINGDOM · CONSTITUENT COUNTRY", "GBR-" + id, lat, lon);
+      const polygon = landPolygon && landPolygon.layer === "uk" ? landPolygon : null;
+      setRegion(name, "UNITED KINGDOM · LAND POLYGON", polygon ? polygon.id : "LAND-" + id, lat, lon);
     } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       selectedUkSubunitId = null;
@@ -545,7 +548,7 @@
       updateRouteUI();
       const name = country.properties.ADMIN || country.properties.NAME || country.properties.name || "Land region";
       const iso = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
-      setRegion(name, "LAND · COUNTRY AREA", "LAND-" + iso, lat, lon);
+      setRegion(name, "LAND · " + (landPolygon ? "SELECTED POLYGON" : "COUNTRY AREA"), landPolygon ? landPolygon.id : "LAND-" + iso, lat, lon);
     } else {
       const hex = oceanHexCell(lat, lon);
       selectedCountryId = null;
@@ -570,6 +573,7 @@
     if (!response.ok) throw new Error("Geographic data request failed: " + response.status);
     const data = await response.json();
     countryFeatures = data.features || [];
+    landPolygonRegistry.rebuild(countryFeatures, ukSubunitFeatures);
     earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells);
     earthMaterial.needsUpdate = true;
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES";
@@ -599,6 +603,7 @@
 
     // Fixed order makes the visual layer and click resolution deterministic.
     ukSubunitFeatures = expected.map(function (id) { return found[id]; });
+    landPolygonRegistry.rebuild(countryFeatures, ukSubunitFeatures);
     refreshSelectionTexture();
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES · 4 UK REGIONS READY";
   }
@@ -607,8 +612,15 @@
   window.DeltaWar = window.DeltaWar || {};
   window.DeltaWar.getSurfaceCell = function (latitude, longitude) {
     if (!countryFeatures.length) return null;
-    return getSurfaceCell(latitude, longitude);
+    const surface = getSurfaceCell(latitude, longitude);
+    if (surface.type === "land") {
+      const polygon = landPolygonRegistry.findAt(normalizeLongitude(longitude), latitude);
+      if (polygon) surface.polygonId = polygon.id;
+    }
+    return surface;
   };
+  window.DeltaWar.getLandPolygons = function () { return landPolygonRegistry.list(); };
+  window.DeltaWar.getLandPolygonCount = function () { return landPolygonRegistry.count(); };
   window.DeltaWar.isNavigableWater = function (latitude, longitude) {
     return countryFeatures.length > 0 && isWaterCoordinate(latitude, longitude);
   };
