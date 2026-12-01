@@ -20,7 +20,8 @@
     vesselClass: document.getElementById("vessel-class"),
     vesselOrigin: document.getElementById("vessel-origin"),
     vesselDestination: document.getElementById("vessel-destination"),
-    vesselRouteType: document.getElementById("vessel-route-type")
+    vesselRouteType: document.getElementById("vessel-route-type"),
+    vesselPanel: document.getElementById("vessel-inspector")
   };
 
   if (!window.THREE) {
@@ -93,6 +94,7 @@
   let seaRouteMode = false;
   let seaRouteConfirmed = false;
   let seaRouteCells = [];
+  let selectedVesselId = null;
   let vesselRouteLine = null;
   let dragging = false;
   let pointerDown = null;
@@ -799,12 +801,22 @@
     refreshSelectionTexture();
   };
   window.DeltaWar.startSeaRoute = function () {
+    if (!selectedVesselId) {
+      updateRouteUI("SELECT A MILITARY SHIP FIRST");
+      return false;
+    }
+    const selectedVessel = window.DeltaWarMaritime.getVessel(selectedVesselId);
+    if (!selectedVessel || selectedVessel.type !== "military") {
+      updateRouteUI("ONLY MILITARY SHIPS ACCEPT MANUAL ROUTES");
+      return false;
+    }
     seaRouteCells = [];
     seaRouteMode = true;
     seaRouteConfirmed = false;
     oceanGridVisible = true;
     refreshSelectionTexture();
-    updateRouteUI("ROUTE PLANNING · CLICK CONNECTED HEXES");
+    updateRouteUI("ROUTE FOR " + selectedVessel.name + " · CLICK WATER");
+    return true;
   };
   window.DeltaWar.undoSeaRouteStep = function () {
     if (seaRouteCells.length) seaRouteCells.pop();
@@ -823,12 +835,28 @@
   };
   window.DeltaWar.confirmSeaRoute = function () {
     if (seaRouteCells.length < 2) {
-      updateRouteUI("ADD AT LEAST TWO CONNECTED HEXES");
+      updateRouteUI("ADD AT LEAST TWO CONNECTED WATER POINTS");
+      return false;
+    }
+    if (!selectedVesselId) {
+      updateRouteUI("SELECT A MILITARY SHIP FIRST");
+      return false;
+    }
+    const route = window.DeltaWar.getSeaRoute();
+    try {
+      const updated = window.DeltaWarMaritime.setRoute(selectedVesselId, route);
+      if (!updated) {
+        updateRouteUI("ROUTE COULD NOT BE ASSIGNED");
+        return false;
+      }
+    } catch (error) {
+      updateRouteUI(error.message || "INVALID MARITIME ROUTE");
       return false;
     }
     seaRouteMode = false;
     seaRouteConfirmed = true;
-    updateRouteUI("ROUTE CONFIRMED · " + seaRouteCells.length + " HEXES");
+    refreshSelectionTexture();
+    updateRouteUI("ROUTE ASSIGNED · " + seaRouteCells.length + " WAYPOINTS");
     return true;
   };
   window.DeltaWar.getSeaRoute = function () {
@@ -872,7 +900,23 @@
     }
   });
   canvas.addEventListener("pointerup", function (event) {
-    if (!moved && pointerDown) selectAt(event.clientX, event.clientY);
+    if (!moved && pointerDown) {
+      const shipHit = findShipAt(event.clientX, event.clientY);
+      if (shipHit) {
+        let root = shipHit;
+        while (root && !root.userData.isDeltaWarShip) root = root.parent;
+        if (root) {
+          selectedVesselId = root.userData.vesselId;
+          const vessel = window.DeltaWarMaritime.getVessel(selectedVesselId);
+          if (vessel) {
+            window.DeltaWar.showVesselInfo(selectedVesselId, event.clientX, event.clientY);
+            updateRouteUI(vessel.type === "military" ? "SELECTED · " + vessel.name + " · READY FOR ORDERS" : "COMMERCIAL / CIVILIAN SHIPS USE AUTO LANES");
+          }
+        }
+      } else {
+        selectAt(event.clientX, event.clientY);
+      }
+    }
     dragging = false;
     pointerDown = null;
   });
