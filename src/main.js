@@ -588,9 +588,6 @@
     const canLoad = !!(selectedCountryId || selectedUkSubunitId);
     if (ui.adminLoad) ui.adminLoad.disabled = !canLoad;
     if (ui.adminStatus && !canLoad) ui.adminStatus.textContent = "Select a country first";
-    if (ui.adminStatus && canLoad && !window.DeltaWarAdminBoundaries.getCount()) {
-      ui.adminStatus.textContent = "ADM1 boundaries not loaded";
-    }
   }
 
   async function loadSelectedAdminBoundaries() {
@@ -691,6 +688,14 @@
     const activeAdminCountry = ukSubunit ? "GBR" : (country ? (country.properties.ISO_A3 || country.properties.ADM0_A3 || "") : "");
     if (activeAdminCountry && window.DeltaWarAdminBoundaries) {
       window.DeltaWarAdminBoundaries.setActiveCountry(activeAdminCountry);
+    }
+    if (ui.adminStatus) {
+      const loadedForSelection = activeAdminCountry &&
+        window.DeltaWarAdminBoundaries.getActiveCountry() === activeAdminCountry &&
+        window.DeltaWarAdminBoundaries.getCount() > 0;
+      ui.adminStatus.textContent = loadedForSelection
+        ? window.DeltaWarAdminBoundaries.getCount() + " regions loaded · click a region"
+        : (activeAdminCountry ? "ADM1 boundaries not loaded" : "Select a country first");
     }
     const adminHit = activeAdminCountry && window.DeltaWarAdminBoundaries
       ? window.DeltaWarAdminBoundaries.findAt(lon, lat) : null;
