@@ -20,8 +20,7 @@
     vesselClass: document.getElementById("vessel-class"),
     vesselOrigin: document.getElementById("vessel-origin"),
     vesselDestination: document.getElementById("vessel-destination"),
-    vesselRouteType: document.getElementById("vessel-route-type"),
-    vesselPanel: document.getElementById("vessel-inspector")
+    vesselRouteType: document.getElementById("vessel-route-type")
   };
 
   if (!window.THREE) {
@@ -513,6 +512,10 @@
     const coords = vectorToLatLon(localPoint);
     const lon = ((coords.lon + 180 + 360) % 360) - 180;
     const lat = coords.lat;
+    if (seaRouteMode && !isWaterCoordinate(lat, lon)) {
+      updateRouteUI("LAND BLOCKED · CHOOSE A WATER POINT");
+      return;
+    }
     const ukSubunit = findUKSubunit(lon, lat);
     const country = ukSubunit ? null : findCountry(lon, lat);
 
