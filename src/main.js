@@ -78,6 +78,7 @@
   let selectedCountryId = null;
   let selectedUkSubunitId = null;
   let selectedOceanCell = null;
+  let oceanGridVisible = false;
   let dragging = false;
   let pointerDown = null;
   let moved = false;
@@ -180,7 +181,7 @@
     ctx.closePath();
   }
 
-  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit) {
+  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid) {
     const width = 2048;
     const height = 1024;
     const canvas = document.createElement("canvas");
@@ -208,35 +209,37 @@
       ctx.fillRect(x, y, 1 + oceanRandom() * 5, 1 + oceanRandom() * 2);
     }
 
-    // Fantasy-style ocean tessellation: regular flat-top hexagons.
-    // The hex grid is painted first; country shapes drawn afterwards mask it at coastlines.
-    ctx.save();
-    ctx.strokeStyle = "rgba(113,190,225,0.34)";
-    ctx.lineWidth = 1.35;
-    const maxCol = Math.ceil(360 / OCEAN_HEX_COL_STEP_DEG) + 2;
-    const maxRow = Math.ceil(180 / OCEAN_HEX_ROW_STEP_DEG) + 2;
-    for (let col = -1; col <= maxCol; col++) {
-      const offset = (Math.abs(col) % 2) * OCEAN_HEX_HALF_HEIGHT_DEG;
-      for (let row = -1; row <= maxRow; row++) {
-        const cell = {
-          centerLon: -180 + col * OCEAN_HEX_COL_STEP_DEG,
-          centerLat: 90 - (row * OCEAN_HEX_ROW_STEP_DEG + offset)
-        };
-        traceOceanHex(ctx, cell, width, height);
-        ctx.stroke();
-      }
-    }
-    ctx.restore();
-
-    if (selectedOcean) {
+    // Fantasy hexes are a contextual overlay: hidden during normal globe browsing.
+    // They appear only after a water click or when a future ship interaction requests them.
+    if (showOceanGrid) {
       ctx.save();
-      traceOceanHex(ctx, selectedOcean, width, height);
-      ctx.fillStyle = "rgba(255,190,75,0.34)";
-      ctx.fill();
-      ctx.strokeStyle = "#ffd36b";
-      ctx.lineWidth = 3.2;
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(113,190,225,0.38)";
+      ctx.lineWidth = 1.35;
+      const maxCol = Math.ceil(360 / OCEAN_HEX_COL_STEP_DEG) + 2;
+      const maxRow = Math.ceil(180 / OCEAN_HEX_ROW_STEP_DEG) + 2;
+      for (let col = -1; col <= maxCol; col++) {
+        const offset = (Math.abs(col) % 2) * OCEAN_HEX_HALF_HEIGHT_DEG;
+        for (let row = -1; row <= maxRow; row++) {
+          const cell = {
+            centerLon: -180 + col * OCEAN_HEX_COL_STEP_DEG,
+            centerLat: 90 - (row * OCEAN_HEX_ROW_STEP_DEG + offset)
+          };
+          traceOceanHex(ctx, cell, width, height);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
+
+      if (selectedOcean) {
+        ctx.save();
+        traceOceanHex(ctx, selectedOcean, width, height);
+        ctx.fillStyle = "rgba(255,190,75,0.34)";
+        ctx.fill();
+        ctx.strokeStyle = "#ffd36b";
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     features.forEach(function (feature) {
@@ -350,7 +353,7 @@
   // Selection is painted into the globe texture; regions are never extruded.
   function refreshSelectionTexture() {
     const oldMap = earthMaterial.map;
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible);
     earthMaterial.needsUpdate = true;
     if (oldMap) oldMap.dispose();
   }
@@ -377,12 +380,14 @@
       selectedCountryId = null;
       selectedUkSubunitId = id;
       selectedOceanCell = null;
+      oceanGridVisible = false;
       refreshSelectionTexture();
       setRegion(name, "UNITED KINGDOM · CONSTITUENT COUNTRY", "GBR-" + id, lat, lon);
     } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       selectedUkSubunitId = null;
       selectedOceanCell = null;
+      oceanGridVisible = false;
       refreshSelectionTexture();
       const name = country.properties.ADMIN || country.properties.NAME || country.properties.name || "Land region";
       const iso = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
@@ -392,6 +397,7 @@
       selectedCountryId = null;
       selectedUkSubunitId = null;
       if (!hex) return;
+      oceanGridVisible = true;
       selectedOceanCell = hex;
       refreshSelectionTexture();
       setRegion("Ocean hex sector", "OCEAN · HEX GRID CELL", hex.id, lat, lon);
@@ -437,6 +443,17 @@
     refreshSelectionTexture();
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES · 4 UK REGIONS READY";
   }
+
+  // Public hooks for future ship selection and maritime route-planning UI.
+  window.DeltaWar = window.DeltaWar || {};
+  window.DeltaWar.showOceanGrid = function () {
+    oceanGridVisible = true;
+    refreshSelectionTexture();
+  };
+  window.DeltaWar.hideOceanGrid = function () {
+    oceanGridVisible = false;
+    refreshSelectionTexture();
+  };
 
   const canvas = renderer.domElement;
   canvas.addEventListener("pointerdown", function (event) {
