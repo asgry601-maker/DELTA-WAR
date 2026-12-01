@@ -25,3 +25,13 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
 .bottom-hint i{width:3px;height:3px;border-radius:50%;background:#42627e}
 #error-message{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:12px 16px;border:1px solid #a85b5b;border-radius:6px;background:rgba(40,12,16,.94);color:#ffdada;font-size:12px;display:none}
 @media(max-width:700px){.topbar{padding:0 16px}.side-panel{top:auto;right:12px;bottom:72px;width:210px;padding:14px}.side-panel h1{font-size:16px}.bottom-hint{bottom:14px;gap:8px;font-size:9px}.top-status{font-size:8px}}
+
+.route-tools{margin-top:16px;padding-top:13px;border-top:1px solid rgba(122,169,205,.18)}
+.route-heading{color:#69a9d8;font-size:9px;letter-spacing:1.5px}
+.route-status{margin:8px 0 10px;color:#8fb6c9;font-size:9px;line-height:1.4;letter-spacing:.5px}
+.route-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.route-actions button{min-height:27px;padding:5px 7px;border:1px solid rgba(104,166,205,.35);border-radius:4px;background:rgba(16,45,68,.8);color:#cde8f7;font-size:10px;cursor:pointer}
+.route-actions button:hover:not(:disabled){background:rgba(38,91,119,.9);border-color:#65d6c5}
+.route-actions button:disabled{opacity:.35;cursor:default}
+#route-confirm{border-color:rgba(255,211,107,.55);color:#ffdc91}
+@media(max-width:700px){.side-panel{max-height:58vh;overflow-y:auto}.route-actions button{font-size:9px}}
