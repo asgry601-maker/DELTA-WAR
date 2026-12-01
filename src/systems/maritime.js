@@ -183,6 +183,24 @@
     });
   }
 
+  function setRoute(id, route) {
+    var vessel = vessels[id];
+    if (!vessel) throw new Error("Selected vessel was not found.");
+    if (vessel.type !== "military") throw new Error("Only military vessels accept player-planned routes.");
+    var newPath = normalizePath(route.map(function (point) {
+      return { latitude: point.latitude, longitude: point.longitude };
+    }));
+    assertWaterPath(newPath);
+    vessel.path = newPath;
+    vessel.progress = 0;
+    vessel.position = copyPoint(newPath[0]);
+    vessel.origin = route[0].name || vessel.origin;
+    vessel.destination = route[route.length - 1].name || vessel.destination;
+    vessel.loop = false;
+    vessel.moving = true;
+    return getVessel(id);
+  }
+
   function setMoving(id, moving) {
     if (!vessels[id]) return false;
     vessels[id].moving = !!moving;
@@ -206,6 +224,7 @@
     listVessels: listVessels,
     getVesselRoute: getVesselRoute,
     setMoving: setMoving,
+    setRoute: setRoute,
     update: update
   };
 })();
