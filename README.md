@@ -142,3 +142,15 @@ When a new manual order is confirmed while a military vessel is already moving, 
 If the vessel is idle, a new order starts from its current geographic position and proceeds through the new route's subsequent waypoints. The UI reports when an order is queued behind the current voyage. Route validation happens before the pending order is stored, so invalid water paths do not overwrite a valid queued order.
 
 Engine simulation checks passed for: no position/path jump when the order is issued, completion at the old destination, handoff at that exact point, and continued movement toward the new destination.
+
+
+### Land polygon foundation — phase 1
+
+Land geometry is now indexed as individual polygon records rather than treating every country feature as one indivisible shape. Each Polygon or MultiPolygon component receives a stable ID in the form `LANDPOLY-<OWNER>-<INDEX>`, plus its owner country/region metadata. UK constituent regions are registered as their own polygon layer and take priority in geographic hit-testing.
+
+The globe's land click result now reports the polygon ID where the clicked coordinate falls, while retaining the owning country name and existing flush-to-surface texture rendering. The browser API exposes:
+- `window.DeltaWar.getLandPolygons()` — lightweight metadata for all registered land polygons.
+- `window.DeltaWar.getLandPolygonCount()` — current polygon count.
+- `window.DeltaWar.getSurfaceCell(lat, lon)` — now also includes `polygonId` for land coordinates.
+
+This is the identity and selection-data foundation. It does not yet split countries into administrative provinces; the current source remains Natural Earth 1:110m country geometry. Higher-resolution province data and dedicated polygon border/highlight rendering are subsequent steps.
