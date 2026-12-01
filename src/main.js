@@ -529,7 +529,7 @@
 
     // Strategic land hexes are always visible on land, clipped precisely to coastlines.
     // The lattice is texture-painted on the sphere and remains flush with the surface.
-    drawLandHexGrid(ctx, features.concat(ukFeatures || []), width, height, selectedHex);
+    drawLandHexGrid(ctx, features, width, height, selectedHex);
 
     // Highlight only the exact selected land polygon component.
     // The overlay is painted into the Earth texture, never raised above the globe.
