@@ -47,6 +47,10 @@ The United Kingdom is split using a bundled local GeoJSON file at `data/uk_const
 
 Each feature stores its geographic bounding box and an approximate area calculated from the source polygon. The local file avoids a separate runtime request for this layer. All region fills and borders are painted onto the existing globe texture, so no region is extruded.
 
+### Ocean sector grid
+
+The ocean surface now displays a subtle 10-degree latitude/longitude grid. Each water cell is individually identifiable with a stable ID in the form `OCEAN-<south-latitude-index>-<west-longitude-index>`. Clicking a water cell highlights that sector without lifting it from the globe. The grid and selected-cell tint are drawn before country polygons, so land naturally masks ocean markings at coastlines. Ocean texture grain is deterministic and does not change when a selection is refreshed.
+
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
 
