@@ -238,6 +238,34 @@
       }
       ctx.restore();
 
+      if ((routeCells || []).length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = "rgba(91,225,207,0.95)";
+        ctx.lineWidth = 2.4;
+        if (ctx.setLineDash) ctx.setLineDash([7, 4]);
+        let started = false;
+        for (let i = 0; i < routeCells.length; i++) {
+          const cell = routeCells[i];
+          if (i > 0) {
+            let deltaLon = cell.centerLon - routeCells[i - 1].centerLon;
+            if (Math.abs(deltaLon) > 180) {
+              started = false;
+            }
+          }
+          const x = mapX(cell.centerLon, width);
+          const y = mapY(cell.centerLat, height);
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
       (routeCells || []).forEach(function (cell, index) {
         ctx.save();
         traceOceanHex(ctx, cell, width, height);
