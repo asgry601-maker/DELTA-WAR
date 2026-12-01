@@ -129,6 +129,57 @@
     return [];
   }
 
+  const OCEAN_HEX_RADIUS_DEG = 6;
+  const OCEAN_HEX_HALF_HEIGHT_DEG = Math.sqrt(3) * OCEAN_HEX_RADIUS_DEG / 2;
+  const OCEAN_HEX_ROW_STEP_DEG = Math.sqrt(3) * OCEAN_HEX_RADIUS_DEG;
+  const OCEAN_HEX_COL_STEP_DEG = 1.5 * OCEAN_HEX_RADIUS_DEG;
+
+  function oceanHexCell(lat, lon) {
+    const x = lon + 180;
+    const y = 90 - lat;
+    const baseCol = Math.round(x / OCEAN_HEX_COL_STEP_DEG);
+    const baseRow = Math.round(y / OCEAN_HEX_ROW_STEP_DEG);
+    for (let dc = -2; dc <= 2; dc++) {
+      const col = baseCol + dc;
+      const offset = (Math.abs(col) % 2) * OCEAN_HEX_HALF_HEIGHT_DEG;
+      for (let dr = -2; dr <= 2; dr++) {
+        const row = baseRow + dr;
+        const cx = col * OCEAN_HEX_COL_STEP_DEG;
+        const cy = row * OCEAN_HEX_ROW_STEP_DEG + offset;
+        const dx = Math.abs(x - cx);
+        const dy = Math.abs(y - cy);
+        const r = OCEAN_HEX_RADIUS_DEG;
+        if (dx <= r && dy <= OCEAN_HEX_HALF_HEIGHT_DEG &&
+            Math.sqrt(3) * dx + dy <= Math.sqrt(3) * r) {
+          return {
+            col: col,
+            row: row,
+            id: "OCEAN-HX-" + col + "-" + row,
+            centerLon: cx - 180,
+            centerLat: 90 - cy
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function traceOceanHex(ctx, cell, width, height) {
+    const r = OCEAN_HEX_RADIUS_DEG;
+    const halfH = OCEAN_HEX_HALF_HEIGHT_DEG;
+    const cx = mapX(cell.centerLon, width);
+    const cy = mapY(cell.centerLat, height);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3;
+      const x = cx + Math.cos(angle) * r * width / 360;
+      const y = cy + Math.sin(angle) * halfH * height / 180;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
   function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit) {
     const width = 2048;
     const height = 1024;
@@ -157,37 +208,35 @@
       ctx.fillRect(x, y, 1 + oceanRandom() * 5, 1 + oceanRandom() * 2);
     }
 
-    // Ocean is divided into stable 10-degree selectable sectors.
-    // Draw this grid before land so country polygons naturally mask it.
+    // Fantasy-style ocean tessellation: regular flat-top hexagons.
+    // The hex grid is painted first; country shapes drawn afterwards mask it at coastlines.
     ctx.save();
-    ctx.strokeStyle = "rgba(137,190,218,0.22)";
-    ctx.lineWidth = 1.15;
-    for (let lon = -180; lon <= 180; lon += 10) {
-      const x = mapX(lon, width);
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let lat = -80; lat <= 80; lat += 10) {
-      const y = mapY(lat, height);
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
+    ctx.strokeStyle = "rgba(113,190,225,0.34)";
+    ctx.lineWidth = 1.35;
+    const maxCol = Math.ceil(360 / OCEAN_HEX_COL_STEP_DEG) + 2;
+    const maxRow = Math.ceil(180 / OCEAN_HEX_ROW_STEP_DEG) + 2;
+    for (let col = -1; col <= maxCol; col++) {
+      const offset = (Math.abs(col) % 2) * OCEAN_HEX_HALF_HEIGHT_DEG;
+      for (let row = -1; row <= maxRow; row++) {
+        const cell = {
+          centerLon: -180 + col * OCEAN_HEX_COL_STEP_DEG,
+          centerLat: 90 - (row * OCEAN_HEX_ROW_STEP_DEG + offset)
+        };
+        traceOceanHex(ctx, cell, width, height);
+        ctx.stroke();
+      }
     }
     ctx.restore();
 
     if (selectedOcean) {
-      const x0 = mapX(selectedOcean.lon, width);
-      const x1 = mapX(selectedOcean.lon + 10, width);
-      const y0 = mapY(selectedOcean.lat + 10, height);
-      const y1 = mapY(selectedOcean.lat, height);
-      ctx.fillStyle = "rgba(255,190,75,0.28)";
-      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.save();
+      traceOceanHex(ctx, selectedOcean, width, height);
+      ctx.fillStyle = "rgba(255,190,75,0.34)";
+      ctx.fill();
       ctx.strokeStyle = "#ffd36b";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      ctx.restore();
     }
 
     features.forEach(function (feature) {
@@ -339,14 +388,13 @@
       const iso = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       setRegion(name, "LAND · COUNTRY AREA", "LAND-" + iso, lat, lon);
     } else {
-      const cellLat = Math.floor((lat + 90) / 10) * 10 - 90;
-      const cellLon = Math.floor((lon + 180) / 10) * 10 - 180;
+      const hex = oceanHexCell(lat, lon);
       selectedCountryId = null;
       selectedUkSubunitId = null;
-      selectedOceanCell = { lat: cellLat, lon: cellLon };
+      if (!hex) return;
+      selectedOceanCell = hex;
       refreshSelectionTexture();
-      const id = "OCEAN-" + (cellLat + 90) + "-" + (cellLon + 180);
-      setRegion("Ocean sector", "OCEAN · 10° GRID CELL", id, lat, lon);
+      setRegion("Ocean hex sector", "OCEAN · HEX GRID CELL", hex.id, lat, lon);
     }
   }
 
