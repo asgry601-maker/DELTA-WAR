@@ -76,7 +76,8 @@
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let countryFeatures = [];
-  let selectedMarker = null;
+  let selectedCountryId = null;
+  let selectedOceanCell = null;
   let dragging = false;
   let pointerDown = null;
   let moved = false;
@@ -128,7 +129,7 @@
     return [];
   }
 
-  function makeEarthTexture(features) {
+  function makeEarthTexture(features, selectedCountry, selectedOcean) {
     const width = 2048;
     const height = 1024;
     const canvas = document.createElement("canvas");
@@ -153,7 +154,8 @@
     features.forEach(function (feature) {
       const name = feature.properties.ADMIN || feature.properties.NAME || feature.properties.name || "Unknown";
       const rings = ringsOf(feature.geometry);
-      ctx.fillStyle = stableColor(name);
+      const iso = feature.properties.ISO_A3 || feature.properties.ADM0_A3 || "LAND";
+      ctx.fillStyle = selectedCountry === iso ? "#d9ad54" : stableColor(name);
       ctx.strokeStyle = "rgba(12,25,30,0.88)";
       ctx.lineWidth = 2.2;
       rings.forEach(function (ring) {
@@ -226,17 +228,12 @@
     ui.lon.textContent = Math.abs(lon).toFixed(2) + "° " + (lon >= 0 ? "E" : "W");
   }
 
-  function updateMarker(localPoint) {
-    if (selectedMarker) {
-      globe.remove(selectedMarker);
-      selectedMarker.geometry.dispose();
-      selectedMarker.material.dispose();
-    }
-    const markerGeometry = new THREE.SphereGeometry(0.012, 12, 8);
-    const markerMaterial = new THREE.MeshBasicMaterial({ color: 0xffd36b });
-    selectedMarker = new THREE.Mesh(markerGeometry, markerMaterial);
-    selectedMarker.position.copy(localPoint.clone().normalize().multiplyScalar(1.009));
-    globe.add(selectedMarker);
+  // Selection is painted into the globe texture; regions are never extruded.
+  function refreshSelectionTexture() {
+    const oldMap = earthMaterial.map;
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell);
+    earthMaterial.needsUpdate = true;
+    if (oldMap) oldMap.dispose();
   }
 
   function selectAt(clientX, clientY) {
@@ -252,15 +249,20 @@
     const lon = ((coords.lon + 180 + 360) % 360) - 180;
     const lat = coords.lat;
     const country = findCountry(lon, lat);
-    updateMarker(localPoint);
 
     if (country) {
+      selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
+      selectedOceanCell = null;
+      refreshSelectionTexture();
       const name = country.properties.ADMIN || country.properties.NAME || country.properties.name || "Land region";
       const iso = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       setRegion(name, "LAND · COUNTRY AREA", "LAND-" + iso, lat, lon);
     } else {
       const cellLat = Math.floor((lat + 90) / 10) * 10 - 90;
       const cellLon = Math.floor((lon + 180) / 10) * 10 - 180;
+      selectedCountryId = null;
+      selectedOceanCell = { lat: cellLat, lon: cellLon };
+      refreshSelectionTexture();
       const id = "OCEAN-" + (cellLat + 90) + "-" + (cellLon + 180);
       setRegion("Ocean sector", "OCEAN · 10° GRID CELL", id, lat, lon);
     }
@@ -273,7 +275,7 @@
     if (!response.ok) throw new Error("Geographic data request failed: " + response.status);
     const data = await response.json();
     countryFeatures = data.features || [];
-    earthMaterial.map = makeEarthTexture(countryFeatures);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell);
     earthMaterial.needsUpdate = true;
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES";
   }
