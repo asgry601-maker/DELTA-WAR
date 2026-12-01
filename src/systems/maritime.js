@@ -151,6 +151,7 @@
       speed: Math.max(0.00001, Number(config.speed) || (type === "military" ? 0.012 : 0.008)),
       progress: 0,
       moving: true,
+      pendingPath: null,
       position: copyPoint(path[0])
     };
     return getVessel(config.id);
@@ -163,8 +164,10 @@
       id: vessel.id, name: vessel.name, type: vessel.type, className: vessel.className,
       origin: vessel.origin, destination: vessel.destination, laneId: vessel.laneId,
       progress: vessel.progress, moving: vessel.moving,
+      hasPendingRoute: !!vessel.pendingPath,
       position: copyPoint(vessel.position),
-      path: vessel.path.map(copyPoint)
+      path: vessel.path.map(copyPoint),
+      pendingPath: vessel.pendingPath ? vessel.pendingPath.map(copyPoint) : null
     };
   }
 
@@ -176,8 +179,20 @@
       var length = pathLength(vessel.path) || 1;
       vessel.progress += vessel.speed * dt / length;
       if (vessel.progress >= 1) {
-        if (vessel.loop) vessel.progress = vessel.progress % 1;
-        else { vessel.progress = 1; vessel.moving = false; }
+        if (vessel.loop) {
+          vessel.progress = vessel.progress % 1;
+        } else if (vessel.pendingPath && vessel.pendingPath.length >= 2) {
+          // Finish the active order at its original endpoint, then continue from
+          // that exact point onto the queued order. Never teleport to its start.
+          vessel.position = copyPoint(vessel.path[vessel.path.length - 1]);
+          vessel.path = vessel.pendingPath;
+          vessel.pendingPath = null;
+          vessel.progress = 0;
+          vessel.loop = false;
+        } else {
+          vessel.progress = 1;
+          vessel.moving = false;
+        }
       }
       vessel.position = positionOnPath(vessel.path, vessel.progress);
     });
@@ -187,17 +202,32 @@
     var vessel = vessels[id];
     if (!vessel) throw new Error("Selected vessel was not found.");
     if (vessel.type !== "military") throw new Error("Only military vessels accept player-planned routes.");
-    var newPath = normalizePath(route.map(function (point) {
+    var requestedPath = normalizePath(route.map(function (point) {
       return { latitude: point.latitude, longitude: point.longitude };
     }));
-    assertWaterPath(newPath);
-    vessel.path = newPath;
-    vessel.progress = 0;
-    vessel.position = copyPoint(newPath[0]);
+
+    // A replacement order received while the ship is underway is queued behind
+    // the active route. The next order starts at the active route's endpoint,
+    // not at the first clicked waypoint, so the 3D vessel never teleports.
+    var anchor = vessel.moving
+      ? copyPoint(vessel.path[vessel.path.length - 1])
+      : copyPoint(vessel.position);
+    var queuedPath = [anchor].concat(requestedPath.slice(1));
+    if (queuedPath.length < 2) queuedPath.push(copyPoint(requestedPath[requestedPath.length - 1]));
+    assertWaterPath(queuedPath);
+
+    if (vessel.moving) {
+      vessel.pendingPath = queuedPath;
+    } else {
+      vessel.path = queuedPath;
+      vessel.pendingPath = null;
+      vessel.progress = 0;
+      vessel.position = copyPoint(anchor);
+      vessel.moving = true;
+    }
     vessel.origin = route[0].name || vessel.origin;
     vessel.destination = route[route.length - 1].name || vessel.destination;
     vessel.loop = false;
-    vessel.moving = true;
     return getVessel(id);
   }
 
