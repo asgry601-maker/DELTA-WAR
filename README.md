@@ -78,6 +78,14 @@ The globe interface also has a vessel-intelligence panel and public hover hooks:
 
 The route preview and tooltip are ready to be called by the future 3D ship mesh hover/raycast system. Actual ship models and on-globe vessel markers are not yet added. The movement engine updates vessel geographic positions, but the next visual milestone must connect those positions to 3D ship objects.
 
+### First 3D ship model
+
+A lightweight low-poly modern frigate model is now included in `src/entities/ship-model.js`. It is built from native Three.js geometry (no external model downloads or heavy textures), with a tapered faceted hull, deck, bridge, windows, mast, and navigation lights. Its local forward axis is +Z.
+
+The model factory is loaded before the main application. `window.DeltaWar.addShipMarker(vesselId, latitude, longitude, headingDegrees)` creates a globe-attached ship marker for an already registered maritime vessel. A small demonstration frigate is currently placed on the globe to validate scale and orientation. Hovering over it opens the vessel information panel and draws its dashed origin-to-destination route preview. This is the first visual prototype; the marker is not yet synchronized to the maritime engine's continuously changing position, and ship movement animation/heading updates are a follow-up milestone.
+
+The deliberately simple geometry keeps polygon count and material count low for older graphics hardware. This is a stylized game model, not a detailed real-world vessel replica.
+
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
 
