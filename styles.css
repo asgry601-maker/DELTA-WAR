@@ -43,3 +43,11 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
 .vessel-route-row{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:8px;border-top:1px solid rgba(122,169,205,.14)}
 .vessel-route-row small{color:#7894ad;font-size:8px;letter-spacing:1px}
 .vessel-route-row b{max-width:145px;color:#d9eaff;font-size:9px;text-align:right;font-weight:600}
+
+
+.admin-tools{margin-top:14px;padding-top:12px;border-top:1px solid rgba(122,169,205,.18)}
+.admin-heading{margin-bottom:8px;color:#69a9d8;font-size:9px;letter-spacing:1.5px}
+#admin-load{width:100%;min-height:29px;padding:6px 8px;border:1px solid rgba(104,166,205,.42);border-radius:4px;background:rgba(16,45,68,.8);color:#cde8f7;font-size:10px;cursor:pointer}
+#admin-load:hover:not(:disabled){background:rgba(38,91,119,.9);border-color:#65d6c5}
+#admin-load:disabled{opacity:.38;cursor:default}
+.admin-status{margin-top:7px;color:#8fb6c9;font-size:9px;line-height:1.4}
