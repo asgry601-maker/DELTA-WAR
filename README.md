@@ -72,17 +72,17 @@ Maritime movement is separated by vessel role:
 
 The new `src/systems/maritime.js` module provides lane registration, vessel registration, movement updates, spherical position interpolation, pause/resume, and route queries. Military vessel registration requires `hexRoute`; commercial/civilian registration requires a previously registered `laneId`. This prevents civilian traffic from accidentally entering the manual military route workflow.
 
-The globe interface also has a vessel-intelligence panel and public hover hooks:
+The globe interface has a vessel-intelligence panel and ship-hover hooks:
 - `window.DeltaWar.showVesselInfo(vesselId, mouseX, mouseY)` shows vessel identity, class, origin, destination, route policy, and a dashed great-circle route preview.
 - `window.DeltaWar.hideVesselInfo()` hides the panel and route preview.
 
-The route preview and tooltip are ready to be called by the future 3D ship mesh hover/raycast system. Actual ship models and on-globe vessel markers are not yet added. The movement engine updates vessel geographic positions, but the next visual milestone must connect those positions to 3D ship objects.
+The route preview is sampled with spherical interpolation, so it follows the globe surface along the same great-circle segments used by the movement engine rather than cutting across the globe with straight normalized chords. It also handles nearly antipodal segments with a stable fallback.
 
 ### First 3D ship model
 
 A lightweight low-poly modern frigate model is now included in `src/entities/ship-model.js`. It is built from native Three.js geometry (no external model downloads or heavy textures), with a tapered faceted hull, deck, bridge, windows, mast, and navigation lights. Its local forward axis is +Z.
 
-The model factory is loaded before the main application. `window.DeltaWar.addShipMarker(vesselId, latitude, longitude, headingDegrees)` creates a globe-attached ship marker for an already registered maritime vessel. A small demonstration frigate is currently placed on the globe to validate scale and orientation. Hovering over it opens the vessel information panel and draws its dashed origin-to-destination route preview. The marker is synchronized to the maritime engine on every animation frame: its position follows the vessel's spherical route position and its orientation tracks the next route segment. Military vessels therefore travel along their confirmed player-planned route, while commercial/civilian vessels follow their automatic lane without hex-by-hex orders. The current demo is a lightweight preview vessel; its speed is a prototype value and can be tuned later in gameplay balancing.
+The model factory is loaded before the main application. `window.DeltaWar.addShipMarker(vesselId, latitude, longitude, headingDegrees)` creates a globe-attached ship marker for an already registered maritime vessel. A small demonstration frigate is currently placed on the globe to validate scale and orientation. Hovering over it opens the vessel information panel and draws its dashed origin-to-destination route preview. The marker is synchronized to the maritime engine on every animation frame: its position follows the vessel's spherical route position and its orientation tracks the next route segment. At the final waypoint, the model preserves its final direction of travel instead of snapping to an arbitrary fallback heading. Military vessels therefore travel along their confirmed player-planned route, while commercial/civilian vessels follow their automatic lane without hex-by-hex orders. The current demo is a lightweight preview vessel; its speed is a prototype value and can be tuned later in gameplay balancing.
 
 The deliberately simple geometry keeps polygon count and material count low for older graphics hardware. This is a stylized game model, not a detailed real-world vessel replica.
 
