@@ -267,7 +267,7 @@
     ctx.closePath();
   }
 
-  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells) {
+  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells, selectedPolygonId) {
     const width = 2048;
     const height = 1024;
     const canvas = document.createElement("canvas");
@@ -370,7 +370,7 @@
       const name = feature.properties.ADMIN || feature.properties.NAME || feature.properties.name || "Unknown";
       const rings = ringsOf(feature.geometry);
       const iso = feature.properties.ISO_A3 || feature.properties.ADM0_A3 || "LAND";
-      ctx.fillStyle = selectedCountry === iso ? "#d9ad54" : stableColor(name);
+      ctx.fillStyle = stableColor(name);
       ctx.strokeStyle = "rgba(12,25,30,0.88)";
       ctx.lineWidth = 2.2;
       rings.forEach(function (ring) {
@@ -403,6 +403,25 @@
         ctx.stroke();
       });
     });
+
+    // Highlight only the exact selected land polygon component.
+    // The overlay is painted into the Earth texture, never raised above the globe.
+    if (selectedPolygonId && landPolygonRegistry) {
+      const selectedPolygon = landPolygonRegistry.getById(selectedPolygonId);
+      if (selectedPolygon && selectedPolygon.rings && selectedPolygon.rings.length) {
+        ctx.save();
+        ctx.beginPath();
+        selectedPolygon.rings.forEach(function (ring) {
+          drawRing(ctx, ring, width, height);
+        });
+        ctx.fillStyle = "#e3b85f";
+        try { ctx.fill("evenodd"); } catch (error) { ctx.fill(); }
+        ctx.strokeStyle = "#ffe09a";
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
@@ -515,7 +534,7 @@
   // Selection is painted into the globe texture; regions are never extruded.
   function refreshSelectionTexture() {
     const oldMap = earthMaterial.map;
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells, selectedLandPolygonId);
     earthMaterial.needsUpdate = true;
     if (oldMap) oldMap.dispose();
   }
