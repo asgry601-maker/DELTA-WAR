@@ -14,7 +14,13 @@
     routeStart: document.getElementById("route-start"),
     routeUndo: document.getElementById("route-undo"),
     routeClear: document.getElementById("route-clear"),
-    routeConfirm: document.getElementById("route-confirm")
+    routeConfirm: document.getElementById("route-confirm"),
+    vesselPanel: document.getElementById("vessel-inspector"),
+    vesselName: document.getElementById("vessel-name"),
+    vesselClass: document.getElementById("vessel-class"),
+    vesselOrigin: document.getElementById("vessel-origin"),
+    vesselDestination: document.getElementById("vessel-destination"),
+    vesselRouteType: document.getElementById("vessel-route-type")
   };
 
   if (!window.THREE) {
@@ -87,6 +93,7 @@
   let seaRouteMode = false;
   let seaRouteConfirmed = false;
   let seaRouteCells = [];
+  let vesselRouteLine = null;
   let dragging = false;
   let pointerDown = null;
   let moved = false;
@@ -540,6 +547,64 @@
 
   // Public hooks for future ship selection and maritime route-planning UI.
   window.DeltaWar = window.DeltaWar || {};
+  function removeVesselRouteLine() {
+    if (!vesselRouteLine) return;
+    globe.remove(vesselRouteLine);
+    if (vesselRouteLine.geometry) vesselRouteLine.geometry.dispose();
+    if (vesselRouteLine.material) vesselRouteLine.material.dispose();
+    vesselRouteLine = null;
+  }
+
+  function buildVesselRouteLine(path) {
+    removeVesselRouteLine();
+    if (!path || path.length < 2) return;
+    const points = [];
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      const latA = a.latitude * Math.PI / 180, lonA = a.longitude * Math.PI / 180;
+      const latB = b.latitude * Math.PI / 180, lonB = b.longitude * Math.PI / 180;
+      const va = new THREE.Vector3(Math.cos(latA) * Math.cos(lonA), Math.sin(latA), -Math.cos(latA) * Math.sin(lonA)).normalize();
+      const vb = new THREE.Vector3(Math.cos(latB) * Math.cos(lonB), Math.sin(latB), -Math.cos(latB) * Math.sin(lonB)).normalize();
+      const angle = va.angleTo(vb);
+      const steps = Math.max(8, Math.ceil(angle * 28));
+      for (let step = (i === 1 ? 0 : 1); step <= steps; step++) {
+        const point = va.clone().lerp(vb, step / steps).normalize().multiplyScalar(1.009);
+        points.push(point);
+      }
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    const material = new THREE.LineDashedMaterial({ color: 0x68e4d0, dashSize: 0.025, gapSize: 0.014, transparent: true, opacity: 0.95 });
+    vesselRouteLine = new THREE.Line(geometry, material);
+    vesselRouteLine.computeLineDistances();
+    vesselRouteLine.renderOrder = 5;
+    globe.add(vesselRouteLine);
+  }
+
+  window.DeltaWar.showVesselInfo = function (vesselId, clientX, clientY) {
+    if (!window.DeltaWarMaritime || !ui.vesselPanel) return false;
+    const vessel = window.DeltaWarMaritime.getVessel(vesselId);
+    if (!vessel) return false;
+    ui.vesselName.textContent = vessel.name;
+    ui.vesselClass.textContent = vessel.className;
+    ui.vesselOrigin.textContent = vessel.origin;
+    ui.vesselDestination.textContent = vessel.destination;
+    ui.vesselRouteType.textContent = vessel.type === "military" ? "PLAYER-PLANNED HEX ROUTE" : "AUTOMATIC SHIPPING LANE";
+    ui.vesselPanel.style.display = "block";
+    if (typeof clientX === "number" && typeof clientY === "number") {
+      const bounds = document.getElementById("app").getBoundingClientRect();
+      ui.vesselPanel.style.left = Math.max(12, Math.min(bounds.width - 270, clientX - bounds.left + 16)) + "px";
+      ui.vesselPanel.style.top = Math.max(82, Math.min(bounds.height - 180, clientY - bounds.top + 16)) + "px";
+      ui.vesselPanel.style.right = "auto";
+    }
+    buildVesselRouteLine(vessel.path);
+    return true;
+  };
+
+  window.DeltaWar.hideVesselInfo = function () {
+    if (ui.vesselPanel) ui.vesselPanel.style.display = "none";
+    removeVesselRouteLine();
+  };
+
   window.DeltaWar.showOceanGrid = function () {
     oceanGridVisible = true;
     refreshSelectionTexture();
