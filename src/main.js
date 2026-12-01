@@ -87,6 +87,8 @@
   let countryFeatures = [];
   let ukSubunitFeatures = [];
   const landPolygonRegistry = window.DeltaWarLandPolygons.create();
+  let landBoundaryObject = null;
+  let selectedLandPolygonId = null;
   let selectedCountryId = null;
   let selectedUkSubunitId = null;
   let selectedOceanCell = null;
@@ -110,6 +112,73 @@
     errorEl.textContent = message;
     errorEl.style.display = "block";
     statusEl.textContent = "INITIALIZATION ERROR";
+  }
+
+  function geoBoundaryVector(lon, lat, radius) {
+    const phi = lat * Math.PI / 180;
+    const theta = lon * Math.PI / 180;
+    return [
+      (radius || 1.003) * Math.cos(phi) * Math.cos(theta),
+      (radius || 1.003) * Math.sin(phi),
+      -(radius || 1.003) * Math.cos(phi) * Math.sin(theta)
+    ];
+  }
+
+  // Draws each land polygon outline as lightweight surface-hugging line segments.
+  // No polygon mesh is raised or extruded from the Earth.
+  function rebuildLandBoundaries() {
+    if (landBoundaryObject) {
+      globe.remove(landBoundaryObject);
+      landBoundaryObject.geometry.dispose();
+      landBoundaryObject.material.dispose();
+      landBoundaryObject = null;
+    }
+    const positions = [];
+    const colors = [];
+    const normalColor = new THREE.Color(0x071522);
+    const selectedColor = new THREE.Color(0xffd06a);
+
+    function addFeatureBoundaries(feature, layer) {
+      const geometry = feature.geometry;
+      if (!geometry) return;
+      const polygons = geometry.type === "Polygon" ? [geometry.coordinates] :
+        geometry.type === "MultiPolygon" ? geometry.coordinates : [];
+      const props = feature.properties || {};
+      const owner = layer === "uk" ? (props.id || feature.id || "UK-REGION") :
+        (props.ISO_A3 || props.ADM0_A3 || "LAND");
+      polygons.forEach(function (rings, polygonIndex) {
+        const polygonId = "LANDPOLY-" + owner + "-" + String(polygonIndex + 1).padStart(3, "0");
+        const color = polygonId === selectedLandPolygonId ? selectedColor : normalColor;
+        (rings || []).forEach(function (ring) {
+          for (let i = 1; i < ring.length; i++) {
+            const a = ring[i - 1], b = ring[i];
+            if (Math.abs(b[0] - a[0]) > 180) continue;
+            const va = geoBoundaryVector(a[0], a[1]);
+            const vb = geoBoundaryVector(b[0], b[1]);
+            positions.push(va[0], va[1], va[2], vb[0], vb[1], vb[2]);
+            for (let k = 0; k < 2; k++) colors.push(color.r, color.g, color.b);
+          }
+        });
+      });
+    }
+
+    countryFeatures.forEach(function (feature) { addFeatureBoundaries(feature, "country"); });
+    ukSubunitFeatures.forEach(function (feature) { addFeatureBoundaries(feature, "uk"); });
+    if (!positions.length) return;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    const material = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      depthTest: true,
+      depthWrite: false
+    });
+    landBoundaryObject = new THREE.LineSegments(geometry, material);
+    landBoundaryObject.name = "land-polygon-boundaries";
+    landBoundaryObject.renderOrder = 2;
+    globe.add(landBoundaryObject);
   }
 
   function mapX(lon, width) { return ((lon + 180) / 360) * width; }
@@ -520,6 +589,8 @@
     const ukSubunit = findUKSubunit(lon, lat);
     const country = ukSubunit ? null : findCountry(lon, lat);
     const landPolygon = landPolygonRegistry.findAt(lon, lat);
+    selectedLandPolygonId = landPolygon ? landPolygon.id : null;
+    rebuildLandBoundaries();
 
     if (ukSubunit) {
       const props = ukSubunit.properties || {};
@@ -574,6 +645,7 @@
     const data = await response.json();
     countryFeatures = data.features || [];
     landPolygonRegistry.rebuild(countryFeatures, ukSubunitFeatures);
+    rebuildLandBoundaries();
     earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells);
     earthMaterial.needsUpdate = true;
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES";
@@ -604,6 +676,7 @@
     // Fixed order makes the visual layer and click resolution deterministic.
     ukSubunitFeatures = expected.map(function (id) { return found[id]; });
     landPolygonRegistry.rebuild(countryFeatures, ukSubunitFeatures);
+    rebuildLandBoundaries();
     refreshSelectionTexture();
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES · 4 UK REGIONS READY";
   }
