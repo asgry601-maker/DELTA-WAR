@@ -97,3 +97,18 @@ Country boundary data: Natural Earth, 1:110m Admin 0 Countries. Natural Earth da
 - Separate geography, rendering, interaction, and interface as the prototype grows.
 - Test graphics compatibility and performance on the target computer before adding expensive effects.
 - Document external assets and their licenses.
+
+
+### Land / water identity and ship navigation safety
+
+The globe exposes a stable surface-classification API:
+- Land regions return IDs such as `LAND-USA` or the dedicated UK constituent-region IDs.
+- Water points return fine-grained `WATER-<lat-index>-<lon-index>` IDs on a 0.1-degree logical grid.
+- `window.DeltaWar.getSurfaceCell(latitude, longitude)` returns the surface type, stable ID, and display name.
+- `window.DeltaWar.isNavigableWater(latitude, longitude)` reports whether a coordinate is classified as water.
+
+The maritime engine receives a land/water validator after geography loads. It rejects a vessel lane or player-planned route if any waypoint or sampled point along a great-circle segment intersects land. Route waypoints retain the exact clicked water coordinate (not just the center of the large visual hex), so players can add extra points when tracing a narrow passage. The visual strategic hex remains as a contextual overlay; it is not the navigation resolution.
+
+The demonstration frigate now uses a route fully offshore along the West African Atlantic coast. Its rendered size has been reduced substantially so it no longer visually overwhelms coastlines or appears to sit across land. The model remains slightly above the globe surface.
+
+Navigation collision accuracy currently depends on the Natural Earth 1:110m country polygons used by the prototype. Very small canals, rivers, and extremely narrow channels may not be represented accurately in that dataset; a dedicated higher-resolution navigable-water dataset is a later data milestone. The route validator is deliberately conservative wherever the available coastline data marks land.
