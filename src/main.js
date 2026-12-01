@@ -170,11 +170,17 @@
     // These are texture-painted on the same sphere surface (no mesh extrusion).
     (ukFeatures || []).forEach(function (feature) {
       const props = feature.properties || {};
-      const name = ukConstituentName(props) || "UK region";
-      const regionId = props.GU_A3 || props.ADM0_A3 || props.SU_A3 || name;
-      ctx.fillStyle = selectedUkSubunit === regionId ? "#e4bd67" : stableColor(name);
-      ctx.strokeStyle = "rgba(10,22,30,0.98)";
-      ctx.lineWidth = 3.2;
+      const name = props.display_name || props.name || "UK region";
+      const regionId = props.id || feature.id || name;
+      const regionColors = {
+        "UK-ENG": "#d8c7a6",
+        "UK-SCT": "#9eb8a4",
+        "UK-WLS": "#d2a4a0",
+        "UK-NIR": "#9eb7c9"
+      };
+      ctx.fillStyle = selectedUkSubunit === regionId ? "#e4bd67" : (regionColors[regionId] || stableColor(name));
+      ctx.strokeStyle = "rgba(5,15,25,1)";
+      ctx.lineWidth = 4.5;
       ringsOf(feature.geometry).forEach(function (ring) {
         ctx.beginPath();
         drawRing(ctx, ring, width, height);
@@ -290,8 +296,8 @@
 
     if (ukSubunit) {
       const props = ukSubunit.properties || {};
-      const name = ukConstituentName(props) || "UK constituent country";
-      const id = props.GU_A3 || props.ADM0_A3 || props.SU_A3 || name;
+      const name = props.display_name || props.name || "UK constituent country";
+      const id = props.id || ukSubunit.id || name;
       selectedCountryId = null;
       selectedUkSubunitId = id;
       selectedOceanCell = null;
@@ -332,65 +338,29 @@
     });
   }
 
-  function ukConstituentName(props) {
-    const fields = ["GEOUNIT", "NAME", "NAME_EN", "ADMIN", "FORMAL_EN", "BRK_NAME", "SUBUNIT"];
-    const wanted = ["England", "Scotland", "Wales", "Northern Ireland"];
-    for (let i = 0; i < fields.length; i++) {
-      const value = String(props[fields[i]] || "").trim();
-      if (wanted.indexOf(value) !== -1) return value;
-    }
-    return null;
-  }
-
   async function loadUKSubunits() {
-    // Use Natural Earth's MAP UNITS layer, not MAP SUBUNITS.
-    // Map units explicitly represent England, Scotland, Wales and Northern Ireland.
-    const sources = [
-      "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_admin_0_map_units.geojson",
-      "https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_admin_0_map_units.geojson",
-      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_map_units.geojson"
-    ];
-    let data = null;
-    let lastError = null;
-    for (let i = 0; i < sources.length; i++) {
-      try {
-        const response = await fetch(sources[i]);
-        if (!response.ok) throw new Error("UK map-unit data request failed: " + response.status);
-        data = await response.json();
-        if (data && Array.isArray(data.features)) break;
-        throw new Error("UK map-unit data has no feature collection");
-      } catch (error) {
-        lastError = error;
-        data = null;
-      }
-    }
-    if (!data) throw lastError || new Error("UK map-unit data unavailable");
-
-    ukSubunitFeatures = data.features.filter(function (feature) {
-      const props = feature.properties || {};
-      const name = ukConstituentName(props);
-      if (!name) return false;
-      const sovereign = String(props.SOVEREIGNT || props.SOVEREIGN || "").trim();
-      const adm0 = String(props.ADM0_A3 || props.SOV_A3 || "").trim();
-      return sovereign === "United Kingdom" || adm0 === "GBR" ||
-        // Older Natural Earth map-unit exports may omit sovereignty fields.
-        (!!name && (props.GU_A3 === "GBR" || props.SU_A3 === "GBR"));
-    });
-
+    // This local GeoJSON is bundled with the project and uses the same
+    // Natural Earth 1:110m scale as the base country map.
+    const response = await fetch("data/uk_constituent_regions.geojson");
+    if (!response.ok) throw new Error("Local UK region data request failed: " + response.status);
+    const data = await response.json();
+    const expected = ["UK-ENG", "UK-SCT", "UK-WLS", "UK-NIR"];
+    const features = (data.features || []);
     const found = {};
-    ukSubunitFeatures.forEach(function (feature) {
-      const name = ukConstituentName(feature.properties || {});
-      if (name) found[name] = true;
+    features.forEach(function (feature) {
+      const props = feature.properties || {};
+      const id = props.id || feature.id;
+      if (id) found[id] = feature;
     });
-    const expected = ["England", "Scotland", "Wales", "Northern Ireland"];
-    const missing = expected.filter(function (name) { return !found[name]; });
-    if (missing.length) {
-      console.error("UK constituent map units missing:", missing.join(", "));
-      throw new Error("Incomplete UK map-unit layer: " + missing.join(", "));
+    const missing = expected.filter(function (id) { return !found[id]; });
+    if (missing.length || features.length !== 4) {
+      throw new Error("UK region GeoJSON is incomplete; missing: " + missing.join(", "));
     }
 
+    // Fixed order makes the visual layer and click resolution deterministic.
+    ukSubunitFeatures = expected.map(function (id) { return found[id]; });
     refreshSelectionTexture();
-    statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES · 4 UK COUNTRIES READY";
+    statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES · 4 UK REGIONS READY";
   }
 
   const canvas = renderer.domElement;
