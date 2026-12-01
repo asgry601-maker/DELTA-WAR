@@ -74,7 +74,9 @@
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let countryFeatures = [];
+  let ukSubunitFeatures = [];
   let selectedCountryId = null;
+  let selectedUkSubunitId = null;
   let selectedOceanCell = null;
   let dragging = false;
   let pointerDown = null;
@@ -127,7 +129,7 @@
     return [];
   }
 
-  function makeEarthTexture(features, selectedCountry, selectedOcean) {
+  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit) {
     const width = 2048;
     const height = 1024;
     const canvas = document.createElement("canvas");
@@ -157,6 +159,23 @@
       ctx.strokeStyle = "rgba(12,25,30,0.88)";
       ctx.lineWidth = 2.2;
       rings.forEach(function (ring) {
+        ctx.beginPath();
+        drawRing(ctx, ring, width, height);
+        ctx.fill();
+        ctx.stroke();
+      });
+    });
+
+    // Draw the four constituent countries of the UK over the sovereign UK polygon.
+    // These are texture-painted on the same sphere surface (no mesh extrusion).
+    (ukFeatures || []).forEach(function (feature) {
+      const props = feature.properties || {};
+      const name = props.SUBUNIT || props.NAME || props.GEOUNIT || "UK region";
+      const regionId = props.SU_A3 || name;
+      ctx.fillStyle = selectedUkSubunit === regionId ? "#e4bd67" : stableColor(name);
+      ctx.strokeStyle = "rgba(10,22,30,0.98)";
+      ctx.lineWidth = 3.2;
+      ringsOf(feature.geometry).forEach(function (ring) {
         ctx.beginPath();
         drawRing(ctx, ring, width, height);
         ctx.fill();
@@ -219,6 +238,13 @@
     return null;
   }
 
+  function findUKSubunit(lon, lat) {
+    for (let i = 0; i < ukSubunitFeatures.length; i++) {
+      if (pointInFeature(lon, lat, ukSubunitFeatures[i])) return ukSubunitFeatures[i];
+    }
+    return null;
+  }
+
   function vectorToLatLon(point) {
     const p = point.clone().normalize();
     const lat = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(p.y, -1, 1)));
@@ -242,7 +268,7 @@
   // Selection is painted into the globe texture; regions are never extruded.
   function refreshSelectionTexture() {
     const oldMap = earthMaterial.map;
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId);
     earthMaterial.needsUpdate = true;
     if (oldMap) oldMap.dispose();
   }
@@ -259,10 +285,21 @@
     const coords = vectorToLatLon(localPoint);
     const lon = ((coords.lon + 180 + 360) % 360) - 180;
     const lat = coords.lat;
-    const country = findCountry(lon, lat);
+    const ukSubunit = findUKSubunit(lon, lat);
+    const country = ukSubunit ? null : findCountry(lon, lat);
 
-    if (country) {
+    if (ukSubunit) {
+      const props = ukSubunit.properties || {};
+      const name = props.SUBUNIT || props.NAME || props.GEOUNIT || "UK constituent country";
+      const id = props.SU_A3 || name;
+      selectedCountryId = null;
+      selectedUkSubunitId = id;
+      selectedOceanCell = null;
+      refreshSelectionTexture();
+      setRegion(name, "UNITED KINGDOM · CONSTITUENT COUNTRY", "GBR-" + id, lat, lon);
+    } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
+      selectedUkSubunitId = null;
       selectedOceanCell = null;
       refreshSelectionTexture();
       const name = country.properties.ADMIN || country.properties.NAME || country.properties.name || "Land region";
@@ -272,6 +309,7 @@
       const cellLat = Math.floor((lat + 90) / 10) * 10 - 90;
       const cellLon = Math.floor((lon + 180) / 10) * 10 - 180;
       selectedCountryId = null;
+      selectedUkSubunitId = null;
       selectedOceanCell = { lat: cellLat, lon: cellLon };
       refreshSelectionTexture();
       const id = "OCEAN-" + (cellLat + 90) + "-" + (cellLon + 180);
@@ -286,9 +324,50 @@
     if (!response.ok) throw new Error("Geographic data request failed: " + response.status);
     const data = await response.json();
     countryFeatures = data.features || [];
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId);
     earthMaterial.needsUpdate = true;
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES";
+    loadUKSubunits().catch(function (error) {
+      console.warn("UK constituent-country layer unavailable:", error);
+    });
+  }
+
+  async function loadUKSubunits() {
+    const sources = [
+      "https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_50m_admin_0_map_subunits.geojson",
+      "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_map_subunits.geojson"
+    ];
+    let data = null;
+    let lastError = null;
+    for (let i = 0; i < sources.length; i++) {
+      try {
+        const response = await fetch(sources[i]);
+        if (!response.ok) throw new Error("UK subunit data request failed: " + response.status);
+        data = await response.json();
+        break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    if (!data) throw lastError || new Error("UK subunit data unavailable");
+
+    const wanted = {
+      "England": true,
+      "Scotland": true,
+      "Wales": true,
+      "Northern Ireland": true
+    };
+    ukSubunitFeatures = (data.features || []).filter(function (feature) {
+      const props = feature.properties || {};
+      const sovereign = props.SOVEREIGNT || props.ADMIN || "";
+      const name = props.SUBUNIT || props.NAME || props.GEOUNIT || "";
+      return sovereign === "United Kingdom" && !!wanted[name];
+    });
+    if (ukSubunitFeatures.length !== 4) {
+      console.warn("Expected four UK constituent countries; received", ukSubunitFeatures.length);
+    }
+    refreshSelectionTexture();
+    statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES · UK REGIONS READY";
   }
 
   const canvas = renderer.domElement;
