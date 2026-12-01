@@ -91,6 +91,7 @@
   const landPolygonRegistry = window.DeltaWarLandPolygons.create();
   let landBoundaryObject = null;
   let selectedAdmin1Id = null;
+  let adminLoadRequestId = 0;
   let selectedLandPolygonId = null;
   let selectedCountryId = null;
   let selectedUkSubunitId = null;
@@ -595,19 +596,27 @@
   async function loadSelectedAdminBoundaries() {
     const code = selectedCountryId || (selectedUkSubunitId ? "GBR" : "");
     if (!code || !window.DeltaWarAdminBoundaries) return;
+    const requestId = ++adminLoadRequestId;
     if (ui.adminLoad) ui.adminLoad.disabled = true;
     if (ui.adminStatus) ui.adminStatus.textContent = "Loading administrative regions…";
     try {
       const result = await window.DeltaWarAdminBoundaries.loadCountry(code);
+      const currentCode = selectedCountryId || (selectedUkSubunitId ? "GBR" : "");
+      if (currentCode !== code) {
+        window.DeltaWarAdminBoundaries.setActiveCountry(currentCode);
+        return;
+      }
       selectedAdmin1Id = null;
       rebuildLandBoundaries();
       refreshSelectionTexture();
       if (ui.adminStatus) ui.adminStatus.textContent = result.count + " regions ready · click a region";
     } catch (error) {
-      if (ui.adminStatus) ui.adminStatus.textContent = error.message || "ADM1 data unavailable";
+      if (requestId === adminLoadRequestId && ui.adminStatus) ui.adminStatus.textContent = error.message || "ADM1 data unavailable";
     } finally {
-      updateAdminControls();
-      if (ui.adminLoad) ui.adminLoad.disabled = !code;
+      if (requestId === adminLoadRequestId) {
+        updateAdminControls();
+        if (ui.adminLoad) ui.adminLoad.disabled = !(selectedCountryId || selectedUkSubunitId);
+      }
     }
   }
 
@@ -795,6 +804,13 @@
   };
   window.DeltaWar.getLandPolygons = function () { return landPolygonRegistry.list(); };
   window.DeltaWar.getLandPolygonCount = function () { return landPolygonRegistry.count(); };
+  window.DeltaWar.getAdmin1Regions = function () {
+    return window.DeltaWarAdminBoundaries ? window.DeltaWarAdminBoundaries.listFeatures().map(function (feature) {
+      const meta = feature.__deltaAdmin || {};
+      return { id: meta.id, name: meta.name, country: meta.country };
+    }) : [];
+  };
+  window.DeltaWar.getSelectedAdmin1 = function () { return selectedAdmin1Id; };
   window.DeltaWar.isNavigableWater = function (latitude, longitude) {
     return countryFeatures.length > 0 && isWaterCoordinate(latitude, longitude);
   };
