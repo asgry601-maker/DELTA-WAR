@@ -555,15 +555,28 @@
   }
 
   window.DeltaWar = window.DeltaWar || {};
+  function orientShipOnGlobe(ship, position, nextPoint) {
+    const up = geoToGlobeVector(position.latitude, position.longitude, 1).normalize();
+    const current = up.clone().multiplyScalar(1.014);
+    ship.position.copy(current);
+    let forward = nextPoint
+      ? geoToGlobeVector(nextPoint.latitude, nextPoint.longitude, 1).normalize().sub(up.clone().multiplyScalar(up.dot(geoToGlobeVector(nextPoint.latitude, nextPoint.longitude, 1).normalize())))
+      : new THREE.Vector3(0, 0, 1);
+    if (forward.lengthSq() < 0.000001) forward = new THREE.Vector3(0, 0, 1).projectOnPlane(up);
+    forward.normalize();
+    const right = new THREE.Vector3().crossVectors(up, forward).normalize();
+    forward = new THREE.Vector3().crossVectors(right, up).normalize();
+    const basis = new THREE.Matrix4().makeBasis(right, up, forward);
+    ship.quaternion.setFromRotationMatrix(basis);
+  }
+
   window.DeltaWar.addShipMarker = function (vesselId, latitude, longitude, headingDegrees) {
     if (!window.DeltaWarShipModel || !window.DeltaWarMaritime) return null;
     const vessel = window.DeltaWarMaritime.getVessel(vesselId);
     if (!vessel) return null;
     const ship = window.DeltaWarShipModel.create(THREE);
-    const normal = geoToGlobeVector(latitude, longitude, 1).normalize();
-    ship.position.copy(normal.clone().multiplyScalar(1.014));
-    ship.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
-    ship.rotateY((Number(headingDegrees) || 0) * Math.PI / 180);
+    const position = vessel.position || { latitude: latitude, longitude: longitude };
+    orientShipOnGlobe(ship, position, vessel.path && vessel.path[1]);
     ship.scale.setScalar(0.11);
     ship.userData.vesselId = vesselId;
     ship.userData.isDeltaWarShip = true;
@@ -571,6 +584,22 @@
     shipMarkers.push(ship);
     return ship;
   };
+
+  function updateShipMarkers(deltaSeconds) {
+    if (!window.DeltaWarMaritime) return;
+    window.DeltaWarMaritime.update(deltaSeconds);
+    shipMarkers.forEach(function (ship) {
+      const vessel = window.DeltaWarMaritime.getVessel(ship.userData.vesselId);
+      if (!vessel || !vessel.position) return;
+      const path = vessel.path || [];
+      let nextPoint = null;
+      if (path.length > 1) {
+        const segment = Math.min(path.length - 2, Math.floor(vessel.progress * (path.length - 1)));
+        nextPoint = path[segment + 1];
+      }
+      orientShipOnGlobe(ship, vessel.position, nextPoint);
+    });
+  }
 
   function findShipAt(clientX, clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -741,13 +770,17 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   });
 
-  function animate() {
+  let previousFrameTime = 0;
+  function animate(timestamp) {
     requestAnimationFrame(animate);
+    const deltaSeconds = previousFrameTime ? Math.min(0.1, (timestamp - previousFrameTime) / 1000) : 0;
+    previousFrameTime = timestamp;
+    updateShipMarkers(deltaSeconds);
     globe.rotation.x += (targetRotationX - globe.rotation.x) * 0.12;
     globe.rotation.y += (targetRotationY - globe.rotation.y) * 0.12;
     renderer.render(scene, camera);
   }
-  animate();
+  animate(0);
 
   // Lightweight preview vessel to verify scale and orientation on the globe.
   window.DeltaWarMaritime.registerLane("DEMO-COASTAL-LANE", {
