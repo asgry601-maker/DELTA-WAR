@@ -23,17 +23,26 @@
         var systemScript = document.createElement("script");
         systemScript.src = "src/systems/maritime.js";
         systemScript.onload = function () {
-          var appScript = document.createElement("script");
-          appScript.src = "src/main.js";
-          appScript.onload = function () {
-            var box = document.getElementById("boot-message");
-            if (box) box.style.display = "none";
+          var modelScript = document.createElement("script");
+          modelScript.src = "src/entities/ship-model.js";
+          modelScript.onload = function () {
+            var appScript = document.createElement("script");
+            appScript.src = "src/main.js";
+            appScript.onload = function () {
+              var box = document.getElementById("boot-message");
+              if (box) box.style.display = "none";
+            };
+            appScript.onerror = function () {
+              var box = document.getElementById("boot-message");
+              if (box) box.textContent = "The game script could not be loaded. Check that the project files were extracted completely.";
+            };
+            document.body.appendChild(appScript);
           };
-          appScript.onerror = function () {
+          modelScript.onerror = function () {
             var box = document.getElementById("boot-message");
-            if (box) box.textContent = "The game script could not be loaded. Check that the project files were extracted completely.";
+            if (box) box.textContent = "The ship model could not be loaded. Check that the project files were extracted completely.";
           };
-          document.body.appendChild(appScript);
+          document.body.appendChild(modelScript);
         };
         systemScript.onerror = function () {
           var box = document.getElementById("boot-message");
