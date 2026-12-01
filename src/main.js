@@ -859,7 +859,7 @@
     seaRouteMode = false;
     seaRouteConfirmed = true;
     refreshSelectionTexture();
-    updateRouteUI("ROUTE ASSIGNED · " + seaRouteCells.length + " WAYPOINTS");
+    updateRouteUI(updated.hasPendingRoute ? "NEW ORDER QUEUED · FINISHING CURRENT ROUTE" : "ROUTE ASSIGNED · " + seaRouteCells.length + " WAYPOINTS");
     return true;
   };
   window.DeltaWar.getSeaRoute = function () {
