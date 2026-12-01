@@ -28,7 +28,7 @@ Do not open `index.html` directly as a `file://` URL because the geographic data
 - Mouse wheel: zoom.
 - Click: identify a land country or an ocean grid sector.
 
-The prototype loads Three.js and Natural Earth country GeoJSON from their public CDNs, so an internet connection is currently required.
+The prototype loads Three.js r126.1 and Natural Earth country GeoJSON from public CDNs, so an internet connection is currently required. Three.js r152+ requires WebGL 2; this project is pinned to r126.1 because the target legacy graphics adapter may only support WebGL 1.
 
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
