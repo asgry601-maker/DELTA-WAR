@@ -550,22 +550,8 @@
       }
     }
 
-    if (selectedAdminId && window.DeltaWarAdminBoundaries) {
-      const selectedAdmin = window.DeltaWarAdminBoundaries.getFeature(selectedAdminId);
-      if (selectedAdmin && selectedAdmin.geometry) {
-        ctx.save();
-        ringsOf(selectedAdmin.geometry).forEach(function (ring) {
-          ctx.beginPath();
-          drawRing(ctx, ring, width, height);
-        });
-        ctx.fillStyle = "#d5ad61";
-        try { ctx.fill("evenodd"); } catch (error) { ctx.fill(); }
-        ctx.strokeStyle = "#ffe4a8";
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
+    // ADM1 remains contextual metadata; the selected strategic unit is the
+    // individual land hex, not the entire province polygon.
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
