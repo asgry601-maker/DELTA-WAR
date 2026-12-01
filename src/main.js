@@ -20,7 +20,9 @@
     vesselClass: document.getElementById("vessel-class"),
     vesselOrigin: document.getElementById("vessel-origin"),
     vesselDestination: document.getElementById("vessel-destination"),
-    vesselRouteType: document.getElementById("vessel-route-type")
+    vesselRouteType: document.getElementById("vessel-route-type"),
+    adminLoad: document.getElementById("admin-load"),
+    adminStatus: document.getElementById("admin-status")
   };
 
   if (!window.THREE) {
@@ -88,6 +90,7 @@
   let ukSubunitFeatures = [];
   const landPolygonRegistry = window.DeltaWarLandPolygons.create();
   let landBoundaryObject = null;
+  let selectedAdmin1Id = null;
   let selectedLandPolygonId = null;
   let selectedCountryId = null;
   let selectedUkSubunitId = null;
@@ -164,6 +167,30 @@
 
     countryFeatures.forEach(function (feature) { addFeatureBoundaries(feature, "country"); });
     ukSubunitFeatures.forEach(function (feature) { addFeatureBoundaries(feature, "uk"); });
+
+    // Only the currently selected country's ADM1 dataset is kept active.
+    // These borders are loaded on demand, avoiding a large global download at startup.
+    const adminFeatures = window.DeltaWarAdminBoundaries ? window.DeltaWarAdminBoundaries.listFeatures() : [];
+    adminFeatures.forEach(function (feature) {
+      const geometry = feature.geometry;
+      if (!geometry) return;
+      const polygons = geometry.type === "Polygon" ? [geometry.coordinates] :
+        geometry.type === "MultiPolygon" ? geometry.coordinates : [];
+      const meta = feature.__deltaAdmin || {};
+      const color = meta.id === selectedAdmin1Id ? selectedColor : new THREE.Color(0x397f9a);
+      polygons.forEach(function (rings) {
+        (rings || []).forEach(function (ring) {
+          for (let i = 1; i < ring.length; i++) {
+            const a = ring[i - 1], b = ring[i];
+            if (Math.abs(b[0] - a[0]) > 180) continue;
+            const va = geoBoundaryVector(a[0], a[1], 1.0045);
+            const vb = geoBoundaryVector(b[0], b[1], 1.0045);
+            positions.push(va[0], va[1], va[2], vb[0], vb[1], vb[2]);
+            for (let k = 0; k < 2; k++) colors.push(color.r, color.g, color.b);
+          }
+        });
+      });
+    });
     if (!positions.length) return;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
@@ -267,7 +294,7 @@
     ctx.closePath();
   }
 
-  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells, selectedPolygonId) {
+  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells, selectedPolygonId, selectedAdminId) {
     const width = 2048;
     const height = 1024;
     const canvas = document.createElement("canvas");
@@ -423,6 +450,23 @@
       }
     }
 
+    if (selectedAdminId && window.DeltaWarAdminBoundaries) {
+      const selectedAdmin = window.DeltaWarAdminBoundaries.getFeature(selectedAdminId);
+      if (selectedAdmin && selectedAdmin.geometry) {
+        ctx.save();
+        ringsOf(selectedAdmin.geometry).forEach(function (ring) {
+          ctx.beginPath();
+          drawRing(ctx, ring, width, height);
+        });
+        ctx.fillStyle = "#d5ad61";
+        try { ctx.fill("evenodd"); } catch (error) { ctx.fill(); }
+        ctx.strokeStyle = "#ffe4a8";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     const texture = new THREE.CanvasTexture(canvas);
     texture.needsUpdate = true;
     if ("colorSpace" in texture) texture.colorSpace = THREE.SRGBColorSpace;
@@ -534,9 +578,37 @@
   // Selection is painted into the globe texture; regions are never extruded.
   function refreshSelectionTexture() {
     const oldMap = earthMaterial.map;
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells, selectedLandPolygonId);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells, selectedLandPolygonId, selectedAdmin1Id);
     earthMaterial.needsUpdate = true;
     if (oldMap) oldMap.dispose();
+  }
+
+  function updateAdminControls() {
+    const canLoad = !!(selectedCountryId || selectedUkSubunitId);
+    if (ui.adminLoad) ui.adminLoad.disabled = !canLoad;
+    if (ui.adminStatus && !canLoad) ui.adminStatus.textContent = "Select a country first";
+    if (ui.adminStatus && canLoad && !window.DeltaWarAdminBoundaries.getCount()) {
+      ui.adminStatus.textContent = "ADM1 boundaries not loaded";
+    }
+  }
+
+  async function loadSelectedAdminBoundaries() {
+    const code = selectedCountryId || (selectedUkSubunitId ? "GBR" : "");
+    if (!code || !window.DeltaWarAdminBoundaries) return;
+    if (ui.adminLoad) ui.adminLoad.disabled = true;
+    if (ui.adminStatus) ui.adminStatus.textContent = "Loading administrative regions…";
+    try {
+      const result = await window.DeltaWarAdminBoundaries.loadCountry(code);
+      selectedAdmin1Id = null;
+      rebuildLandBoundaries();
+      refreshSelectionTexture();
+      if (ui.adminStatus) ui.adminStatus.textContent = result.count + " regions ready · click a region";
+    } catch (error) {
+      if (ui.adminStatus) ui.adminStatus.textContent = error.message || "ADM1 data unavailable";
+    } finally {
+      updateAdminControls();
+      if (ui.adminLoad) ui.adminLoad.disabled = !code;
+    }
   }
 
   function updateRouteUI(message) {
@@ -607,9 +679,17 @@
     }
     const ukSubunit = findUKSubunit(lon, lat);
     const country = ukSubunit ? null : findCountry(lon, lat);
+    const activeAdminCountry = ukSubunit ? "GBR" : (country ? (country.properties.ISO_A3 || country.properties.ADM0_A3 || "") : "");
+    if (activeAdminCountry && window.DeltaWarAdminBoundaries) {
+      window.DeltaWarAdminBoundaries.setActiveCountry(activeAdminCountry);
+    }
+    const adminHit = activeAdminCountry && window.DeltaWarAdminBoundaries
+      ? window.DeltaWarAdminBoundaries.findAt(lon, lat) : null;
+    selectedAdmin1Id = adminHit ? adminHit.id : null;
     const landPolygon = landPolygonRegistry.findAt(lon, lat);
     selectedLandPolygonId = landPolygon ? landPolygon.id : null;
     rebuildLandBoundaries();
+    updateAdminControls();
 
     if (ukSubunit) {
       const props = ukSubunit.properties || {};
@@ -625,7 +705,7 @@
       refreshSelectionTexture();
       updateRouteUI();
       const polygon = landPolygon && landPolygon.layer === "uk" ? landPolygon : null;
-      setRegion(name, "UNITED KINGDOM · LAND POLYGON", polygon ? polygon.id : "LAND-" + id, lat, lon);
+      setRegion(adminHit ? adminHit.name : name, adminHit ? "UNITED KINGDOM · ADMIN 1" : "UNITED KINGDOM · LAND POLYGON", adminHit ? adminHit.id : (polygon ? polygon.id : "LAND-" + id), lat, lon);
     } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       selectedUkSubunitId = null;
@@ -638,11 +718,13 @@
       updateRouteUI();
       const name = country.properties.ADMIN || country.properties.NAME || country.properties.name || "Land region";
       const iso = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
-      setRegion(name, "LAND · " + (landPolygon ? "SELECTED POLYGON" : "COUNTRY AREA"), landPolygon ? landPolygon.id : "LAND-" + iso, lat, lon);
+      setRegion(adminHit ? adminHit.name : name, adminHit ? "ADMIN 1 · " + name : ("LAND · " + (landPolygon ? "SELECTED POLYGON" : "COUNTRY AREA")), adminHit ? adminHit.id : (landPolygon ? landPolygon.id : "LAND-" + iso), lat, lon);
     } else {
       const hex = oceanHexCell(lat, lon);
       selectedCountryId = null;
       selectedUkSubunitId = null;
+      selectedAdmin1Id = null;
+      updateAdminControls();
       if (!hex) return;
       oceanGridVisible = true;
       if (seaRouteMode) {
@@ -971,6 +1053,8 @@
       return { id: cell.id, gridId: cell.gridId, latitude: cell.centerLat, longitude: cell.centerLon };
     });
   };
+  if (ui.adminLoad) ui.adminLoad.addEventListener("click", loadSelectedAdminBoundaries);
+  updateAdminControls();
   if (ui.routeStart) ui.routeStart.addEventListener("click", window.DeltaWar.startSeaRoute);
   if (ui.routeUndo) ui.routeUndo.addEventListener("click", window.DeltaWar.undoSeaRouteStep);
   if (ui.routeClear) ui.routeClear.addEventListener("click", window.DeltaWar.clearSeaRoute);
