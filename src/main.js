@@ -547,6 +547,40 @@
 
   // Public hooks for future ship selection and maritime route-planning UI.
   window.DeltaWar = window.DeltaWar || {};
+  const shipMarkers = [];
+  function geoToGlobeVector(latitude, longitude, radius) {
+    const lat = latitude * Math.PI / 180;
+    const lon = longitude * Math.PI / 180;
+    return new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon)).multiplyScalar(radius || 1.012);
+  }
+
+  window.DeltaWar = window.DeltaWar || {};
+  window.DeltaWar.addShipMarker = function (vesselId, latitude, longitude, headingDegrees) {
+    if (!window.DeltaWarShipModel || !window.DeltaWarMaritime) return null;
+    const vessel = window.DeltaWarMaritime.getVessel(vesselId);
+    if (!vessel) return null;
+    const ship = window.DeltaWarShipModel.create(THREE);
+    const normal = geoToGlobeVector(latitude, longitude, 1).normalize();
+    ship.position.copy(normal.clone().multiplyScalar(1.014));
+    ship.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+    ship.rotateY((Number(headingDegrees) || 0) * Math.PI / 180);
+    ship.scale.setScalar(0.11);
+    ship.userData.vesselId = vesselId;
+    ship.userData.isDeltaWarShip = true;
+    globe.add(ship);
+    shipMarkers.push(ship);
+    return ship;
+  };
+
+  function findShipAt(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(shipMarkers, true);
+    return hits.length ? hits[0].object : null;
+  }
+
   function removeVesselRouteLine() {
     if (!vesselRouteLine) return;
     globe.remove(vesselRouteLine);
@@ -665,6 +699,16 @@
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", function (event) {
+    if (!dragging && shipMarkers.length) {
+      const hit = findShipAt(event.clientX, event.clientY);
+      if (hit) {
+        let root = hit;
+        while (root && !root.userData.isDeltaWarShip) root = root.parent;
+        if (root) window.DeltaWar.showVesselInfo(root.userData.vesselId, event.clientX, event.clientY);
+      } else {
+        window.DeltaWar.hideVesselInfo();
+      }
+    }
     if (!dragging || !pointerDown) return;
     const dx = event.clientX - pointerDown.x;
     const dy = event.clientY - pointerDown.y;
@@ -704,6 +748,22 @@
     renderer.render(scene, camera);
   }
   animate();
+
+  // Lightweight preview vessel to verify scale and orientation on the globe.
+  window.DeltaWarMaritime.registerLane("DEMO-COASTAL-LANE", {
+    name: "Demonstration lane",
+    path: [{ latitude: 8, longitude: -18 }, { latitude: 11, longitude: -10 }]
+  });
+  window.DeltaWarMaritime.registerVessel({
+    id: "DEMO-FRIGATE-01",
+    name: "DELTA Frigate 01",
+    type: "military",
+    className: "Light frigate",
+    origin: "Demo Port A",
+    destination: "Demo Port B",
+    hexRoute: [{ latitude: 8, longitude: -18 }, { latitude: 11, longitude: -10 }]
+  });
+  window.DeltaWar.addShipMarker("DEMO-FRIGATE-01", 8, -18, 90);
 
   loadGeography().catch(function (error) {
     console.error(error);
