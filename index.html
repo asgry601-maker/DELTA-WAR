@@ -20,17 +20,26 @@
       script.src = urls[index];
       script.onload = function () {
         window.__DELTA_THREE_READY__ = true;
-        var appScript = document.createElement("script");
-        appScript.src = "src/main.js";
-        appScript.onload = function () {
-          var box = document.getElementById("boot-message");
-          if (box) box.style.display = "none";
+        var systemScript = document.createElement("script");
+        systemScript.src = "src/systems/maritime.js";
+        systemScript.onload = function () {
+          var appScript = document.createElement("script");
+          appScript.src = "src/main.js";
+          appScript.onload = function () {
+            var box = document.getElementById("boot-message");
+            if (box) box.style.display = "none";
+          };
+          appScript.onerror = function () {
+            var box = document.getElementById("boot-message");
+            if (box) box.textContent = "The game script could not be loaded. Check that the project files were extracted completely.";
+          };
+          document.body.appendChild(appScript);
         };
-        appScript.onerror = function () {
+        systemScript.onerror = function () {
           var box = document.getElementById("boot-message");
-          if (box) box.textContent = "The game script could not be loaded. Check that the project files were extracted completely.";
+          if (box) box.textContent = "The maritime system could not be loaded. Check that the project files were extracted completely.";
         };
-        document.body.appendChild(appScript);
+        document.body.appendChild(systemScript);
       };
       script.onerror = function () {
         script.remove();
@@ -75,6 +84,14 @@
       </section>
     </section>
     <footer class="bottom-hint"><span>DRAG</span> Rotate globe <i></i><span>SCROLL</span> Zoom <i></i><span>CLICK</span> Select region</footer>
+    <aside id="vessel-inspector" class="vessel-inspector" aria-live="polite">
+      <div class="vessel-inspector-kicker">VESSEL INTELLIGENCE</div>
+      <strong id="vessel-name">Vessel</strong>
+      <span id="vessel-class">—</span>
+      <div class="vessel-route-row"><small>ORIGIN</small><b id="vessel-origin">—</b></div>
+      <div class="vessel-route-row"><small>DESTINATION</small><b id="vessel-destination">—</b></div>
+      <div class="vessel-route-row"><small>ROUTE TYPE</small><b id="vessel-route-type">—</b></div>
+    </aside>
     <div id="error-message" role="status"></div>
   </main>
 
