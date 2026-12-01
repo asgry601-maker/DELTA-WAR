@@ -9,7 +9,12 @@
     type: document.getElementById("region-type"),
     id: document.getElementById("region-id"),
     lat: document.getElementById("region-lat"),
-    lon: document.getElementById("region-lon")
+    lon: document.getElementById("region-lon"),
+    routeStatus: document.getElementById("route-status"),
+    routeStart: document.getElementById("route-start"),
+    routeUndo: document.getElementById("route-undo"),
+    routeClear: document.getElementById("route-clear"),
+    routeConfirm: document.getElementById("route-confirm")
   };
 
   if (!window.THREE) {
@@ -79,6 +84,9 @@
   let selectedUkSubunitId = null;
   let selectedOceanCell = null;
   let oceanGridVisible = false;
+  let seaRouteMode = false;
+  let seaRouteConfirmed = false;
+  let seaRouteCells = [];
   let dragging = false;
   let pointerDown = null;
   let moved = false;
@@ -181,7 +189,7 @@
     ctx.closePath();
   }
 
-  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid) {
+  function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells) {
     const width = 2048;
     const height = 1024;
     const canvas = document.createElement("canvas");
@@ -230,7 +238,17 @@
       }
       ctx.restore();
 
-      if (selectedOcean) {
+      (routeCells || []).forEach(function (cell, index) {
+        ctx.save();
+        traceOceanHex(ctx, cell, width, height);
+        ctx.fillStyle = index === (routeCells.length - 1) ? "rgba(255,190,75,0.48)" : "rgba(67,190,173,0.28)";
+        ctx.fill();
+        ctx.strokeStyle = index === (routeCells.length - 1) ? "#ffd36b" : "#65d6c5";
+        ctx.lineWidth = index === (routeCells.length - 1) ? 2.8 : 1.8;
+        ctx.stroke();
+        ctx.restore();
+      });
+      if (selectedOcean && !(routeCells || []).some(function (cell) { return cell.id === selectedOcean.id; })) {
         ctx.save();
         traceOceanHex(ctx, selectedOcean, width, height);
         ctx.fillStyle = "rgba(255,190,75,0.34)";
@@ -353,9 +371,44 @@
   // Selection is painted into the globe texture; regions are never extruded.
   function refreshSelectionTexture() {
     const oldMap = earthMaterial.map;
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells);
     earthMaterial.needsUpdate = true;
     if (oldMap) oldMap.dispose();
+  }
+
+  function updateRouteUI(message) {
+    if (ui.routeStatus) {
+      const state = seaRouteConfirmed ? "CONFIRMED" : (seaRouteMode ? "ROUTE PLANNING" : "INACTIVE");
+      ui.routeStatus.textContent = message || (state + " · " + seaRouteCells.length + " HEXES");
+    }
+    if (ui.routeUndo) ui.routeUndo.disabled = seaRouteCells.length === 0;
+    if (ui.routeClear) ui.routeClear.disabled = seaRouteCells.length === 0 && !seaRouteMode;
+    if (ui.routeConfirm) ui.routeConfirm.disabled = seaRouteCells.length < 2 || seaRouteConfirmed;
+  }
+
+  function oceanHexesAdjacent(a, b) {
+    if (!a || !b || a.id === b.id) return false;
+    let dx = b.centerLon - a.centerLon;
+    if (dx > 180) dx -= 360;
+    if (dx < -180) dx += 360;
+    const dy = b.centerLat - a.centerLat;
+    return Math.sqrt(dx * dx + dy * dy) <= OCEAN_HEX_RADIUS_DEG * 1.85;
+  }
+
+  function appendRouteHex(hex) {
+    const existing = seaRouteCells.some(function (cell) { return cell.id === hex.id; });
+    if (existing) {
+      updateRouteUI("HEX ALREADY IN ROUTE");
+      return;
+    }
+    if (seaRouteCells.length && !oceanHexesAdjacent(seaRouteCells[seaRouteCells.length - 1], hex)) {
+      updateRouteUI("SELECT A NEIGHBORING HEX");
+      return;
+    }
+    seaRouteCells.push(hex);
+    selectedOceanCell = hex;
+    refreshSelectionTexture();
+    updateRouteUI();
   }
 
   function selectAt(clientX, clientY) {
@@ -381,14 +434,22 @@
       selectedUkSubunitId = id;
       selectedOceanCell = null;
       oceanGridVisible = false;
+      seaRouteMode = false;
+      seaRouteConfirmed = false;
+      seaRouteCells = [];
       refreshSelectionTexture();
+      updateRouteUI();
       setRegion(name, "UNITED KINGDOM · CONSTITUENT COUNTRY", "GBR-" + id, lat, lon);
     } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       selectedUkSubunitId = null;
       selectedOceanCell = null;
       oceanGridVisible = false;
+      seaRouteMode = false;
+      seaRouteConfirmed = false;
+      seaRouteCells = [];
       refreshSelectionTexture();
+      updateRouteUI();
       const name = country.properties.ADMIN || country.properties.NAME || country.properties.name || "Land region";
       const iso = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       setRegion(name, "LAND · COUNTRY AREA", "LAND-" + iso, lat, lon);
@@ -398,9 +459,14 @@
       selectedUkSubunitId = null;
       if (!hex) return;
       oceanGridVisible = true;
-      selectedOceanCell = hex;
-      refreshSelectionTexture();
-      setRegion("Ocean hex sector", "OCEAN · HEX GRID CELL", hex.id, lat, lon);
+      if (seaRouteMode) {
+        appendRouteHex(hex);
+        setRegion("Ocean route waypoint", "SEA ROUTE · " + (seaRouteCells.length) + " WAYPOINTS", hex.id, lat, lon);
+      } else {
+        selectedOceanCell = hex;
+        refreshSelectionTexture();
+        setRegion("Ocean hex sector", "OCEAN · HEX GRID CELL", hex.id, lat, lon);
+      }
     }
   }
 
@@ -411,7 +477,7 @@
     if (!response.ok) throw new Error("Geographic data request failed: " + response.status);
     const data = await response.json();
     countryFeatures = data.features || [];
-    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId);
+    earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells);
     earthMaterial.needsUpdate = true;
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES";
     loadUKSubunits().catch(function (error) {
@@ -454,6 +520,49 @@
     oceanGridVisible = false;
     refreshSelectionTexture();
   };
+  window.DeltaWar.startSeaRoute = function () {
+    seaRouteCells = [];
+    seaRouteMode = true;
+    seaRouteConfirmed = false;
+    oceanGridVisible = true;
+    refreshSelectionTexture();
+    updateRouteUI("ROUTE PLANNING · CLICK CONNECTED HEXES");
+  };
+  window.DeltaWar.undoSeaRouteStep = function () {
+    if (seaRouteCells.length) seaRouteCells.pop();
+    selectedOceanCell = seaRouteCells.length ? seaRouteCells[seaRouteCells.length - 1] : null;
+    refreshSelectionTexture();
+    updateRouteUI();
+  };
+  window.DeltaWar.clearSeaRoute = function () {
+    seaRouteCells = [];
+    seaRouteMode = false;
+    seaRouteConfirmed = false;
+    selectedOceanCell = null;
+    oceanGridVisible = false;
+    refreshSelectionTexture();
+    updateRouteUI();
+  };
+  window.DeltaWar.confirmSeaRoute = function () {
+    if (seaRouteCells.length < 2) {
+      updateRouteUI("ADD AT LEAST TWO CONNECTED HEXES");
+      return false;
+    }
+    seaRouteMode = false;
+    seaRouteConfirmed = true;
+    updateRouteUI("ROUTE CONFIRMED · " + seaRouteCells.length + " HEXES");
+    return true;
+  };
+  window.DeltaWar.getSeaRoute = function () {
+    return seaRouteCells.map(function (cell) {
+      return { id: cell.id, latitude: cell.centerLat, longitude: cell.centerLon };
+    });
+  };
+  if (ui.routeStart) ui.routeStart.addEventListener("click", window.DeltaWar.startSeaRoute);
+  if (ui.routeUndo) ui.routeUndo.addEventListener("click", window.DeltaWar.undoSeaRouteStep);
+  if (ui.routeClear) ui.routeClear.addEventListener("click", window.DeltaWar.clearSeaRoute);
+  if (ui.routeConfirm) ui.routeConfirm.addEventListener("click", window.DeltaWar.confirmSeaRoute);
+  updateRouteUI();
 
   const canvas = renderer.domElement;
   canvas.addEventListener("pointerdown", function (event) {
