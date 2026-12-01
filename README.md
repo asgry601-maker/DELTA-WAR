@@ -119,3 +119,17 @@ Navigation collision accuracy currently depends on the Natural Earth 1:110m coun
 The demonstration frigate now follows a longer offshore Atlantic test route at a slower preview speed, giving the user time to observe it before it reaches its destination. Its visual scale has been increased slightly from the overly tiny collision-safe test size. Hover information is docked at the lower-left of the application instead of following the cursor, so it no longer covers the route line. The route preview uses a brighter dashed stroke and visible origin/destination endpoint markers (teal origin, amber destination).
 
 Military vessels still stop at the final waypoint by design. The demo is a one-way preview of a player-planned military route, not a continuously looping civilian shipping lane. Reaching the destination and stopping is expected behavior; the short route in the previous preview simply completed too quickly to inspect.
+
+
+### Player-directed military vessel routing
+
+The maritime route planner is now connected to individual military vessels:
+1. Click a 3D military vessel to select it.
+2. Press **Start route** in the maritime planner.
+3. Click consecutive water points on the globe to add ordered waypoints. Land clicks are rejected without cancelling the current draft.
+4. Use Undo or Clear as needed.
+5. Press Confirm to validate and assign the route to that selected vessel.
+
+The maritime engine validates the complete proposed route before changing the vessel's current route. If validation fails, the vessel keeps its previous route. If validation succeeds, its progress resets to the first waypoint and movement begins immediately. Commercial and civilian vessels remain on their automatic shipping lanes and cannot receive manual route orders.
+
+A headless engine test confirmed that route assignment updates the vessel path, the vessel moves along the newly assigned path, a land-crossing route is rejected, and a rejected route leaves the previous valid path intact. Browser interaction and rendering still require a local PC test.
