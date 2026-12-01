@@ -63,6 +63,21 @@ The geographic panel includes a first-pass sea-route planner:
 
 This is a route-selection prototype only: it does not yet spawn or move ships, calculate navigational hazards, or validate coast/land obstruction. Hexes and route overlays are texture-painted and remain flush with the globe.
 
+### Maritime vessel rules and movement foundation
+
+Maritime movement is separated by vessel role:
+
+- **Military vessels** require a player-confirmed sequence of connected ocean hex waypoints. The existing route planner is the manual order system for these vessels.
+- **Commercial and civilian vessels** do not use the player's hex-by-hex route orders. They are assigned to automatic shipping lanes made from continuous geographic waypoints and follow those lanes autonomously.
+
+The new `src/systems/maritime.js` module provides lane registration, vessel registration, movement updates, spherical position interpolation, pause/resume, and route queries. Military vessel registration requires `hexRoute`; commercial/civilian registration requires a previously registered `laneId`. This prevents civilian traffic from accidentally entering the manual military route workflow.
+
+The globe interface also has a vessel-intelligence panel and public hover hooks:
+- `window.DeltaWar.showVesselInfo(vesselId, mouseX, mouseY)` shows vessel identity, class, origin, destination, route policy, and a dashed great-circle route preview.
+- `window.DeltaWar.hideVesselInfo()` hides the panel and route preview.
+
+The route preview and tooltip are ready to be called by the future 3D ship mesh hover/raycast system. Actual ship models and on-globe vessel markers are not yet added. The movement engine updates vessel geographic positions, but the next visual milestone must connect those positions to 3D ship objects.
+
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
 
