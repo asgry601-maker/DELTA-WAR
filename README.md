@@ -36,6 +36,17 @@ The globe now uses Natural Earth's Admin 0 Map Units layer (50m) to distinguish 
 
 This extra layer is loaded separately; if its data source is unavailable, the rest of the globe continues to load normally.
 
+### UK constituent-country boundaries
+
+The United Kingdom is split using a bundled local GeoJSON file at `data/uk_constituent_regions.geojson`, derived from Natural Earth 1:110m Admin 0 Map Units (the same map scale as the base country layer). The four regions have stable game IDs:
+
+- England — `UK-ENG`
+- Scotland — `UK-SCT`
+- Wales — `UK-WLS`
+- Northern Ireland — `UK-NIR`
+
+Each feature stores its geographic bounding box and an approximate area calculated from the source polygon. The local file avoids a separate runtime request for this layer. All region fills and borders are painted onto the existing globe texture, so no region is extruded.
+
 ### Current limitations
 This is an early visual and interaction scaffold, not the finished globe. Country shapes are currently painted into the Earth texture and identified through geographic hit-testing; independently rendered selectable land polygons and visible ocean polygon boundaries are planned for the next milestone. No ships, aircraft, or movement systems have been added yet.
 
