@@ -7,7 +7,31 @@
   <title>DELTA WAR — World Globe</title>
   <style>html,body{margin:0;width:100%;height:100%;background:#030b16;color:#e8f2ff;font-family:Arial,sans-serif}#app{min-height:100vh;background:radial-gradient(ellipse at center,#102b48,#020812)}#boot-message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px;background:#071525;border:1px solid #42627e;border-radius:8px;color:#d9eaff;z-index:99;text-align:center}</style>
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/three@0.126.1/build/three.min.js" onerror="document.getElementById('boot-message').textContent='Three.js could not be downloaded. Check internet access and reload.'"></script>
+  <script>
+    (function loadThree(urls, index) {
+      if (index >= urls.length) {
+        var box = document.getElementById("boot-message");
+        if (box) box.textContent = "Three.js could not be downloaded from the available CDNs. Check browser internet access, then reload.";
+        var status = document.getElementById("load-status");
+        if (status) status.textContent = "GRAPHICS LIBRARY DOWNLOAD FAILED";
+        return;
+      }
+      var script = document.createElement("script");
+      script.src = urls[index];
+      script.onload = function () {
+        window.__DELTA_THREE_READY__ = true;
+      };
+      script.onerror = function () {
+        script.remove();
+        loadThree(urls, index + 1);
+      };
+      document.head.appendChild(script);
+    })([
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.126.1/three.min.js",
+      "https://unpkg.com/three@0.126.1/build/three.min.js",
+      "https://cdn.jsdelivr.net/npm/three@0.126.1/build/three.min.js"
+    ], 0);
+  </script>
 </head>
 <body>
   <div id="boot-message">DELTA WAR — Loading graphics engine…</div>
