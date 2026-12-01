@@ -168,3 +168,16 @@ The boundary layer is an initial visual implementation based on Natural Earth 1:
 ### Land polygon selection fill — phase 3
 
 The selected land polygon component now receives its own warm-gold fill overlay in the Earth canvas texture, in addition to the gold outline. The overlay uses the polygon record identified by the geographic hit-test, so selecting an island/component highlights that specific polygon rather than coloring every component owned by the same country. The fill is texture-painted on the existing sphere: the land remains completely flush with the globe, with no raised mesh or extrusion. Other country colors remain unchanged. This phase continues to use the current Natural Earth 1:110m geometry; administrative provinces are not yet included.
+
+
+### Country administrative regions (ADM1) — first integration
+
+The first-order administrative boundary system is now integrated as an on-demand layer. It does not download a massive world-wide province file at startup. After selecting a country, use **Load provinces** to request only that country's ADM1 geometry from the geoBoundaries gbOpen API. The simplified GeoJSON is preferred to reduce transfer size and rendering cost on older computers.
+
+When available, the country's administrative regions are drawn as fine teal surface-hugging boundaries. Clicking a region highlights only that region in gold and reports its name and stable game ID in the geographic panel. The existing country outlines remain in place, and the land is never extruded above the globe. Loaded country datasets are cached for the current browser session; switching countries changes the active region layer.
+
+The browser API also exposes:
+- `window.DeltaWar.getAdmin1Regions()` — metadata for the active country's loaded regions.
+- `window.DeltaWar.getSelectedAdmin1()` — selected administrative-region ID.
+
+Coverage and subdivision detail vary by country. Some countries may not have an open ADM1 dataset, and source years differ. The app reports an unavailable dataset instead of inventing boundaries. The geoBoundaries gbOpen metadata supplies the source, represented year, and license; attribution must be retained when distributing the game. For example, the current Iran ADM1 record lists 33 units and a represented year of 2017. This layer is separate from the 1:110m Natural Earth country polygons and does not replace them.
