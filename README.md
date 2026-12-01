@@ -112,3 +112,10 @@ The maritime engine receives a land/water validator after geography loads. It re
 The demonstration frigate now uses a route fully offshore along the West African Atlantic coast. Its rendered size has been reduced substantially so it no longer visually overwhelms coastlines or appears to sit across land. The model remains slightly above the globe surface.
 
 Navigation collision accuracy currently depends on the Natural Earth 1:110m country polygons used by the prototype. Very small canals, rivers, and extremely narrow channels may not be represented accurately in that dataset; a dedicated higher-resolution navigable-water dataset is a later data milestone. The route validator is deliberately conservative wherever the available coastline data marks land.
+
+
+### Vessel route visibility preview update
+
+The demonstration frigate now follows a longer offshore Atlantic test route at a slower preview speed, giving the user time to observe it before it reaches its destination. Its visual scale has been increased slightly from the overly tiny collision-safe test size. Hover information is docked at the lower-left of the application instead of following the cursor, so it no longer covers the route line. The route preview uses a brighter dashed stroke and visible origin/destination endpoint markers (teal origin, amber destination).
+
+Military vessels still stop at the final waypoint by design. The demo is a one-way preview of a player-planned military route, not a continuously looping civilian shipping lane. Reaching the destination and stopping is expected behavior; the short route in the previous preview simply completed too quickly to inspect.
