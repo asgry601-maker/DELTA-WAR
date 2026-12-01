@@ -14,7 +14,7 @@
   }
 
   function assertWaterPath(path) {
-    if (!waterValidator) return;
+    if (!waterValidator) throw new Error("Cannot register a vessel or lane before land/water data is ready.");
     for (var i = 0; i < path.length; i++) {
       if (!waterValidator(path[i].latitude, path[i].longitude)) {
         throw new Error("Maritime route waypoint " + (i + 1) + " is on land.");
