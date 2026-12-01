@@ -154,3 +154,12 @@ The globe's land click result now reports the polygon ID where the clicked coord
 - `window.DeltaWar.getSurfaceCell(lat, lon)` — now also includes `polygonId` for land coordinates.
 
 This is the identity and selection-data foundation. It does not yet split countries into administrative provinces; the current source remains Natural Earth 1:110m country geometry. Higher-resolution province data and dedicated polygon border/highlight rendering are subsequent steps.
+
+
+### Land polygon boundaries — phase 2
+
+A lightweight Three.js boundary layer now renders the registered land polygon outlines directly on the globe. Each boundary is converted from longitude/latitude to spherical coordinates at a tiny offset above the Earth surface, so it follows the curvature without lifting the land area itself. The layer uses line segments and a single vertex-colored material to keep draw overhead low.
+
+Clicking a land polygon marks its outline in a warm gold accent; other borders remain dark and subdued. The UK constituent-country layer is drawn over the sovereign UK outline, matching its higher-priority click resolution. Antimeridian-crossing edges are skipped rather than drawing unwanted lines across the globe.
+
+The boundary layer is an initial visual implementation based on Natural Earth 1:110m geometry. It still needs browser verification on the target legacy GPU, and later province-scale data will replace/augment the current country-scale shapes.
