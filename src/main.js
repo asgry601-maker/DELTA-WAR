@@ -43,10 +43,8 @@
   sun.position.set(-3, 2, 4);
   scene.add(sun);
 
-  const earthMaterial = new THREE.MeshPhongMaterial({
-    color: 0xffffff,
-    shininess: 7,
-    specular: new THREE.Color(0x163b59)
+  const earthMaterial = new THREE.MeshLambertMaterial({
+    color: 0xffffff
   });
   const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMaterial);
   earth.name = "earth";
@@ -224,7 +222,8 @@
   function vectorToLatLon(point) {
     const p = point.clone().normalize();
     const lat = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(p.y, -1, 1)));
-    const lon = THREE.MathUtils.radToDeg(Math.atan2(p.z, -p.x));
+    // SphereGeometry's longitude orientation: texture longitude 0° is +X, and east runs toward -Z.
+    const lon = THREE.MathUtils.radToDeg(Math.atan2(-p.z, p.x));
     return { lat: lat, lon: lon };
   }
 
