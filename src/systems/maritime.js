@@ -6,7 +6,30 @@
   // vessels follow automatic continuous shipping lanes and never require hex orders.
   var vessels = {};
   var lanes = {};
-  var lastUpdate = 0;
+  var waterValidator = null;
+
+  function setWaterValidator(validator) {
+    if (typeof validator !== "function") throw new Error("Water validator must be a function.");
+    waterValidator = validator;
+  }
+
+  function assertWaterPath(path) {
+    if (!waterValidator) return;
+    for (var i = 0; i < path.length; i++) {
+      if (!waterValidator(path[i].latitude, path[i].longitude)) {
+        throw new Error("Maritime route waypoint " + (i + 1) + " is on land.");
+      }
+      if (i === 0) continue;
+      var segmentLength = distanceRadians(path[i - 1], path[i]);
+      var samples = Math.max(1, Math.ceil(segmentLength / (0.1 * Math.PI / 180)));
+      for (var step = 1; step < samples; step++) {
+        var sample = interpolate(path[i - 1], path[i], step / samples);
+        if (!waterValidator(sample.latitude, sample.longitude)) {
+          throw new Error("Maritime route crosses land between waypoints " + i + " and " + (i + 1) + ".");
+        }
+      }
+    }
+  }
 
   function copyPoint(point) {
     return { latitude: Number(point.latitude), longitude: Number(point.longitude) };
@@ -89,7 +112,9 @@
 
   function registerLane(id, config) {
     if (!id || !config || !config.path) throw new Error("Shipping lane needs an ID and path.");
-    lanes[id] = { id: id, name: config.name || id, path: normalizePath(config.path), loop: config.loop !== false };
+    var lanePath = normalizePath(config.path);
+    assertWaterPath(lanePath);
+    lanes[id] = { id: id, name: config.name || id, path: lanePath, loop: config.loop !== false };
     return lanes[id];
   }
 
@@ -106,10 +131,12 @@
         throw new Error("Military vessels require a player-confirmed hex route.");
       }
       path = normalizePath(config.hexRoute);
+      assertWaterPath(path);
     } else {
       var lane = lanes[config.laneId];
       if (!lane) throw new Error("Commercial and civilian vessels require an existing automatic shipping lane.");
       path = lane.path.slice();
+      assertWaterPath(path);
     }
     vessels[config.id] = {
       id: config.id,
@@ -173,6 +200,7 @@
 
   window.DeltaWarMaritime = {
     registerLane: registerLane,
+    setWaterValidator: setWaterValidator,
     registerVessel: registerVessel,
     getVessel: getVessel,
     listVessels: listVessels,
