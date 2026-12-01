@@ -465,16 +465,20 @@
     if (dx > 180) dx -= 360;
     if (dx < -180) dx += 360;
     const dy = b.centerLat - a.centerLat;
-    return Math.sqrt(dx * dx + dy * dy) <= OCEAN_HEX_RADIUS_DEG * 1.85;
+    return Math.sqrt(dx * dx + dy * dy) <= 2.5;
   }
 
-  function appendRouteHex(hex) {
-    const waterId = waterCellId(hex.centerLat, hex.centerLon);
+  function appendRouteHex(hex, clickedLat, clickedLon) {
+    // The displayed hex is a strategic overlay; store the exact click coordinate
+    // as the navigation waypoint so narrow channels can be traced with extra clicks.
+    const waypointLat = typeof clickedLat === "number" ? clickedLat : hex.centerLat;
+    const waypointLon = normalizeLongitude(typeof clickedLon === "number" ? clickedLon : hex.centerLon);
+    const waterId = waterCellId(waypointLat, waypointLon);
     const routePoint = {
       id: waterId,
       gridId: hex.id,
-      centerLat: hex.centerLat,
-      centerLon: hex.centerLon
+      centerLat: waypointLat,
+      centerLon: waypointLon
     };
     if (!isWaterCoordinate(routePoint.centerLat, routePoint.centerLon)) {
       updateRouteUI("LAND BLOCKS THIS WATER CELL");
@@ -544,7 +548,7 @@
       if (!hex) return;
       oceanGridVisible = true;
       if (seaRouteMode) {
-        appendRouteHex(hex);
+        appendRouteHex(hex, lat, lon);
         setRegion("Ocean route waypoint", "SEA ROUTE · " + (seaRouteCells.length) + " WAYPOINTS", hex.id, lat, lon);
       } else {
         selectedOceanCell = hex;
