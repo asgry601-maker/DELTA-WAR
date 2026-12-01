@@ -376,6 +376,44 @@
     return null;
   }
 
+  function normalizeLongitude(lon) {
+    return ((lon + 180 + 360) % 360) - 180;
+  }
+
+  function findLandFeature(lon, lat) {
+    const normalizedLon = normalizeLongitude(lon);
+    for (let i = 0; i < countryFeatures.length; i++) {
+      if (pointInFeature(normalizedLon, lat, countryFeatures[i])) return countryFeatures[i];
+    }
+    return null;
+  }
+
+  function isWaterCoordinate(lat, lon) {
+    return !findLandFeature(lon, lat);
+  }
+
+  function waterCellId(lat, lon) {
+    const latIndex = Math.floor((lat + 90) * 10);
+    const lonIndex = Math.floor((normalizeLongitude(lon) + 180) * 10);
+    return "WATER-" + latIndex + "-" + lonIndex;
+  }
+
+  function getSurfaceCell(lat, lon) {
+    const uk = findUKSubunit(normalizeLongitude(lon), lat);
+    if (uk) {
+      const props = uk.properties || {};
+      const id = props.id || uk.id || props.name || "UK-REGION";
+      return { type: "land", id: "LAND-" + id, name: props.display_name || props.name || id };
+    }
+    const land = findLandFeature(lon, lat);
+    if (land) {
+      const props = land.properties || {};
+      const iso = props.ISO_A3 || props.ADM0_A3 || "LAND";
+      return { type: "land", id: "LAND-" + iso, name: props.ADMIN || props.NAME || props.name || iso };
+    }
+    return { type: "water", id: waterCellId(lat, lon), name: "Open water" };
+  }
+
   function findUKSubunit(lon, lat) {
     for (let i = 0; i < ukSubunitFeatures.length; i++) {
       if (pointInFeature(lon, lat, ukSubunitFeatures[i])) return ukSubunitFeatures[i];
@@ -431,16 +469,27 @@
   }
 
   function appendRouteHex(hex) {
-    const existing = seaRouteCells.some(function (cell) { return cell.id === hex.id; });
+    const waterId = waterCellId(hex.centerLat, hex.centerLon);
+    const routePoint = {
+      id: waterId,
+      gridId: hex.id,
+      centerLat: hex.centerLat,
+      centerLon: hex.centerLon
+    };
+    if (!isWaterCoordinate(routePoint.centerLat, routePoint.centerLon)) {
+      updateRouteUI("LAND BLOCKS THIS WATER CELL");
+      return;
+    }
+    const existing = seaRouteCells.some(function (cell) { return cell.id === routePoint.id; });
     if (existing) {
-      updateRouteUI("HEX ALREADY IN ROUTE");
+      updateRouteUI("WATER CELL ALREADY IN ROUTE");
       return;
     }
-    if (seaRouteCells.length && !oceanHexesAdjacent(seaRouteCells[seaRouteCells.length - 1], hex)) {
-      updateRouteUI("SELECT A NEIGHBORING HEX");
+    if (seaRouteCells.length && !oceanHexesAdjacent(seaRouteCells[seaRouteCells.length - 1], routePoint)) {
+      updateRouteUI("SELECT A NEIGHBORING WATER CELL");
       return;
     }
-    seaRouteCells.push(hex);
+    seaRouteCells.push(routePoint);
     selectedOceanCell = hex;
     refreshSelectionTexture();
     updateRouteUI();
@@ -547,6 +596,13 @@
 
   // Public hooks for future ship selection and maritime route-planning UI.
   window.DeltaWar = window.DeltaWar || {};
+  window.DeltaWar.getSurfaceCell = function (latitude, longitude) {
+    if (!countryFeatures.length) return null;
+    return getSurfaceCell(latitude, longitude);
+  };
+  window.DeltaWar.isNavigableWater = function (latitude, longitude) {
+    return countryFeatures.length > 0 && isWaterCoordinate(latitude, longitude);
+  };
   const shipMarkers = [];
   function geoToGlobeVector(latitude, longitude, radius) {
     const lat = latitude * Math.PI / 180;
@@ -586,7 +642,7 @@
     const ship = window.DeltaWarShipModel.create(THREE);
     const position = vessel.position || { latitude: latitude, longitude: longitude };
     orientShipOnGlobe(ship, position, vessel.path && vessel.path[1]);
-    ship.scale.setScalar(0.11);
+    ship.scale.setScalar(0.025);
     ship.userData.vesselId = vesselId;
     ship.userData.isDeltaWarShip = true;
     globe.add(ship);
@@ -748,7 +804,7 @@
   };
   window.DeltaWar.getSeaRoute = function () {
     return seaRouteCells.map(function (cell) {
-      return { id: cell.id, latitude: cell.centerLat, longitude: cell.centerLon };
+      return { id: cell.id, gridId: cell.gridId, latitude: cell.centerLat, longitude: cell.centerLon };
     });
   };
   if (ui.routeStart) ui.routeStart.addEventListener("click", window.DeltaWar.startSeaRoute);
@@ -819,24 +875,31 @@
   }
   animate(0);
 
-  // Lightweight preview vessel to verify scale and orientation on the globe.
-  window.DeltaWarMaritime.registerLane("DEMO-COASTAL-LANE", {
-    name: "Demonstration lane",
-    path: [{ latitude: 8, longitude: -18 }, { latitude: 11, longitude: -10 }]
-  });
-  window.DeltaWarMaritime.registerVessel({
-    id: "DEMO-FRIGATE-01",
-    name: "DELTA Frigate 01",
-    type: "military",
-    className: "Light frigate",
-    origin: "Demo Port A",
-    destination: "Demo Port B",
-    hexRoute: [{ latitude: 8, longitude: -18 }, { latitude: 11, longitude: -10 }]
-  });
-  window.DeltaWar.addShipMarker("DEMO-FRIGATE-01", 8, -18, 90);
-
-  loadGeography().catch(function (error) {
-    console.error(error);
-    showError("Could not load country boundaries. Check internet access, then reload.");
+  // Register the preview vessel only after land/water classification is ready.
+  loadGeography().then(function () {
+    window.DeltaWarMaritime.setWaterValidator(isWaterCoordinate);
+    const demoPath = [
+      { latitude: 7, longitude: -22 },
+      { latitude: 6, longitude: -19 },
+      { latitude: 5, longitude: -16 }
+    ];
+    window.DeltaWarMaritime.registerLane("DEMO-COASTAL-LANE", {
+      name: "Demonstration lane",
+      path: demoPath,
+      loop: false
+    });
+    window.DeltaWarMaritime.registerVessel({
+      id: "DEMO-FRIGATE-01",
+      name: "DELTA Frigate 01",
+      type: "military",
+      className: "Light frigate",
+      origin: "Demo Port A",
+      destination: "Demo Port B",
+      hexRoute: demoPath
+    });
+    window.DeltaWar.addShipMarker("DEMO-FRIGATE-01", demoPath[0].latitude, demoPath[0].longitude, 90);
+  }).catch(function (error) {
+    console.error("Maritime preview initialization failed:", error);
+    if (ui.routeStatus) ui.routeStatus.textContent = "MARITIME DATA ERROR";
   });
 })();
