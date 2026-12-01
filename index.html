@@ -20,6 +20,17 @@
       script.src = urls[index];
       script.onload = function () {
         window.__DELTA_THREE_READY__ = true;
+        var appScript = document.createElement("script");
+        appScript.src = "src/main.js";
+        appScript.onload = function () {
+          var box = document.getElementById("boot-message");
+          if (box) box.style.display = "none";
+        };
+        appScript.onerror = function () {
+          var box = document.getElementById("boot-message");
+          if (box) box.textContent = "The game script could not be loaded. Check that the project files were extracted completely.";
+        };
+        document.body.appendChild(appScript);
       };
       script.onerror = function () {
         script.remove();
@@ -56,7 +67,6 @@
     <footer class="bottom-hint"><span>DRAG</span> Rotate globe <i></i><span>SCROLL</span> Zoom <i></i><span>CLICK</span> Select region</footer>
     <div id="error-message" role="status"></div>
   </main>
-  <script src="src/main.js"></script>
-  <script>window.addEventListener("load",function(){var b=document.getElementById("boot-message");if(b)b.style.display="none";});</script>
+
 </body>
 </html>
