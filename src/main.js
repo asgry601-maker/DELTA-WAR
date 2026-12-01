@@ -465,7 +465,7 @@
     if (dx > 180) dx -= 360;
     if (dx < -180) dx += 360;
     const dy = b.centerLat - a.centerLat;
-    return Math.sqrt(dx * dx + dy * dy) <= 2.5;
+    return Math.sqrt(dx * dx + dy * dy) <= OCEAN_HEX_RADIUS_DEG * 1.85;
   }
 
   function appendRouteHex(hex, clickedLat, clickedLon) {
