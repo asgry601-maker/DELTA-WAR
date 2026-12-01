@@ -8,6 +8,7 @@
   <style>html,body{margin:0;width:100%;height:100%;background:#030b16;color:#e8f2ff;font-family:Arial,sans-serif}#app{min-height:100vh;background:radial-gradient(ellipse at center,#102b48,#020812)}#boot-message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px;background:#071525;border:1px solid #42627e;border-radius:8px;color:#d9eaff;z-index:99;text-align:center}</style>
   <link rel="stylesheet" href="styles.css">
   <script src="src/systems/land-polygons.js"></script>
+  <script src="src/systems/admin-boundaries.js"></script>
   <script>
     (function loadThree(urls, index) {
       if (index >= urls.length) {
@@ -82,6 +83,11 @@
         <div><dt>LONGITUDE</dt><dd id="region-lon">—</dd></div>
       </dl>
       <div class="panel-note">Land and ocean picking prototype</div>
+      <section class="admin-tools" aria-label="Administrative boundaries">
+        <div class="admin-heading">ADMINISTRATIVE DIVISIONS</div>
+        <button id="admin-load" type="button" disabled>Load provinces</button>
+        <div id="admin-status" class="admin-status">Select a country first</div>
+      </section>
       <section class="route-tools" aria-label="Sea route planner">
         <div class="route-heading">MARITIME ROUTE PLANNER</div>
         <div id="route-status" class="route-status">INACTIVE · 0 HEXES</div>
