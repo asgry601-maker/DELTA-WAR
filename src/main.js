@@ -720,7 +720,7 @@
       ? window.DeltaWarAdminBoundaries.findAt(lon, lat) : null;
     selectedAdmin1Id = adminHit ? adminHit.id : null;
     const landPolygon = landPolygonRegistry.findAt(lon, lat);
-    selectedLandPolygonId = landPolygon ? landPolygon.id : null;
+    selectedLandPolygonId = null;
     rebuildLandBoundaries();
     updateAdminControls();
 
