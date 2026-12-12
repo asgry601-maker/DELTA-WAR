@@ -89,6 +89,7 @@
   let countryFeatures = [];
   let ukSubunitFeatures = [];
   const landPolygonRegistry = window.DeltaWarLandPolygons.create();
+  const landCellRegistry = window.DeltaWarLandCells.create();
   let landBoundaryObject = null;
   let selectedAdmin1Id = null;
   let selectedLandHex = null;
@@ -296,98 +297,50 @@
     ctx.closePath();
   }
 
-  // Land uses the same staggered hex layout as the ocean, at a finer scale
-  // so there is enough room for future buildings and infrastructure markers.
-  const LAND_HEX_RADIUS_DEG = 3;
-  const LAND_HEX_HALF_HEIGHT_DEG = Math.sqrt(3) * LAND_HEX_RADIUS_DEG / 2;
-  const LAND_HEX_ROW_STEP_DEG = Math.sqrt(3) * LAND_HEX_RADIUS_DEG;
-  const LAND_HEX_COL_STEP_DEG = 1.5 * LAND_HEX_RADIUS_DEG;
-
-  function landHexCell(lat, lon) {
-    const x = normalizeLongitude(lon) + 180;
-    const y = 90 - lat;
-    const baseCol = Math.round(x / LAND_HEX_COL_STEP_DEG);
-    const baseRow = Math.round(y / LAND_HEX_ROW_STEP_DEG);
-    for (let dc = -2; dc <= 2; dc++) {
-      const col = baseCol + dc;
-      const offset = (Math.abs(col) % 2) * LAND_HEX_HALF_HEIGHT_DEG;
-      for (let dr = -2; dr <= 2; dr++) {
-        const row = baseRow + dr;
-        const cx = col * LAND_HEX_COL_STEP_DEG;
-        const cy = row * LAND_HEX_ROW_STEP_DEG + offset;
-        const dx = Math.abs(x - cx);
-        const dy = Math.abs(y - cy);
-        const radius = LAND_HEX_RADIUS_DEG;
-        if (dx <= radius && dy <= LAND_HEX_HALF_HEIGHT_DEG &&
-            Math.sqrt(3) * dx + dy <= Math.sqrt(3) * radius) {
-          return {
-            col: col,
-            row: row,
-            id: "LAND-HX-" + col + "-" + row,
-            centerLon: cx - 180,
-            centerLat: 90 - cy
-          };
-        }
-      }
-    }
-    return null;
-  }
-
-  function traceLandHex(ctx, cell, width, height) {
-    const cx = mapX(cell.centerLon, width);
-    const cy = mapY(cell.centerLat, height);
+  function traceLandCell(ctx, cell, width, height) {
+    var polygon = cell.polygon || [];
+    if (polygon.length < 3) return;
     ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const angle = i * Math.PI / 3;
-      const x = cx + Math.cos(angle) * LAND_HEX_RADIUS_DEG * width / 360;
-      const y = cy + Math.sin(angle) * LAND_HEX_HALF_HEIGHT_DEG * height / 180;
+    for (var i = 0; i < polygon.length; i++) {
+      var x = mapX(polygon[i][0], width);
+      var y = mapY(polygon[i][1], height);
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
     ctx.closePath();
   }
 
-  function drawLandHexGrid(ctx, features, width, height, selectedHex) {
-    // Clip the global lattice to the actual land polygons, including coastlines.
-    ctx.save();
-    ctx.beginPath();
-    (features || []).forEach(function (feature) {
-      ringsOf(feature.geometry).forEach(function (ring) {
+  function drawCountryLandCells(ctx, width, height, selectedCell) {
+    if (!landCellRegistry) return;
+    var components = landCellRegistry.getCountries();
+    components.forEach(function (component) {
+      ctx.save();
+      ctx.beginPath();
+      (component.rings || []).forEach(function (ring) {
         drawRing(ctx, ring, width, height);
       });
-    });
-    try { ctx.clip("evenodd"); } catch (error) { ctx.clip(); }
+      try { ctx.clip("evenodd"); } catch (error) { ctx.clip(); }
 
-    ctx.lineWidth = 1.05;
-    ctx.strokeStyle = "rgba(133,190,204,0.42)";
-    const maxCol = Math.ceil(360 / LAND_HEX_COL_STEP_DEG) + 2;
-    const maxRow = Math.ceil(180 / LAND_HEX_ROW_STEP_DEG) + 2;
-    for (let col = -1; col <= maxCol; col++) {
-      const offset = (Math.abs(col) % 2) * LAND_HEX_HALF_HEIGHT_DEG;
-      for (let row = -1; row <= maxRow; row++) {
-        const cell = {
-          col: col,
-          row: row,
-          id: "LAND-HX-" + col + "-" + row,
-          centerLon: -180 + col * LAND_HEX_COL_STEP_DEG,
-          centerLat: 90 - (row * LAND_HEX_ROW_STEP_DEG + offset)
-        };
-        traceLandHex(ctx, cell, width, height);
+      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = "rgba(133,190,204,0.46)";
+      component.cells.forEach(function (cell) {
+        traceLandCell(ctx, cell, width, height);
         ctx.stroke();
-      }
-    }
+      });
 
-    if (selectedHex) {
-      ctx.save();
-      traceLandHex(ctx, selectedHex, width, height);
-      ctx.fillStyle = "rgba(255,190,75,0.48)";
-      ctx.fill();
-      ctx.strokeStyle = "#ffe09a";
-      ctx.lineWidth = 2.8;
-      ctx.stroke();
+      if (selectedCell && component.cells.some(function (cell) { return cell.id === selectedCell.id; })) {
+        var match = component.cells.filter(function (cell) { return cell.id === selectedCell.id; })[0];
+        if (match) {
+          traceLandCell(ctx, match, width, height);
+          ctx.fillStyle = "rgba(255,190,75,0.48)";
+          ctx.fill();
+          ctx.strokeStyle = "#ffe09a";
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+      }
       ctx.restore();
-    }
-    ctx.restore();
+    });
   }
 
   function makeEarthTexture(features, selectedCountry, selectedOcean, ukFeatures, selectedUkSubunit, showOceanGrid, routeCells, selectedPolygonId, selectedAdminId, selectedHex) {
@@ -529,26 +482,7 @@
 
     // Strategic land hexes are always visible on land, clipped precisely to coastlines.
     // The lattice is texture-painted on the sphere and remains flush with the surface.
-    drawLandHexGrid(ctx, features, width, height, selectedHex);
-
-    // Highlight only the exact selected land polygon component.
-    // The overlay is painted into the Earth texture, never raised above the globe.
-    if (selectedPolygonId && landPolygonRegistry) {
-      const selectedPolygon = landPolygonRegistry.getById(selectedPolygonId);
-      if (selectedPolygon && selectedPolygon.rings && selectedPolygon.rings.length) {
-        ctx.save();
-        ctx.beginPath();
-        selectedPolygon.rings.forEach(function (ring) {
-          drawRing(ctx, ring, width, height);
-        });
-        ctx.fillStyle = "#e3b85f";
-        try { ctx.fill("evenodd"); } catch (error) { ctx.fill(); }
-        ctx.strokeStyle = "#ffe09a";
-        ctx.lineWidth = 2.8;
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
+    drawCountryLandCells(ctx, width, height, selectedHex);
 
     // ADM1 remains contextual metadata; the selected strategic unit is the
     // individual land hex, not the entire province polygon.
@@ -796,7 +730,7 @@
       const id = props.id || ukSubunit.id || name;
       selectedCountryId = null;
       selectedUkSubunitId = id;
-      selectedLandHex = landHexCell(lat, lon);
+      selectedLandHex = landCellRegistry.findAt(lon, lat, "GBR");
       selectedOceanCell = null;
       oceanGridVisible = false;
       seaRouteMode = false;
@@ -809,7 +743,7 @@
     } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       selectedUkSubunitId = null;
-      selectedLandHex = landHexCell(lat, lon);
+      selectedLandHex = landCellRegistry.findAt(lon, lat, selectedCountryId);
       selectedOceanCell = null;
       oceanGridVisible = false;
       seaRouteMode = false;
@@ -848,6 +782,8 @@
     const data = await response.json();
     countryFeatures = data.features || [];
     landPolygonRegistry.rebuild(countryFeatures, ukSubunitFeatures);
+    const landCellBuild = landCellRegistry.build(countryFeatures);
+    console.info("DELTA WAR land cells:", landCellBuild.cellCount, "cells across", landCellBuild.countryCount, "country components");
     rebuildLandBoundaries();
     earthMaterial.map = makeEarthTexture(countryFeatures, selectedCountryId, selectedOceanCell, ukSubunitFeatures, selectedUkSubunitId, oceanGridVisible, seaRouteCells, selectedLandPolygonId, selectedAdmin1Id, selectedLandHex);
     earthMaterial.needsUpdate = true;
@@ -907,10 +843,10 @@
   window.DeltaWar.getSelectedLandHex = function () {
     return selectedLandHex ? {
       id: selectedLandHex.id,
-      column: selectedLandHex.col,
-      row: selectedLandHex.row,
-      centerLatitude: selectedLandHex.centerLat,
-      centerLongitude: selectedLandHex.centerLon,
+      centerLatitude: selectedLandHex.centerLatitude,
+      centerLongitude: selectedLandHex.centerLongitude,
+      ownerId: selectedLandHex.ownerId,
+      ownerName: selectedLandHex.ownerName,
       admin1Id: selectedAdmin1Id,
       countryId: selectedCountryId || (selectedUkSubunitId ? "GBR" : null)
     } : null;
@@ -923,10 +859,10 @@
       ? window.DeltaWarAdminBoundaries.findAt(normalizeLongitude(longitude), latitude) : null;
     return {
       id: hex.id,
-      column: hex.col,
-      row: hex.row,
-      centerLatitude: hex.centerLat,
-      centerLongitude: hex.centerLon,
+      centerLatitude: hex.centerLatitude,
+      centerLongitude: hex.centerLongitude,
+      ownerId: hex.ownerId,
+      ownerName: hex.ownerName,
       admin1Id: admin ? admin.id : null,
       admin1Name: admin ? admin.name : null
     };
