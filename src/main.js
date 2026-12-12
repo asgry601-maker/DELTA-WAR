@@ -69,6 +69,21 @@
   );
   globe.add(atmosphere);
 
+  // A second, very soft outer rim gives the globe a space-lit silhouette
+  // without post-processing or a high-cost bloom pass.
+  const outerAtmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.045, 48, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0x3c9ce8,
+      transparent: true,
+      opacity: 0.045,
+      side: THREE.BackSide,
+      depthWrite: false
+    })
+  );
+  outerAtmosphere.name = "outer-atmosphere-glow";
+  globe.add(outerAtmosphere);
+
   const starPositions = [];
   for (let i = 0; i < 850; i++) {
     const radius = 7 + Math.random() * 18;
