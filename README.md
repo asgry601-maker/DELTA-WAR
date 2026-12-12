@@ -47,18 +47,29 @@ The United Kingdom is split using a bundled local GeoJSON file at `data/uk_const
 
 Each feature stores its geographic bounding box and an approximate area calculated from the source polygon. The local file avoids a separate runtime request for this layer. All region fills and borders are painted onto the existing globe texture, so no region is extruded.
 
-### Strategic land hex grid
+### Country-shaped strategic land cells
 
-The land surface now uses a selectable staggered hex lattice, visually coordinated with the ocean hexes but at a finer scale (3 degrees per hex radius) to leave more room for future buildings and infrastructure markers. The grid is clipped to the country and UK constituent-country polygons, so its visible edges follow coastlines rather than drawing across the sea.
+The earlier global land lattice has been replaced with a country-specific tessellation. Each country (and each UK constituent country) receives its own deterministic seed layout based on its geographic footprint. A local Voronoi construction turns those seeds into irregular polygon cells; the resulting cells are clipped to that country's actual boundary, so they follow coastlines and do not cross into neighboring countries.
 
-- Land hexes are visible across land while the ocean grid remains contextual.
-- Clicking a land point selects its land hex and paints only that hex gold on the Earth texture.
-- Stable IDs use `LAND-HX-<column>-<row>`; they are distinct from `OCEAN-HX-...` IDs.
-- `window.DeltaWar.getSelectedLandHex()` returns the selected cell and its current country / ADM1 context.
-- `window.DeltaWar.getLandHexAt(latitude, longitude)` resolves a land coordinate to its hex and available ADM1 metadata.
-- The grid is texture-painted and does not add raised geometry or per-hex meshes, keeping rendering lightweight for older hardware.
+- Each land cell has an independent stable ID: `LAND-CELL-<OWNER>-<COMPONENT>-<INDEX>`.
+- Clicking land resolves the clicked country first, then selects the nearest cell belonging only to that country. It no longer selects the whole country as the primary unit.
+- The selected cell alone receives a gold texture highlight; no land is extruded from the globe.
+- Small islands and narrow land areas receive a fallback cell so they remain selectable.
+- The grid is generated once after geography loads and rendered as lightweight texture strokes, rather than one Three.js mesh per cell.
+- The UK constituent countries receive separate cell layouts after their local boundaries load.
 
-ADM1 boundaries remain optional context loaded on demand. The next geography pass will use those administrative shapes to create larger strategic regions by grouping very small neighboring provinces, while land hexes remain the primary selectable and future construction units.
+The cell registry exposes `window.DeltaWar.getSelectedLandHex()` and `window.DeltaWar.getLandHexAt(latitude, longitude)`. The return value includes the owning country/component and the currently available administrative-region context.
+
+### Administrative provinces and strategic-region grouping
+
+ADM1 province boundaries are still loaded only when the player requests them for a selected country. After loading, very small provinces are grouped with the largest directly adjacent province, using shared polygon boundary segments to establish adjacency. The original source province geometries and IDs remain intact; grouping adds a strategic-region identity instead of rewriting or deleting source boundaries.
+
+Each clicked land cell can therefore report:
+- Its owning country or constituent region.
+- The source ADM1 province containing the clicked coordinate.
+- The merged strategic-region ID that the province belongs to, when ADM1 data is available.
+
+The merge threshold is currently relative to the median province area for that country (28%). Provinces without a detected shared boundary are not merged by proximity alone. This is a first-pass grouping rule and will need visual review against real country datasets before it is treated as final game balance.
 
 ### Contextual fantasy ocean hex grid
 
@@ -194,3 +205,8 @@ The browser API also exposes:
 - `window.DeltaWar.getSelectedAdmin1()` — selected administrative-region ID.
 
 Coverage and subdivision detail vary by country. Some countries may not have an open ADM1 dataset, and source years differ. The app reports an unavailable dataset instead of inventing boundaries. The geoBoundaries gbOpen metadata supplies the source, represented year, and license; attribution must be retained when distributing the game. For example, the current Iran ADM1 record lists 33 units and a represented year of 2017. This layer is separate from the 1:110m Natural Earth country polygons and does not replace them.
+
+
+### Deep-space presentation
+
+The application backdrop now combines layered low-cost CSS nebula gradients and star points behind the transparent WebGL canvas. The existing Three.js star field and blue atmospheric rim remain in place. The effect is intentionally lightweight so the scene does not depend on large skybox textures or expensive post-processing, and the geographic UI remains above the space backdrop.
