@@ -733,7 +733,7 @@
       const id = props.id || ukSubunit.id || name;
       selectedCountryId = null;
       selectedUkSubunitId = id;
-      selectedLandHex = landCellRegistry.findAt(lon, lat, "GBR");
+      selectedLandHex = landCellRegistry.findAt(lon, lat, id);
       selectedOceanCell = null;
       oceanGridVisible = false;
       seaRouteMode = false;
@@ -819,6 +819,11 @@
     // Fixed order makes the visual layer and click resolution deterministic.
     ukSubunitFeatures = expected.map(function (id) { return found[id]; });
     landPolygonRegistry.rebuild(countryFeatures, ukSubunitFeatures);
+    const cellFeatures = countryFeatures.filter(function (feature) {
+      const props = feature.properties || {};
+      return (props.ISO_A3 || props.ADM0_A3) !== "GBR";
+    }).concat(ukSubunitFeatures);
+    landCellRegistry.build(cellFeatures);
     rebuildLandBoundaries();
     refreshSelectionTexture();
     statusEl.textContent = "GLOBE ONLINE · " + countryFeatures.length + " COUNTRIES · 4 UK REGIONS READY";
@@ -853,13 +858,15 @@
       ownerName: selectedLandHex.ownerName,
       admin1Id: selectedAdmin1Id,
       strategicRegionId: selectedStrategicRegionId,
-      countryId: selectedCountryId || (selectedUkSubunitId ? "GBR" : null)
+      countryId: selectedLandHex.ownerId || selectedCountryId || selectedUkSubunitId || null
     } : null;
   };
   window.DeltaWar.getLandHexAt = function (latitude, longitude) {
     if (!findLandFeature(longitude, latitude) && !findUKSubunit(normalizeLongitude(longitude), latitude)) return null;
+    const ukRegion = findUKSubunit(normalizeLongitude(longitude), latitude);
     const owner = findLandFeature(longitude, latitude);
-    const ownerId = owner ? (owner.properties.ISO_A3 || owner.properties.ADM0_A3 || "LAND") : "GBR";
+    const ownerId = ukRegion ? ((ukRegion.properties || {}).id || ukRegion.id || "GBR") :
+      (owner ? (owner.properties.ISO_A3 || owner.properties.ADM0_A3 || "LAND") : "GBR");
     const hex = landCellRegistry.findAt(longitude, latitude, ownerId);
     if (!hex) return null;
     const admin = window.DeltaWarAdminBoundaries
