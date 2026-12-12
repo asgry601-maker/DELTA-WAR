@@ -158,7 +158,9 @@
     if (countryCache[code]) {
       activeCountry = code;
       activeFeatures = countryCache[code];
-      return { country: code, count: activeFeatures.length, cached: true };
+      const cachedRegionCount = listStrategicRegions().length;
+      return { country: code, count: activeFeatures.length, cached: true,
+        strategicRegions: { count: cachedRegionCount, mergedProvinceCount: activeFeatures.length - cachedRegionCount } };
     }
 
     const metaResponse = await fetch(API_ROOT + encodeURIComponent(code) + "/ADM1/");
