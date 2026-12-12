@@ -92,6 +92,7 @@
   const landCellRegistry = window.DeltaWarLandCells.create();
   let landBoundaryObject = null;
   let selectedAdmin1Id = null;
+  let selectedStrategicRegionId = null;
   let selectedLandHex = null;
   let adminLoadRequestId = 0;
   let selectedLandPolygonId = null;
@@ -623,6 +624,7 @@
         return;
       }
       selectedAdmin1Id = null;
+      selectedStrategicRegionId = null;
       rebuildLandBoundaries();
       refreshSelectionTexture();
       if (ui.adminStatus) ui.adminStatus.textContent = result.count + " provinces · " + (result.strategicRegions ? result.strategicRegions.count : result.count) + " strategic regions";
@@ -719,6 +721,7 @@
     const adminHit = activeAdminCountry && window.DeltaWarAdminBoundaries
       ? window.DeltaWarAdminBoundaries.findAt(lon, lat) : null;
     selectedAdmin1Id = adminHit ? adminHit.id : null;
+    selectedStrategicRegionId = adminHit ? adminHit.strategicRegionId : null;
     const landPolygon = landPolygonRegistry.findAt(lon, lat);
     selectedLandPolygonId = null;
     rebuildLandBoundaries();
@@ -759,6 +762,7 @@
       selectedCountryId = null;
       selectedUkSubunitId = null;
       selectedAdmin1Id = null;
+      selectedStrategicRegionId = null;
       selectedLandHex = null;
       updateAdminControls();
       if (!hex) return;
@@ -848,8 +852,7 @@
       ownerId: selectedLandHex.ownerId,
       ownerName: selectedLandHex.ownerName,
       admin1Id: selectedAdmin1Id,
-      strategicRegionId: (window.DeltaWarAdminBoundaries && selectedAdmin1Id && window.DeltaWarAdminBoundaries.findAt(selectedLandHex.centerLongitude, selectedLandHex.centerLatitude))
-        ? window.DeltaWarAdminBoundaries.findAt(selectedLandHex.centerLongitude, selectedLandHex.centerLatitude).strategicRegionId : null,
+      strategicRegionId: selectedStrategicRegionId,
       countryId: selectedCountryId || (selectedUkSubunitId ? "GBR" : null)
     } : null;
   };
