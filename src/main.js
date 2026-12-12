@@ -344,7 +344,6 @@
   function traceLandCell(ctx, cell, width, height) {
     var polygon = cell.polygon || [];
     if (polygon.length < 3) return;
-    ctx.beginPath();
     for (var i = 0; i < polygon.length; i++) {
       var x = mapX(polygon[i][0], width);
       var y = mapY(polygon[i][1], height);
@@ -367,14 +366,16 @@
 
       ctx.lineWidth = 0.9;
       ctx.strokeStyle = "rgba(133,190,204,0.46)";
+      ctx.beginPath();
       component.cells.forEach(function (cell) {
         traceLandCell(ctx, cell, width, height);
-        ctx.stroke();
       });
+      ctx.stroke();
 
       if (selectedCell && component.cells.some(function (cell) { return cell.id === selectedCell.id; })) {
         var match = component.cells.filter(function (cell) { return cell.id === selectedCell.id; })[0];
         if (match) {
+          ctx.beginPath();
           traceLandCell(ctx, match, width, height);
           ctx.fillStyle = "rgba(255,190,75,0.48)";
           ctx.fill();
