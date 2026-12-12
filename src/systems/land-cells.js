@@ -112,8 +112,8 @@
 
       (features || []).forEach(function (feature, featureIndex) {
         var props = feature.properties || {};
-        var ownerId = props.ISO_A3 || props.ADM0_A3 || props.ADM0_A3_US || ("COUNTRY-" + featureIndex);
-        var ownerName = props.ADMIN || props.NAME || props.name || ownerId;
+        var ownerId = props.ISO_A3 || props.ADM0_A3 || props.ADM0_A3_US || props.id || feature.id || ("COUNTRY-" + featureIndex);
+        var ownerName = props.ADMIN || props.NAME || props.name || props.display_name || ownerId;
         polygonsOf(feature.geometry).forEach(function (rings, polygonIndex) {
           if (!rings || !rings.length || rings[0].length < 4) return;
           var bounds = boundsOf(rings[0]);
