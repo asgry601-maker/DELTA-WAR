@@ -51,3 +51,34 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
 #admin-load:hover:not(:disabled){background:rgba(38,91,119,.9);border-color:#65d6c5}
 #admin-load:disabled{opacity:.38;cursor:default}
 .admin-status{margin-top:7px;color:#8fb6c9;font-size:9px;line-height:1.4}
+
+
+/* Deep-space backdrop: lightweight CSS layers behind the transparent WebGL canvas. */
+#app{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 46%,rgba(28,72,112,.34) 0%,rgba(8,25,46,.2) 35%,transparent 68%),
+    radial-gradient(ellipse at 14% 78%,rgba(22,67,116,.22),transparent 42%),
+    radial-gradient(ellipse at 88% 18%,rgba(24,55,102,.2),transparent 38%),
+    radial-gradient(ellipse at 50% 50%,#07182c 0%,#030b17 58%,#01050d 100%);
+}
+#app::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.72;
+  background-image:
+    radial-gradient(1px 1px at 8% 17%,rgba(220,239,255,.82) 45%,transparent 100%),
+    radial-gradient(1px 1px at 19% 63%,rgba(150,198,235,.7) 45%,transparent 100%),
+    radial-gradient(1px 1px at 31% 29%,rgba(220,239,255,.65) 45%,transparent 100%),
+    radial-gradient(1px 1px at 44% 83%,rgba(174,213,245,.72) 45%,transparent 100%),
+    radial-gradient(1px 1px at 58% 14%,rgba(220,239,255,.72) 45%,transparent 100%),
+    radial-gradient(1px 1px at 73% 71%,rgba(174,213,245,.68) 45%,transparent 100%),
+    radial-gradient(1px 1px at 86% 37%,rgba(220,239,255,.72) 45%,transparent 100%),
+    radial-gradient(1px 1px at 94% 84%,rgba(174,213,245,.7) 45%,transparent 100%),
+    radial-gradient(ellipse at 16% 26%,rgba(30,83,139,.12),transparent 34%),
+    radial-gradient(ellipse at 82% 72%,rgba(34,68,132,.13),transparent 38%);
+}
+#globe-view{z-index:1}
