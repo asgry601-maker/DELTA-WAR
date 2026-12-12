@@ -625,7 +625,7 @@
       selectedAdmin1Id = null;
       rebuildLandBoundaries();
       refreshSelectionTexture();
-      if (ui.adminStatus) ui.adminStatus.textContent = result.count + " regions ready · click a region";
+      if (ui.adminStatus) ui.adminStatus.textContent = result.count + " provinces · " + (result.strategicRegions ? result.strategicRegions.count : result.count) + " strategic regions";
     } catch (error) {
       if (requestId === adminLoadRequestId && ui.adminStatus) ui.adminStatus.textContent = error.message || "ADM1 data unavailable";
     } finally {
@@ -739,7 +739,7 @@
       refreshSelectionTexture();
       updateRouteUI();
       const polygon = landPolygon && landPolygon.layer === "uk" ? landPolygon : null;
-      setRegion("Land hex · " + (adminHit ? adminHit.name : name), adminHit ? "LAND HEX · UNITED KINGDOM · ADMIN 1" : "LAND HEX · UNITED KINGDOM", selectedLandHex ? selectedLandHex.id : (polygon ? polygon.id : "LAND-" + id), lat, lon);
+      setRegion("Land hex · " + (adminHit ? (adminHit.strategicRegionName || adminHit.name) : name), adminHit ? "LAND HEX · UNITED KINGDOM · ADMIN 1" : "LAND HEX · UNITED KINGDOM", selectedLandHex ? selectedLandHex.id : (polygon ? polygon.id : "LAND-" + id), lat, lon);
     } else if (country) {
       selectedCountryId = country.properties.ISO_A3 || country.properties.ADM0_A3 || "LAND";
       selectedUkSubunitId = null;
@@ -836,7 +836,7 @@
   window.DeltaWar.getAdmin1Regions = function () {
     return window.DeltaWarAdminBoundaries ? window.DeltaWarAdminBoundaries.listFeatures().map(function (feature) {
       const meta = feature.__deltaAdmin || {};
-      return { id: meta.id, name: meta.name, country: meta.country };
+      return { id: meta.id, name: meta.name, country: meta.country, strategicRegionId: meta.strategicRegionId, strategicRegionName: meta.strategicRegionName };
     }) : [];
   };
   window.DeltaWar.getSelectedAdmin1 = function () { return selectedAdmin1Id; };
@@ -848,6 +848,8 @@
       ownerId: selectedLandHex.ownerId,
       ownerName: selectedLandHex.ownerName,
       admin1Id: selectedAdmin1Id,
+      strategicRegionId: (window.DeltaWarAdminBoundaries && selectedAdmin1Id && window.DeltaWarAdminBoundaries.findAt(selectedLandHex.centerLongitude, selectedLandHex.centerLatitude))
+        ? window.DeltaWarAdminBoundaries.findAt(selectedLandHex.centerLongitude, selectedLandHex.centerLatitude).strategicRegionId : null,
       countryId: selectedCountryId || (selectedUkSubunitId ? "GBR" : null)
     } : null;
   };
@@ -866,7 +868,9 @@
       ownerId: hex.ownerId,
       ownerName: hex.ownerName,
       admin1Id: admin ? admin.id : null,
-      admin1Name: admin ? admin.name : null
+      admin1Name: admin ? admin.name : null,
+      strategicRegionId: admin ? admin.strategicRegionId : null,
+      strategicRegionName: admin ? admin.strategicRegionName : null
     };
   };
   window.DeltaWar.isNavigableWater = function (latitude, longitude) {
