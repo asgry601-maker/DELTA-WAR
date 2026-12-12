@@ -853,7 +853,9 @@
   };
   window.DeltaWar.getLandHexAt = function (latitude, longitude) {
     if (!findLandFeature(longitude, latitude) && !findUKSubunit(normalizeLongitude(longitude), latitude)) return null;
-    const hex = landHexCell(latitude, longitude);
+    const owner = findLandFeature(longitude, latitude);
+    const ownerId = owner ? (owner.properties.ISO_A3 || owner.properties.ADM0_A3 || "LAND") : "GBR";
+    const hex = landCellRegistry.findAt(longitude, latitude, ownerId);
     if (!hex) return null;
     const admin = window.DeltaWarAdminBoundaries
       ? window.DeltaWarAdminBoundaries.findAt(normalizeLongitude(longitude), latitude) : null;
