@@ -190,18 +190,46 @@
     // Only the currently selected country's ADM1 dataset is kept active.
     // These borders are loaded on demand, avoiding a large global download at startup.
     const adminFeatures = window.DeltaWarAdminBoundaries ? window.DeltaWarAdminBoundaries.listFeatures() : [];
-    adminFeatures.forEach(function (feature) {
+    const adminEdgeOwners = Object.create(null);
+    function adminEdgeKey(a, b) {
+      const ak = Number(a[0]).toFixed(4) + "," + Number(a[1]).toFixed(4);
+      const bk = Number(b[0]).toFixed(4) + "," + Number(b[1]).toFixed(4);
+      return ak < bk ? ak + "|" + bk : bk + "|" + ak;
+    }
+    adminFeatures.forEach(function (feature, featureIndex) {
+      const geometry = feature.geometry;
+      if (!geometry) return;
+      const polygons = geometry.type === "Polygon" ? [geometry.coordinates] :
+        geometry.type === "MultiPolygon" ? geometry.coordinates : [];
+      polygons.forEach(function (rings) {
+        (rings || []).forEach(function (ring) {
+          for (let i = 1; i < ring.length; i++) {
+            const key = adminEdgeKey(ring[i - 1], ring[i]);
+            if (!adminEdgeOwners[key]) adminEdgeOwners[key] = [];
+            adminEdgeOwners[key].push(featureIndex);
+          }
+        });
+      });
+    });
+    adminFeatures.forEach(function (feature, featureIndex) {
       const geometry = feature.geometry;
       if (!geometry) return;
       const polygons = geometry.type === "Polygon" ? [geometry.coordinates] :
         geometry.type === "MultiPolygon" ? geometry.coordinates : [];
       const meta = feature.__deltaAdmin || {};
-      const color = meta.id === selectedAdmin1Id ? selectedColor : new THREE.Color(0x397f9a);
+      const color = new THREE.Color(0x397f9a);
       polygons.forEach(function (rings) {
         (rings || []).forEach(function (ring) {
           for (let i = 1; i < ring.length; i++) {
             const a = ring[i - 1], b = ring[i];
             if (Math.abs(b[0] - a[0]) > 180) continue;
+            const owners = adminEdgeOwners[adminEdgeKey(a, b)] || [];
+            const hiddenInsideMergedRegion = owners.some(function (ownerIndex) {
+              if (ownerIndex === featureIndex) return false;
+              const otherMeta = adminFeatures[ownerIndex].__deltaAdmin || {};
+              return !!meta.strategicRegionId && meta.strategicRegionId === otherMeta.strategicRegionId;
+            });
+            if (hiddenInsideMergedRegion) continue;
             const va = geoBoundaryVector(a[0], a[1], 1.0045);
             const vb = geoBoundaryVector(b[0], b[1], 1.0045);
             positions.push(va[0], va[1], va[2], vb[0], vb[1], vb[2]);
