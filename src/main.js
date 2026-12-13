@@ -11,7 +11,16 @@ function byId(id){return document.getElementById(id);}
 function prop(feature,key){return feature.properties&&feature.properties[key];}
 function countryName(feature){return prop(feature,"ADMIN")||prop(feature,"NAME")||prop(feature,"SOVEREIGNT")||"Unknown country";}
 function stableColor(name){var n=0;for(var i=0;i<name.length;i++)n=(n*31+name.charCodeAt(i))|0;return palette[Math.abs(n)%palette.length];}
-function flagFromIso(code){code=String(code||"").toUpperCase();if(!/^[A-Z]{2}$/.test(code)||code==="-99")return "🏳️";return String.fromCodePoint(127397+code.charCodeAt(0),127397+code.charCodeAt(1));}
+function flagForFeature(feature){
+ var name=countryName(feature).toLowerCase(),p=feature.properties||{};
+ if(name.indexOf("somaliland")!==-1)return '<span class="custom-flag somaliland"><i></i><i></i><i></i></span>';
+ if(name.indexOf("northern cyprus")!==-1||name.indexOf("north cyprus")!==-1)return '<span class="custom-flag north-cyprus"><i>☾ ★</i></span>';
+ var code=String(p.ISO_A2_EH||p.ISO_A2||"").toUpperCase();
+ var map={"FRA":"FR","NOR":"NO","SOM":"SO","CYN":"CY","CYP":"CY","-99":""};
+ if(map[p.ADM0_A3])code=map[p.ADM0_A3];
+ if(!/^[A-Z]{2}$/.test(code))return '<span class="flag-fallback">FLAG</span>';
+ return String.fromCodePoint(127397+code.charCodeAt(0),127397+code.charCodeAt(1));
+}
 function formatNumber(value){var n=Number(value);if(!isFinite(n)||n<=0)return "—";if(n>=1000000000)return (n/1000000000).toFixed(2)+"B";if(n>=1000000)return (n/1000000).toFixed(1)+"M";return Math.round(n).toLocaleString("en-US");}
 function showToast(message){var t=byId("toast");t.textContent=message;t.classList.add("visible");if(lastToastTimer)clearTimeout(lastToastTimer);lastToastTimer=setTimeout(function(){t.classList.remove("visible");},1900);}
 function resize(){var rect=viewport.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
@@ -21,13 +30,34 @@ function pathRing(ring,b){if(!ring||!ring.length)return;var p=project(ring[0][0]
 function featurePolygons(feature){var g=feature.geometry;if(!g)return [];if(g.type==="Polygon")return [g.coordinates];if(g.type==="MultiPolygon")return g.coordinates;return [];}
 function drawFeature(feature,b,isSelected){var polys=featurePolygons(feature);ctx.beginPath();polys.forEach(function(rings){rings.forEach(function(ring){pathRing(ring,b);});});ctx.fillStyle=isSelected?"#0d6178":stableColor(countryName(feature));ctx.fill("evenodd");ctx.strokeStyle=isSelected?"#e1fbff":"rgba(91,218,242,.9)";ctx.lineWidth=isSelected?1.8:0.72;ctx.shadowColor=isSelected?"rgba(63,224,255,.95)":"rgba(0,171,221,.48)";ctx.shadowBlur=isSelected?10:2.8;ctx.stroke();ctx.shadowBlur=0;}
 function ringAreaBounds(ring){var minX=180,maxX=-180,minY=90,maxY=-90,sx=0,sy=0;ring.forEach(function(p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);sx+=p[0];sy+=p[1];});return {minX:minX,maxX:maxX,minY:minY,maxY:maxY,lon:sx/ring.length,lat:sy/ring.length,area:(maxX-minX)*(maxY-minY)};}
-function drawLabels(b){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";features.forEach(function(f){var polys=featurePolygons(f),best=null;polys.forEach(function(poly){if(!poly[0]||poly[0].length<4)return;var bb=ringAreaBounds(poly[0]);if(!best||bb.area>best.area)best=bb;});if(!best)return;var name=countryName(f).toUpperCase();var p=project(best.lon,best.lat,b);var size=zoom>2?Math.max(7,Math.min(13,7+Math.log(best.area+1))):Math.max(5,Math.min(10,5+Math.log(best.area+1)*0.55));ctx.font="600 "+size+"px Arial";ctx.fillStyle="rgba(226,248,255,.94)";ctx.shadowColor="rgba(23,193,241,.8)";ctx.shadowBlur=5;ctx.fillText(name,p[0],p[1]);});ctx.restore();}
+function drawLabels(b){
+ ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+ var labels=[];
+ features.forEach(function(f){var polys=featurePolygons(f),best=null;polys.forEach(function(poly){if(!poly[0]||poly[0].length<4)return;var bb=ringAreaBounds(poly[0]);if(!best||bb.area>best.area)best=bb;});if(!best)return;
+ var name=countryName(f).toUpperCase(),p=project(best.lon,best.lat,b);
+ var size=zoom>2.5?8:zoom>1.5?7:6;
+ labels.push({name:name,x:p[0],y:p[1],size:size,area:best.area});
+ });
+ labels.sort(function(a,b){return b.area-a.area;});var placed=[];
+ labels.forEach(function(l){
+  var size=l.size,w;ctx.font="600 "+size+"px Arial";w=ctx.measureText(l.name).width;
+  var offsets=[0,7,-7,14,-14,21,-21],chosen=null;
+  for(var i=0;i<offsets.length;i++){var x=l.x,y=l.y+offsets[i],box={x:x-w/2-2,y:y-size/2-2,w:w+4,h:size+4},clear=true;
+   if(x<2||x+w/2>viewport.clientWidth-2||y<2||y>viewport.clientHeight-2)continue;
+   for(var j=0;j<placed.length;j++){var q=placed[j];if(!(box.x+box.w<q.x||q.x+q.w<box.x||box.y+box.h<q.y||q.y+q.h<box.y)){clear=false;break;}}
+   if(clear){chosen={x:x,y:y,box:box};break;}
+  }
+  if(!chosen){size=5;ctx.font="600 5px Arial";w=ctx.measureText(l.name).width;chosen={x:l.x,y:l.y,box:{x:l.x-w/2-1,y:l.y-3,w:w+2,h:6}};}
+  placed.push(chosen.box);ctx.font="600 "+size+"px Arial";ctx.fillStyle="rgba(226,248,255,.92)";ctx.shadowColor="rgba(23,193,241,.48)";ctx.shadowBlur=2;ctx.fillText(l.name,chosen.x,chosen.y);
+ });
+ ctx.restore();
+}
 function drawOcean(b){var g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,"#06345a");g.addColorStop(.5,"#052b4a");g.addColorStop(1,"#031a31");ctx.fillStyle=g;ctx.fillRect(0,0,viewport.clientWidth,viewport.clientHeight);ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();for(var i=0;i<55;i++){var x=b.x+(i*137%Math.max(1,b.w)),y=b.y+(i*79%Math.max(1,b.h));ctx.fillStyle="rgba(69,174,209,.025)";ctx.beginPath();ctx.ellipse(x,y,18+(i%7)*7,2+(i%3)*2,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
 function draw(){if(!ctx||!viewport.clientWidth)return;var w=viewport.clientWidth,h=viewport.clientHeight;ctx.clearRect(0,0,w,h);mapBox=getMapBox();drawOcean(mapBox);if(features.length){features.forEach(function(f){drawFeature(f,mapBox,f===selected);});drawLabels(mapBox);}else{ctx.fillStyle="#a9d8e9";ctx.font="14px Arial";ctx.textAlign="center";ctx.fillText("World geography is loading…",w/2,h/2);} }
 function pointInRing(lon,lat,ring){var inside=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];var intersect=((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi+0.0000001)+xi);if(intersect)inside=!inside;}return inside;}
 function pointInFeature(lon,lat,feature){var polys=featurePolygons(feature);for(var p=0;p<polys.length;p++){var rings=polys[p];if(!rings.length||!pointInRing(lon,lat,rings[0]))continue;var inHole=false;for(var h=1;h<rings.length;h++){if(pointInRing(lon,lat,rings[h])){inHole=true;break;}}if(!inHole)return true;}return false;}
 function pickCountry(clientX,clientY){var r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,b=mapBox;if(!b||x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)return null;var lon=(x-b.x)/b.w*360-180,lat=90-(y-b.y)/b.h*180;for(var i=features.length-1;i>=0;i--){if(pointInFeature(lon,lat,features[i]))return features[i];}return null;}
-function updateCountry(f){selected=f;if(!f)return;var name=countryName(f),iso=prop(f,"ISO_A2")||prop(f,"ADM0_A3")||"";byId("country-name").textContent=name.toUpperCase();byId("country-subtitle").textContent="Country overview";byId("country-population").textContent=formatNumber(prop(f,"POP_EST"));var area=Number(prop(f,"AREA_KM2"));byId("country-area").textContent=isFinite(area)&&area>0?formatNumber(area)+" km²":"—";byId("country-government").textContent=prop(f,"TYPE")||prop(f,"GOVT")||"Republic";byId("country-relations").textContent="Neutral";byId("country-flag").textContent=flagFromIso(iso);byId("mini-highlight").style.left=(Math.max(5,Math.min(90,(Number(prop(f,"LABEL_X"))+180)/360*100||54)))+"%";draw();if(byId("country-tab-content"))showCountryTab(0);}
+function updateCountry(f){selected=f;if(!f)return;var name=countryName(f);byId("country-name").textContent=name.toUpperCase();byId("country-subtitle").textContent="Country overview";byId("country-population").textContent=formatNumber(prop(f,"POP_EST"));var area=Number(prop(f,"AREA_KM2"));byId("country-area").textContent=isFinite(area)&&area>0?formatNumber(area)+" km²":"—";byId("country-government").textContent=prop(f,"TYPE")||prop(f,"GOVT")||"Republic";byId("country-relations").textContent="Neutral";byId("country-flag").innerHTML=flagForFeature(f);byId("mini-highlight").style.left=(Math.max(5,Math.min(90,(Number(prop(f,"LABEL_X"))+180)/360*100||54)))+"%";draw();if(byId("country-tab-content"))showCountryTab(0);}
 function setupInterface(){
   var card=document.querySelector(".country-card"),heading=document.querySelector(".country-heading");
   var tabs=document.createElement("div");tabs.className="country-tabs";tabs.id="country-tabs";
