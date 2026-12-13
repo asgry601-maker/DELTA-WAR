@@ -216,7 +216,7 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
 .side-panel button{cursor:pointer}
 
 .reference-resource-bar{
-  position:absolute;z-index:5;left:86px;top:17px;display:flex;align-items:center;gap:14px;
+  position:absolute;z-index:5;left:86px;top:84px;display:flex;align-items:center;gap:14px;
   min-height:39px;padding:5px 12px;border:1px solid rgba(37,179,213,.24);
   background:linear-gradient(90deg,rgba(2,10,19,.88),rgba(2,12,22,.58));
   box-shadow:0 4px 18px rgba(0,0,0,.24);pointer-events:auto;
@@ -226,7 +226,7 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
 .resource-item span{font-size:6px;color:#7e9cad;letter-spacing:1px}
 .reference-resource-bar>small{padding-left:9px;border-left:1px solid rgba(96,164,188,.25);font-size:8px;color:#9bb2bf;white-space:nowrap}
 @media(max-width:900px){
- .reference-resource-bar{left:78px;top:58px;gap:8px;max-width:calc(100% - 100px);flex-wrap:wrap}
+ .reference-resource-bar{left:78px;top:82px;gap:8px;max-width:calc(100% - 100px);flex-wrap:wrap}
  .resource-item{min-width:34px}
  .reference-resource-bar>small{display:none}
 }
