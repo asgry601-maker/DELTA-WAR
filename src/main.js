@@ -33,7 +33,11 @@
   const THREE = window.THREE;
   const scene = new THREE.Scene();
   const initialAspect = Math.max(0.5, view.clientWidth / Math.max(1, view.clientHeight));
-  const camera = new THREE.OrthographicCamera(-1, 1, 0.5, -0.5, 0.1, 100);
+  const initialHalfWidth = Math.max(1, initialAspect / 2);
+  const initialHalfHeight = initialHalfWidth / initialAspect;
+  const camera = new THREE.OrthographicCamera(
+    -initialHalfWidth, initialHalfWidth, initialHalfHeight, -initialHalfHeight, 0.1, 100
+  );
   camera.position.set(0, 0, 4);
   camera.zoom = 1;
   camera.updateProjectionMatrix();
@@ -202,8 +206,8 @@
               return !!meta.strategicRegionId && meta.strategicRegionId === otherMeta.strategicRegionId;
             });
             if (hiddenInsideMergedRegion) continue;
-            const va = geoBoundaryVector(a[0], a[1], 1.0045);
-            const vb = geoBoundaryVector(b[0], b[1], 1.0045);
+            const va = geoBoundaryVector(a[0], a[1], 0.006);
+            const vb = geoBoundaryVector(b[0], b[1], 0.006);
             positions.push(va[0], va[1], va[2], vb[0], vb[1], vb[2]);
             for (let k = 0; k < 2; k++) colors.push(color.r, color.g, color.b);
           }
@@ -1183,8 +1187,11 @@
     const dy = event.clientY - pointerDown.y;
     if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
     if (moved) {
-      panX -= dx * 2 / Math.max(1, view.clientWidth) / zoom;
-      panY += dy * 1 / Math.max(1, view.clientHeight) / zoom;
+      const aspect = view.clientWidth / Math.max(1, view.clientHeight);
+      const halfWidth = Math.max(1, aspect / 2);
+      const halfHeight = halfWidth / aspect;
+      panX -= dx * (2 * halfWidth) / Math.max(1, view.clientWidth) / zoom;
+      panY += dy * (2 * halfHeight) / Math.max(1, view.clientHeight) / zoom;
       camera.position.x = panX;
       camera.position.y = panY;
       pointerDown = { x: event.clientX, y: event.clientY };
