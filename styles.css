@@ -128,10 +128,12 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
 }
 .reference-bottom-panel{
   position:absolute;z-index:5;right:17px;bottom:17px;
-  width:292px;padding:8px 9px 9px;
-  border:1px solid rgba(93,177,208,.4);
-  background:rgba(3,13,25,.9);
-  box-shadow:0 0 18px rgba(0,150,210,.08);
+  width:318px;padding:0;
+  border:0;background:transparent;box-shadow:none;
+}
+.reference-map-modes-image{
+  display:block;width:100%;height:auto;
+  image-rendering:auto;
 }
 .reference-bottom-title{
   margin-bottom:7px;text-align:center;
@@ -148,7 +150,7 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
   .right-info-panel{right:64px;top:84px;bottom:82px;width:230px;max-height:calc(100vh - 166px);padding:12px}
   .reference-right-toolbar{right:8px;top:28%;gap:3px;padding:3px}
   .reference-tool-symbol{width:32px;height:32px;font-size:16px}
-  .reference-bottom-panel{right:8px;bottom:8px;width:236px}
+  .reference-bottom-panel{right:8px;bottom:8px;width:260px}
   .reference-left-panel{left:8px;top:82px;width:40px}
   .reference-panel-symbol{height:36px}
   .bottom-hint{left:50%;bottom:8px}
