@@ -2,7 +2,7 @@
 
 A clean rebuild of the DELTA WAR global strategy game.
 
-## Current foundation — World Map UI
+## Current foundation — Executable visual prototype
 
 The current milestone is a fresh, lightweight 2D world-map interface.
 
@@ -10,10 +10,17 @@ The current milestone is a fresh, lightweight 2D world-map interface.
 - Equirectangular world map using Natural Earth country boundaries.
 - Distinct country fills and illuminated national borders.
 - Country selection by clicking the map.
-- Country intelligence panel with population and area fields where the source data provides them.
+- Country intelligence panel with four tabs: General, Economy, Diplomacy, and Military.
+- Country flags are generated from ISO alpha-2 country codes where available.
+- Country labels are drawn for all map features, with size adapting to zoom (dense labels may overlap at world scale).
+- Main navigation switches between dedicated section panels instead of showing a placeholder toast.
 - Header with date, time, and resource indicators.
 - Bottom navigation for Map, Diplomacy, Economy, Military, Intelligence, and Settings.
 - Next Turn advances the prototype calendar by five hours.
+
+## Important prototype limits
+
+This is an executable visual/UI milestone, not the complete strategy simulation. Economy, diplomacy, military, AI, wars, units, infrastructure, trade, and music systems are not yet connected to game logic. Their panels currently communicate that those systems are planned; displayed placeholder values are not live simulation data. Country boundary data is still fetched from Natural Earth at runtime and requires internet access.
 - Mouse drag pans the map; wheel and on-screen controls zoom.
 - No hex grid, ship models, maritime route planner, globe renderer, or previous HUD panels are loaded.
 
