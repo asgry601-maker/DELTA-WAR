@@ -3,155 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#061323">
-  <title>DELTA WAR — World Map</title>
-  <style>html,body{margin:0;width:100%;height:100%;background:#030b16;color:#e8f2ff;font-family:Arial,sans-serif}#app{min-height:100vh;background:radial-gradient(ellipse at center,#102b48,#020812)}#boot-message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px;background:#071525;border:1px solid #42627e;border-radius:8px;color:#d9eaff;z-index:99;text-align:center}</style>
+  <meta name="theme-color" content="#041426">
+  <title>DELTA WAR — Global Strategy</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="src/systems/land-polygons.js"></script>
-  <script src="src/systems/land-cells.js"></script>
-  <script src="src/systems/admin-boundaries.js"></script>
-  <script>
-    (function loadThree(urls, index) {
-      if (index >= urls.length) {
-        var box = document.getElementById("boot-message");
-        if (box) box.textContent = "Three.js could not be downloaded from the available CDNs. Check browser internet access, then reload.";
-        var status = document.getElementById("load-status");
-        if (status) status.textContent = "GRAPHICS LIBRARY DOWNLOAD FAILED";
-        return;
-      }
-      var script = document.createElement("script");
-      script.src = urls[index];
-      script.onload = function () {
-        window.__DELTA_THREE_READY__ = true;
-        var systemScript = document.createElement("script");
-        systemScript.src = "src/systems/maritime.js";
-        systemScript.onload = function () {
-          var modelScript = document.createElement("script");
-          modelScript.src = "src/entities/ship-model.js";
-          modelScript.onload = function () {
-            var appScript = document.createElement("script");
-            appScript.src = "src/main.js";
-            appScript.onload = function () {
-              var box = document.getElementById("boot-message");
-              if (box) box.style.display = "none";
-            };
-            appScript.onerror = function () {
-              var box = document.getElementById("boot-message");
-              if (box) box.textContent = "The game script could not be loaded. Check that the project files were extracted completely.";
-            };
-            document.body.appendChild(appScript);
-          };
-          modelScript.onerror = function () {
-            var box = document.getElementById("boot-message");
-            if (box) box.textContent = "The ship model could not be loaded. Check that the project files were extracted completely.";
-          };
-          document.body.appendChild(modelScript);
-        };
-        systemScript.onerror = function () {
-          var box = document.getElementById("boot-message");
-          if (box) box.textContent = "The maritime system could not be loaded. Check that the project files were extracted completely.";
-        };
-        document.body.appendChild(systemScript);
-      };
-      script.onerror = function () {
-        script.remove();
-        loadThree(urls, index + 1);
-      };
-      document.head.appendChild(script);
-    })([
-      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.126.1/three.min.js",
-      "https://unpkg.com/three@0.126.1/build/three.min.js",
-      "https://cdn.jsdelivr.net/npm/three@0.126.1/build/three.min.js"
-    ], 0);
-  </script>
 </head>
 <body>
-  <div id="boot-message">DELTA WAR — Loading graphics engine…</div>
   <main id="app">
-    <div id="globe-view" aria-label="Interactive world map"></div>
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">Δ</span><div><strong>DELTA WAR</strong><small>GLOBAL THEATER</small></div></div>
-      <div class="top-status"><span class="status-dot"></span><span id="load-status">INITIALIZING MAP</span></div>
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true"><span>Δ</span></div>
+        <div class="brand-copy"><strong>DELTA WAR</strong><small>GLOBAL STRATEGY</small></div>
+      </div>
+      <div class="world-status">
+        <div class="status-chip"><span class="chip-icon">▦</span><span id="game-date">2026-12-13</span></div>
+        <div class="status-chip"><span class="chip-icon">◷</span><span id="game-time">12:00</span></div>
+        <div class="status-chip resource"><span class="resource-icon gold">▤</span><span>125.4K</span></div>
+        <div class="status-chip resource"><span class="resource-icon green">★</span><span>98.7K</span></div>
+        <div class="status-chip resource"><span class="resource-icon cyan">♙</span><span>64.3K</span></div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-button" aria-label="Notifications" title="Notifications">♧</button>
+        <button type="button" class="icon-button" aria-label="Settings" title="Settings">⚙</button>
+        <button type="button" class="icon-button" aria-label="Exit" title="Exit">⏻</button>
+      </div>
     </header>
-    <section class="reference-resource-bar" aria-label="World turn resources">
-      <div class="resource-item"><b>♟ +9</b><span>STABILITY</span></div>
-      <div class="resource-item"><b>♜ −56</b><span>ECONOMY</span></div>
-      <div class="resource-item"><b>✈ −33</b><span>DEFENCE</span></div>
-      <div class="resource-item"><b>▥ +33</b><span>INDUSTRY</span></div>
-      <div class="resource-item"><b>⚓ −22</b><span>NAVAL</span></div>
-      <div class="resource-item"><b>◉ +33</b><span>INFLUENCE</span></div>
-      <small>Changes from map every turn</small>
-    </section>
-    <aside class="reference-left-panel" aria-label="Quick map controls">
-      <div class="hud-panel-caption">COMMAND</div>
-      <button type="button" class="reference-panel-symbol" data-map-action="reset" aria-label="Reset map view" title="Reset map view">▤</button>
-      <button type="button" class="reference-panel-symbol" data-map-action="start-route" aria-label="Start sea route" title="Start sea route">➜</button>
-    </aside>
-    <aside class="reference-right-toolbar" aria-label="Map navigation tools">
-      <button type="button" class="reference-tool-symbol" data-map-action="zoom-in" aria-label="Zoom in" title="Zoom in">＋</button>
-      <button type="button" class="reference-tool-symbol" data-map-action="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-      <button type="button" class="reference-tool-symbol" data-map-action="reset" aria-label="Center map" title="Center map">⌖</button>
-      <button type="button" class="reference-tool-symbol" data-map-action="load-provinces" aria-label="Load provinces" title="Load provinces">◇</button>
-      <button type="button" class="reference-tool-symbol" data-map-action="start-route" aria-label="Sea route planner" title="Sea route planner">≋</button>
-      <button type="button" class="reference-tool-symbol" data-map-action="load-provinces" aria-label="Administrative regions" title="Administrative regions">♟</button>
-      <button type="button" class="reference-tool-symbol" data-map-action="reset" aria-label="Reset view" title="Reset view">✕</button>
-    </aside>
-    <aside class="reference-bottom-panel" aria-label="Map modes">
-      <div class="reference-bottom-title">MAP MODES</div>
-      <div class="reference-bottom-grid reference-top-modes">
-        <button type="button" class="map-mode-button" aria-label="World map" title="World map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M5.5 6.5c4 2 9 2 13 0M5.5 17.5c4-2 9-2 13 0"/></svg></button>
-        <button type="button" class="map-mode-button" aria-label="Strategic overview" title="Strategic overview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 1v4M23 12h-4M12 23v-4M1 12h4"/></svg></button>
-        <span class="map-mode-slot" aria-hidden="true"></span><span class="map-mode-slot" aria-hidden="true"></span><span class="map-mode-slot" aria-hidden="true"></span><span class="map-mode-slot" aria-hidden="true"></span>
-        <button type="button" class="map-mode-button" aria-label="World statistics" title="World statistics"><svg viewBox="0 0 24 24"><path d="M4 8a8 8 0 1 1 1 9M4 8V3M4 8h5M12 7v5l4 2"/></svg></button>
-        <button type="button" class="map-mode-button" aria-label="Alliance overview" title="Alliance overview"><svg viewBox="0 0 24 24"><path d="M4 18V6l8-3 8 3v12l-8 3z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></button>
-      </div>
-      <div class="reference-bottom-grid reference-bottom-modes">
-        <button type="button" class="map-mode-button" aria-label="Nuclear status" title="Nuclear status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M10 9 7 4a7 7 0 0 0-4 7h6M14 9l3-5a7 7 0 0 1 4 7h-6M10 14l-3 5a7 7 0 0 0 10 0l-3-5"/></svg></button>
-        <button type="button" class="map-mode-button" aria-label="Population" title="Population"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2M14 14a5 5 0 0 1 8 4v2"/></svg></button>
-        <button type="button" class="map-mode-button" aria-label="Leadership" title="Leadership"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M8 3l4-2 4 2"/></svg></button>
-        <button type="button" class="map-mode-button" aria-label="Economy statistics" title="Economy statistics"><svg viewBox="0 0 24 24"><path d="M3 21V4M3 21h19M7 17v-5h3v5M13 17V8h3v9M19 17V3h3v14"/></svg></button>
-        <button type="button" class="map-mode-button" aria-label="Ground forces" title="Ground forces"><svg viewBox="0 0 24 24"><path d="M3 10h13l3 3v5H4zM16 10l2-4h3M2 18h20M7 18v2M17 18v2"/><circle cx="8" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
-        <button type="button" class="map-mode-button" aria-label="Diplomacy" title="Diplomacy"><svg viewBox="0 0 24 24"><path d="m3 8 5-3 4 3 4-3 5 3-4 9-5 3-5-3z"/><path d="m8 10 3 3 2-1 3 2M8 10l-2 2M16 10l2 2"/></svg></button>
-      </div>
-    </aside>
-    <section class="side-panel right-info-panel">
-      <div class="panel-kicker">GEOGRAPHIC INTELLIGENCE</div>
-      <h1 id="region-name">No region selected</h1>
-      <p id="region-type">Select a point on land or ocean.</p>
-      <div class="divider"></div>
-      <dl>
-        <div><dt>REGION ID</dt><dd id="region-id">—</dd></div>
-        <div><dt>LATITUDE</dt><dd id="region-lat">—</dd></div>
-        <div><dt>LONGITUDE</dt><dd id="region-lon">—</dd></div>
-      </dl>
-      <div class="panel-note">Country-shaped land cells & ocean hexes</div>
-      <section class="admin-tools" aria-label="Administrative boundaries">
-        <div class="admin-heading">ADMINISTRATIVE DIVISIONS</div>
-        <button id="admin-load" type="button" disabled>Load provinces</button>
-        <div id="admin-status" class="admin-status">Select a country first</div>
-      </section>
-      <section class="route-tools" aria-label="Sea route planner">
-        <div class="route-heading">MARITIME ROUTE PLANNER</div>
-        <div id="route-status" class="route-status">INACTIVE · 0 HEXES</div>
-        <div class="route-actions">
-          <button id="route-start" type="button">Start route</button>
-          <button id="route-undo" type="button" disabled>Undo</button>
-          <button id="route-clear" type="button" disabled>Clear</button>
-          <button id="route-confirm" type="button" disabled>Confirm</button>
-        </div>
-      </section>
-    </section>
-    <footer class="bottom-hint"><span>DRAG</span> Pan map <i></i><span>SCROLL</span> Zoom <i></i><span>CLICK</span> Select land cell</footer>
-    <aside id="vessel-inspector" class="vessel-inspector" aria-live="polite">
-      <div class="vessel-inspector-kicker">VESSEL INTELLIGENCE</div>
-      <strong id="vessel-name">Vessel</strong>
-      <span id="vessel-class">—</span>
-      <div class="vessel-route-row"><small>ORIGIN</small><b id="vessel-origin">—</b></div>
-      <div class="vessel-route-row"><small>DESTINATION</small><b id="vessel-destination">—</b></div>
-      <div class="vessel-route-row"><small>ROUTE TYPE</small><b id="vessel-route-type">—</b></div>
-    </aside>
-    <div id="error-message" role="status"></div>
-  </main>
 
+    <section id="map-viewport" aria-label="Interactive political world map">
+      <canvas id="world-map" aria-label="World map. Click a country to select it."></canvas>
+      <div id="map-loading" class="map-loading"><span class="loading-pulse"></span> PREPARING WORLD MAP</div>
+      <div class="map-controls" aria-label="Map controls">
+        <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">＋</button>
+        <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+        <button type="button" id="map-reset" title="Reset map" aria-label="Reset map">⌖</button>
+      </div>
+      <aside class="country-card" aria-live="polite">
+        <div class="country-flag" id="country-flag">🇮🇷</div>
+        <div class="country-heading">
+          <div class="eyebrow">COUNTRY INTELLIGENCE</div>
+          <h1 id="country-name">IRAN</h1>
+          <p id="country-subtitle">Country overview</p>
+        </div>
+        <div class="country-stats">
+          <div class="stat-row"><span class="stat-symbol">♟</span><div><small>POPULATION</small><strong id="country-population">—</strong></div></div>
+          <div class="stat-row"><span class="stat-symbol">⬡</span><div><small>AREA</small><strong id="country-area">—</strong></div></div>
+          <div class="stat-row"><span class="stat-symbol">▤</span><div><small>GOVERNMENT</small><strong id="country-government">—</strong></div></div>
+        </div>
+        <div class="relations-row"><span class="stat-symbol">⇄</span><div><small>RELATIONS</small><strong id="country-relations">Neutral</strong></div></div>
+        <div class="mini-map" aria-hidden="true"><div class="mini-world"><span id="mini-highlight"></span></div></div>
+      </aside>
+      <div class="map-hint"><span>DRAG</span> Move map <i></i><span>SCROLL</span> Zoom <i></i><span>CLICK</span> Select country</div>
+    </section>
+
+    <nav class="bottom-bar" aria-label="Main game navigation">
+      <div class="nav-items">
+        <button type="button" class="nav-item active" data-section="Map"><span class="nav-icon">◎</span><span>Map</span></button>
+        <button type="button" class="nav-item" data-section="Diplomacy"><span class="nav-icon">⇄</span><span>Diplomacy</span></button>
+        <button type="button" class="nav-item" data-section="Economy"><span class="nav-icon gold">▤</span><span>Economy</span></button>
+        <button type="button" class="nav-item" data-section="Military"><span class="nav-icon">✥</span><span>Military</span></button>
+        <button type="button" class="nav-item" data-section="Intelligence"><span class="nav-icon">◎</span><span>Intelligence</span></button>
+        <button type="button" class="nav-item" data-section="Settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+      </div>
+      <button type="button" id="next-turn" class="next-turn"><span>Next Turn</span><b>»</b></button>
+    </nav>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="src/main.js"></script>
 </body>
 </html>
