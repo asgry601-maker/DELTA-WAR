@@ -112,6 +112,17 @@
   let panY = 0;
   let zoom = 1;
 
+  function applyMapPan() {
+    const aspect = view.clientWidth / Math.max(1, view.clientHeight);
+    const baseHalfWidth = Math.max(1, aspect / 2);
+    const baseHalfHeight = baseHalfWidth / aspect;
+    const maxPanX = Math.max(0, 1 - baseHalfWidth / zoom);
+    const maxPanY = Math.max(0, 0.5 - baseHalfHeight / zoom);
+    panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+    panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+    globe.position.set(panX, panY, 0);
+  }
+
   function showError(message) {
     errorEl.textContent = message;
     errorEl.style.display = "block";
@@ -1192,8 +1203,7 @@
       const halfHeight = halfWidth / aspect;
       panX -= dx * (2 * halfWidth) / Math.max(1, view.clientWidth) / zoom;
       panY += dy * (2 * halfHeight) / Math.max(1, view.clientHeight) / zoom;
-      camera.position.x = panX;
-      camera.position.y = panY;
+      applyMapPan();
       pointerDown = { x: event.clientX, y: event.clientY };
     }
   });
@@ -1224,6 +1234,7 @@
     zoom = Math.max(0.75, Math.min(8, zoom * (event.deltaY > 0 ? 0.9 : 1.1)));
     camera.zoom = zoom;
     camera.updateProjectionMatrix();
+    applyMapPan();
   }, { passive: false });
 
   window.addEventListener("resize", function () {
@@ -1237,6 +1248,7 @@
     camera.top = halfHeight;
     camera.bottom = -halfHeight;
     camera.updateProjectionMatrix();
+    applyMapPan();
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   });
