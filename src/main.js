@@ -352,7 +352,7 @@
       try { ctx.clip("evenodd"); } catch (error) { ctx.clip(); }
 
       ctx.lineWidth = 0.9;
-      ctx.strokeStyle = "rgba(133,190,204,0.46)";
+      ctx.strokeStyle = "rgba(63,190,220,0.22)";
       ctx.beginPath();
       component.cells.forEach(function (cell) {
         traceLandCell(ctx, cell, width, height);
@@ -383,9 +383,9 @@
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     const ocean = ctx.createLinearGradient(0, 0, 0, height);
-    ocean.addColorStop(0, "#082b4a");
-    ocean.addColorStop(0.5, "#06365b");
-    ocean.addColorStop(1, "#041d39");
+    ocean.addColorStop(0, "#020b18");
+    ocean.addColorStop(0.5, "#03182b");
+    ocean.addColorStop(1, "#010711");
     ctx.fillStyle = ocean;
     ctx.fillRect(0, 0, width, height);
 
@@ -399,7 +399,7 @@
     for (let i = 0; i < 9000; i++) {
       const x = oceanRandom() * width;
       const y = oceanRandom() * height;
-      ctx.fillStyle = i % 3 ? "rgba(91,151,184,0.035)" : "rgba(0,9,25,0.06)";
+      ctx.fillStyle = i % 3 ? "rgba(31,130,177,0.055)" : "rgba(0,3,12,0.12)";
       ctx.fillRect(x, y, 1 + oceanRandom() * 5, 1 + oceanRandom() * 2);
     }
 
@@ -407,8 +407,8 @@
     // They appear only after a water click or when a future ship interaction requests them.
     if (showOceanGrid) {
       ctx.save();
-      ctx.strokeStyle = "rgba(113,190,225,0.38)";
-      ctx.lineWidth = 1.35;
+      ctx.strokeStyle = "rgba(65,178,218,0.18)";
+      ctx.lineWidth = 1.05;
       const maxCol = Math.ceil(360 / OCEAN_HEX_COL_STEP_DEG) + 2;
       const maxRow = Math.ceil(180 / OCEAN_HEX_ROW_STEP_DEG) + 2;
       for (let col = -1; col <= maxCol; col++) {
@@ -478,16 +478,48 @@
       const name = feature.properties.ADMIN || feature.properties.NAME || feature.properties.name || "Unknown";
       const rings = ringsOf(feature.geometry);
       const iso = feature.properties.ISO_A3 || feature.properties.ADM0_A3 || "LAND";
-      ctx.fillStyle = stableColor(name);
-      ctx.strokeStyle = "rgba(12,25,30,0.88)";
-      ctx.lineWidth = 2.2;
-      rings.forEach(function (ring) {
-        ctx.beginPath();
-        drawRing(ctx, ring, width, height);
-        ctx.fill();
-        ctx.stroke();
-      });
+      ctx.fillStyle = "#020811";
+      ctx.strokeStyle = "rgba(38,205,235,0.94)";
+      ctx.lineWidth = 1.55;
+      ctx.shadowColor = "rgba(0,190,235,0.72)";
+      ctx.shadowBlur = 4;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      rings.forEach(function (ring) { drawRing(ctx, ring, width, height); });
+      try { ctx.fill("evenodd"); } catch (error) { ctx.fill(); }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
     });
+
+    // Country labels: restrained, spaced capitals like the reference strategy-map HUD.
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(220,246,255,0.9)";
+    ctx.shadowColor = "rgba(28,195,235,0.55)";
+    ctx.shadowBlur = 5;
+    features.forEach(function (feature) {
+      const props = feature.properties || {};
+      const label = String(props.ADMIN || props.NAME || props.name || "").toUpperCase();
+      if (!label || label.length > 27) return;
+      const polygons = feature.geometry && feature.geometry.type === "Polygon" ? [feature.geometry.coordinates] :
+        feature.geometry && feature.geometry.type === "MultiPolygon" ? feature.geometry.coordinates : [];
+      let chosen = null, chosenArea = 0;
+      polygons.forEach(function (rings) {
+        if (!rings || !rings.length) return;
+        const outer = rings[0];
+        let minX=180,maxX=-180,minY=90,maxY=-90,sumX=0,sumY=0;
+        outer.forEach(function (p) { minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);sumX+=p[0];sumY+=p[1]; });
+        const area=(maxX-minX)*(maxY-minY);
+        if (area>chosenArea) { chosenArea=area; chosen={rings:rings,lon:sumX/outer.length,lat:sumY/outer.length,area:area}; }
+      });
+      if (!chosen || chosen.area < 18 || !pointInRing(chosen.lon,chosen.lat,chosen.rings[0])) return;
+      const size = chosen.area > 1700 ? 13 : chosen.area > 500 ? 10 : chosen.area > 100 ? 8 : 6;
+      ctx.font = "600 " + size + "px Arial";
+      ctx.letterSpacing = "2px";
+      ctx.fillText(label, mapX(chosen.lon,width), mapY(chosen.lat,height));
+    });
+    ctx.restore();
 
     // Draw the four constituent countries of the UK over the sovereign UK polygon.
     // These are texture-painted on the same sphere surface (no mesh extrusion).
@@ -501,15 +533,18 @@
         "UK-WLS": "#d2a4a0",
         "UK-NIR": "#9eb7c9"
       };
-      ctx.fillStyle = selectedUkSubunit === regionId ? "#e4bd67" : (regionColors[regionId] || stableColor(name));
-      ctx.strokeStyle = "rgba(5,15,25,1)";
-      ctx.lineWidth = 4.5;
+      ctx.fillStyle = selectedUkSubunit === regionId ? "#173b4a" : "#020811";
+      ctx.strokeStyle = selectedUkSubunit === regionId ? "#ffd36b" : "rgba(38,205,235,0.96)";
+      ctx.lineWidth = 1.7;
+      ctx.shadowColor = "rgba(0,190,235,0.72)";
+      ctx.shadowBlur = 4;
       ringsOf(feature.geometry).forEach(function (ring) {
         ctx.beginPath();
         drawRing(ctx, ring, width, height);
         ctx.fill();
         ctx.stroke();
       });
+      ctx.shadowBlur = 0;
     });
 
     // Strategic land hexes are always visible on land, clipped precisely to coastlines.
