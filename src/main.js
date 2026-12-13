@@ -116,8 +116,8 @@
     const aspect = view.clientWidth / Math.max(1, view.clientHeight);
     const baseHalfWidth = Math.max(1, aspect / 2);
     const baseHalfHeight = baseHalfWidth / aspect;
-    const maxPanX = Math.max(0, 1 - baseHalfWidth / zoom);
-    const maxPanY = Math.max(0, 0.5 - baseHalfHeight / zoom);
+    const maxPanX = Math.max(0, 1 - 1 / zoom);
+    const maxPanY = Math.max(0, 0.5 - 0.5 / zoom);
     panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
     panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
     globe.position.set(panX, panY, 0);
@@ -171,8 +171,8 @@
       });
     }
 
-    countryFeatures.forEach(function (feature) { addFeatureBoundaries(feature, "country"); });
-    ukSubunitFeatures.forEach(function (feature) { addFeatureBoundaries(feature, "uk"); });
+    // Country and UK outlines are already rendered in the map texture. Do not duplicate them
+    // with a second 3D line layer: that produced ghost/double coastlines on the flat map.
 
     // Only the currently selected country's ADM1 dataset is kept active.
     // These borders are loaded on demand, avoiding a large global download at startup.
@@ -1176,6 +1176,32 @@
   updateRouteUI();
 
   const canvas = renderer.domElement;
+  function setMapZoom(nextZoom) {
+    zoom = Math.max(1, Math.min(8, nextZoom));
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
+    applyMapPan();
+  }
+  function resetMapView() {
+    panX = 0; panY = 0;
+    setMapZoom(1);
+  }
+  document.querySelectorAll("[data-map-action]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const action = button.getAttribute("data-map-action");
+      if (action === "zoom-in") setMapZoom(zoom * 1.2);
+      else if (action === "zoom-out") setMapZoom(zoom / 1.2);
+      else if (action === "reset") resetMapView();
+      else if (action === "start-route" && window.DeltaWar.startSeaRoute) window.DeltaWar.startSeaRoute();
+      else if (action === "load-provinces" && ui.adminLoad && !ui.adminLoad.disabled) ui.adminLoad.click();
+    });
+  });
+  document.querySelectorAll(".map-mode-button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const wasActive = button.getAttribute("aria-pressed") === "true";
+      button.setAttribute("aria-pressed", wasActive ? "false" : "true");
+    });
+  });
   canvas.addEventListener("pointerdown", function (event) {
     dragging = true;
     moved = false;
