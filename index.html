@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#061323">
-  <title>DELTA WAR — World Globe</title>
+  <title>DELTA WAR — World Map</title>
   <style>html,body{margin:0;width:100%;height:100%;background:#030b16;color:#e8f2ff;font-family:Arial,sans-serif}#app{min-height:100vh;background:radial-gradient(ellipse at center,#102b48,#020812)}#boot-message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px;background:#071525;border:1px solid #42627e;border-radius:8px;color:#d9eaff;z-index:99;text-align:center}</style>
   <link rel="stylesheet" href="styles.css">
   <script src="src/systems/land-polygons.js"></script>
@@ -68,12 +68,32 @@
 <body>
   <div id="boot-message">DELTA WAR — Loading graphics engine…</div>
   <main id="app">
-    <div id="globe-view" aria-label="Interactive three-dimensional Earth"></div>
+    <div id="globe-view" aria-label="Interactive world map"></div>
     <header class="topbar">
       <div class="brand"><span class="brand-mark">Δ</span><div><strong>DELTA WAR</strong><small>GLOBAL THEATER</small></div></div>
       <div class="top-status"><span class="status-dot"></span><span id="load-status">INITIALIZING GLOBE</span></div>
     </header>
-    <section class="side-panel">
+    <aside class="reference-left-panel" aria-label="Left upper panel">
+      <div class="reference-panel-symbol">▤</div>
+      <div class="reference-panel-symbol">➜</div>
+    </aside>
+    <aside class="reference-right-toolbar" aria-label="Right side panel">
+      <div class="reference-tool-symbol">⌕</div>
+      <div class="reference-tool-symbol">▤</div>
+      <div class="reference-tool-symbol">⚒</div>
+      <div class="reference-tool-symbol">◇</div>
+      <div class="reference-tool-symbol">≋</div>
+      <div class="reference-tool-symbol">✕</div>
+    </aside>
+    <aside class="reference-bottom-panel" aria-label="Bottom right panel">
+      <div class="reference-bottom-title">MAP MODES</div>
+      <div class="reference-bottom-grid">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </aside>
+    <section class="side-panel right-info-panel">
       <div class="panel-kicker">GEOGRAPHIC INTELLIGENCE</div>
       <h1 id="region-name">No region selected</h1>
       <p id="region-type">Select a point on land or ocean.</p>
