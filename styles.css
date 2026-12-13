@@ -155,3 +155,35 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
   .reference-panel-symbol{height:36px}
   .bottom-hint{left:50%;bottom:8px}
 }
+
+
+/* Interaction and bounded map navigation. */
+#globe-view, #globe-view canvas{touch-action:none;user-select:none;-webkit-user-select:none}
+.side-panel,.right-info-panel,.reference-left-panel,.reference-right-toolbar,.reference-bottom-panel{pointer-events:auto;cursor:default}
+.side-panel button,.reference-left-panel button,.reference-right-toolbar button,.reference-bottom-panel button{cursor:pointer}
+.reference-bottom-panel{
+  z-index:7;right:17px;bottom:17px;width:318px;padding:8px 9px 9px;
+  border:1px solid rgba(112,190,218,.5);border-radius:5px;
+  background:linear-gradient(145deg,rgba(5,22,38,.96),rgba(2,9,18,.96));
+  box-shadow:0 8px 28px rgba(0,0,0,.42),inset 0 0 14px rgba(42,126,160,.12);
+}
+.reference-bottom-title{height:16px;margin:0 0 6px;border-bottom:1px solid rgba(113,178,204,.18);letter-spacing:1.7px}
+.reference-bottom-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.reference-bottom-modes{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:4px}
+.map-mode-button,.map-mode-slot{
+  min-width:0;height:31px;display:grid;place-items:center;
+  border:1px solid rgba(130,166,184,.25);border-radius:3px;
+  background:linear-gradient(145deg,rgba(28,48,61,.96),rgba(7,17,28,.98));
+}
+.map-mode-button{padding:4px;color:#d9e2e5}
+.map-mode-button:hover,.map-mode-button:focus-visible{
+  outline:none;border-color:#65cde0;background:linear-gradient(145deg,rgba(37,87,104,.98),rgba(8,27,42,.98));
+  box-shadow:0 0 9px rgba(67,190,215,.18)
+}
+.map-mode-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.map-mode-slot{background:rgba(4,12,21,.78);border-color:rgba(103,139,157,.18)}
+@media(max-width:760px){
+  .reference-bottom-panel{right:8px;bottom:8px;width:260px;padding:6px}
+  .map-mode-button,.map-mode-slot{height:26px}
+  .map-mode-button svg{width:17px;height:17px}
+}
