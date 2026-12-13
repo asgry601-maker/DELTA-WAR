@@ -32,8 +32,11 @@
 
   const THREE = window.THREE;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, view.clientWidth / view.clientHeight, 0.1, 100);
-  camera.position.set(0, 0, 3.35);
+  const initialAspect = Math.max(0.5, view.clientWidth / Math.max(1, view.clientHeight));
+  const camera = new THREE.OrthographicCamera(-1, 1, 0.5, -0.5, 0.1, 100);
+  camera.position.set(0, 0, 4);
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
 
   let renderer;
   try {
@@ -56,33 +59,11 @@
   sun.position.set(-3, 2, 4);
   scene.add(sun);
 
-  const earthMaterial = new THREE.MeshLambertMaterial({
-    color: 0xffffff
-  });
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), earthMaterial);
+  const earthMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  // Equirectangular world map: 360° longitude by 180° latitude (2:1).
+  const earth = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), earthMaterial);
   earth.name = "earth";
   globe.add(earth);
-
-  const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.025, 64, 48),
-    new THREE.MeshBasicMaterial({ color: 0x287fc4, transparent: true, opacity: 0.12, side: THREE.BackSide, depthWrite: false })
-  );
-  globe.add(atmosphere);
-
-  // A second, very soft outer rim gives the globe a space-lit silhouette
-  // without post-processing or a high-cost bloom pass.
-  const outerAtmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.045, 48, 32),
-    new THREE.MeshBasicMaterial({
-      color: 0x3c9ce8,
-      transparent: true,
-      opacity: 0.045,
-      side: THREE.BackSide,
-      depthWrite: false
-    })
-  );
-  outerAtmosphere.name = "outer-atmosphere-glow";
-  globe.add(outerAtmosphere);
 
   const starPositions = [];
   for (let i = 0; i < 850; i++) {
@@ -123,12 +104,9 @@
   let dragging = false;
   let pointerDown = null;
   let moved = false;
-  let targetRotationX = -0.12;
-  let targetRotationY = -0.35;
-  let zoom = 3.35;
-
-  globe.rotation.x = targetRotationX;
-  globe.rotation.y = targetRotationY;
+  let panX = 0;
+  let panY = 0;
+  let zoom = 1;
 
   function showError(message) {
     errorEl.textContent = message;
@@ -136,14 +114,8 @@
     statusEl.textContent = "INITIALIZATION ERROR";
   }
 
-  function geoBoundaryVector(lon, lat, radius) {
-    const phi = lat * Math.PI / 180;
-    const theta = lon * Math.PI / 180;
-    return [
-      (radius || 1.003) * Math.cos(phi) * Math.cos(theta),
-      (radius || 1.003) * Math.sin(phi),
-      -(radius || 1.003) * Math.cos(phi) * Math.sin(theta)
-    ];
+  function geoBoundaryVector(lon, lat, depth) {
+    return [lon / 180, lat / 90, depth || 0.003];
   }
 
   // Draws each land polygon outline as lightweight surface-hugging line segments.
@@ -741,9 +713,8 @@
     if (!hits.length) return;
 
     const localPoint = globe.worldToLocal(hits[0].point.clone());
-    const coords = vectorToLatLon(localPoint);
-    const lon = ((coords.lon + 180 + 360) % 360) - 180;
-    const lat = coords.lat;
+    const lon = Math.max(-180, Math.min(180, localPoint.x * 180));
+    const lat = Math.max(-90, Math.min(90, localPoint.y * 90));
     if (seaRouteMode && !isWaterCoordinate(lat, lon)) {
       updateRouteUI("LAND BLOCKED · CHOOSE A WATER POINT");
       return;
@@ -931,35 +902,26 @@
     return countryFeatures.length > 0 && isWaterCoordinate(latitude, longitude);
   };
   const shipMarkers = [];
-  function geoToGlobeVector(latitude, longitude, radius) {
-    const lat = latitude * Math.PI / 180;
-    const lon = longitude * Math.PI / 180;
-    return new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon)).multiplyScalar(radius || 1.012);
+  function geoToGlobeVector(latitude, longitude, depth) {
+    return new THREE.Vector3(longitude / 180, latitude / 90, depth || 0.008);
   }
 
   window.DeltaWar = window.DeltaWar || {};
   function orientShipOnGlobe(ship, position, nextPoint, previousPoint) {
-    const up = geoToGlobeVector(position.latitude, position.longitude, 1).normalize();
-    ship.position.copy(up.clone().multiplyScalar(1.014));
-
-    let forward = new THREE.Vector3();
-    if (nextPoint) {
-      const next = geoToGlobeVector(nextPoint.latitude, nextPoint.longitude, 1).normalize();
-      forward.copy(next).addScaledVector(up, -next.dot(up));
-    } else if (previousPoint) {
-      const previous = geoToGlobeVector(previousPoint.latitude, previousPoint.longitude, 1).normalize();
-      // At the end of a route, preserve the direction of travel along the final segment.
-      forward.copy(previous).addScaledVector(up, -previous.dot(up)).negate();
-    } else {
-      forward.set(0, 0, 1).projectOnPlane(up);
+    const current = geoToGlobeVector(position.latitude, position.longitude, 0.012);
+    ship.position.copy(current);
+    let dx = 0, dy = 1;
+    const target = nextPoint || previousPoint;
+    if (target) {
+      dx = (target.longitude - position.longitude) / 180;
+      if (dx > 1) dx -= 2;
+      if (dx < -1) dx += 2;
+      dy = (target.latitude - position.latitude) / 90;
+      if (!nextPoint) { dx = -dx; dy = -dy; }
     }
-
-    if (forward.lengthSq() < 0.000001) forward.set(0, 0, 1).projectOnPlane(up);
-    if (forward.lengthSq() < 0.000001) forward.set(1, 0, 0).projectOnPlane(up);
-    forward.normalize();
-    const right = new THREE.Vector3().crossVectors(up, forward).normalize();
-    forward = new THREE.Vector3().crossVectors(right, up).normalize();
-    ship.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, forward));
+    const heading = Math.atan2(dx, -dy);
+    // Lay the ship model flat on the map; its local +Z axis remains the bow.
+    ship.rotation.set(Math.PI / 2, 0, heading);
   }
 
   window.DeltaWar.addShipMarker = function (vesselId, latitude, longitude, headingDegrees) {
@@ -1048,12 +1010,17 @@
     const points = [];
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1], b = path[i];
-      const va = geoToGlobeVector(a.latitude, a.longitude, 1).normalize();
-      const vb = geoToGlobeVector(b.latitude, b.longitude, 1).normalize();
-      const angle = va.angleTo(vb);
-      const steps = Math.max(12, Math.ceil(angle * 36));
+      let deltaLon = b.longitude - a.longitude;
+      if (deltaLon > 180) deltaLon -= 360;
+      if (deltaLon < -180) deltaLon += 360;
+      const steps = Math.max(2, Math.ceil(Math.max(Math.abs(deltaLon), Math.abs(b.latitude - a.latitude)) / 2));
       for (let step = (i === 1 ? 0 : 1); step <= steps; step++) {
-        points.push(sphericalInterpolateVector(va, vb, step / steps).multiplyScalar(1.009));
+        const t = step / steps;
+        points.push(new THREE.Vector3(
+          (a.longitude + deltaLon * t) / 180,
+          (a.latitude + (b.latitude - a.latitude) * t) / 90,
+          0.016
+        ));
       }
     }
     const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -1080,7 +1047,7 @@
         new THREE.SphereGeometry(0.009, 8, 6),
         new THREE.MeshBasicMaterial({ color: spec.color, depthWrite: false })
       );
-      marker.position.copy(geoToGlobeVector(spec.point.latitude, spec.point.longitude, 1.018));
+      marker.position.copy(geoToGlobeVector(spec.point.latitude, spec.point.longitude, 0.018));
       marker.renderOrder = 9;
       globe.add(marker);
       vesselRouteLine.userData.endpointMarkers = vesselRouteLine.userData.endpointMarkers || [];
@@ -1216,9 +1183,10 @@
     const dy = event.clientY - pointerDown.y;
     if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
     if (moved) {
-      targetRotationY += dx * 0.005;
-      targetRotationX += dy * 0.005;
-      targetRotationX = Math.max(-1.45, Math.min(1.45, targetRotationX));
+      panX -= dx * 2 / Math.max(1, view.clientWidth) / zoom;
+      panY += dy * 1 / Math.max(1, view.clientHeight) / zoom;
+      camera.position.x = panX;
+      camera.position.y = panY;
       pointerDown = { x: event.clientX, y: event.clientY };
     }
   });
@@ -1246,14 +1214,21 @@
   canvas.addEventListener("pointercancel", function () { dragging = false; pointerDown = null; });
   canvas.addEventListener("wheel", function (event) {
     event.preventDefault();
-    zoom = Math.max(1.65, Math.min(5.5, zoom + event.deltaY * 0.002));
-    camera.position.z = zoom;
+    zoom = Math.max(0.75, Math.min(8, zoom * (event.deltaY > 0 ? 0.9 : 1.1)));
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
   }, { passive: false });
 
   window.addEventListener("resize", function () {
     const width = Math.max(1, view.clientWidth);
     const height = Math.max(1, view.clientHeight);
-    camera.aspect = width / height;
+    const aspect = width / height;
+    const halfWidth = Math.max(1, aspect / 2);
+    const halfHeight = halfWidth / aspect;
+    camera.left = -halfWidth;
+    camera.right = halfWidth;
+    camera.top = halfHeight;
+    camera.bottom = -halfHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -1265,8 +1240,6 @@
     const deltaSeconds = previousFrameTime ? Math.min(0.1, (timestamp - previousFrameTime) / 1000) : 0;
     previousFrameTime = timestamp;
     updateShipMarkers(deltaSeconds);
-    globe.rotation.x += (targetRotationX - globe.rotation.x) * 0.12;
-    globe.rotation.y += (targetRotationY - globe.rotation.y) * 0.12;
     renderer.render(scene, camera);
   }
   animate(0);
