@@ -82,3 +82,74 @@ dd{margin:0;color:#d9eaff;font-size:11px;text-align:right;font-variant-numeric:t
     radial-gradient(ellipse at 82% 72%,rgba(34,68,132,.13),transparent 38%);
 }
 #globe-view{z-index:1}
+
+
+/* Reference-inspired map HUD panels. Existing information/actions stay in the right panel. */
+.right-info-panel{
+  top:92px;
+  right:82px;
+  bottom:94px;
+  width:286px;
+  max-height:calc(100vh - 186px);
+  overflow-y:auto;
+  padding:17px 16px;
+  border-radius:2px;
+  border:1px solid rgba(86,190,218,.42);
+  background:linear-gradient(145deg,rgba(3,17,31,.94),rgba(2,9,20,.88));
+  box-shadow:0 0 22px rgba(0,170,220,.08),inset 0 0 18px rgba(35,120,165,.06);
+  backdrop-filter:blur(5px);
+}
+.reference-left-panel{
+  position:absolute;z-index:5;left:16px;top:88px;
+  width:48px;padding:5px 4px;
+  display:flex;flex-direction:column;gap:5px;
+  border:1px solid rgba(111,194,218,.55);
+  background:rgba(3,13,25,.88);
+  box-shadow:0 0 16px rgba(0,170,220,.12);
+}
+.reference-panel-symbol{
+  height:42px;display:grid;place-items:center;
+  color:#d5efff;font-size:23px;
+  border:1px solid rgba(120,184,211,.26);
+  background:linear-gradient(135deg,rgba(30,75,99,.58),rgba(3,18,31,.8));
+}
+.reference-right-toolbar{
+  position:absolute;z-index:5;right:17px;top:30%;
+  display:flex;flex-direction:column;gap:5px;
+  padding:5px;border:1px solid rgba(93,177,208,.3);
+  background:rgba(2,12,24,.82);
+}
+.reference-tool-symbol{
+  width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid rgba(102,179,211,.3);
+  background:linear-gradient(145deg,rgba(18,54,76,.8),rgba(3,15,28,.92));
+  color:#b9e8f7;font-size:19px;
+  text-shadow:0 0 9px rgba(58,205,235,.35);
+}
+.reference-bottom-panel{
+  position:absolute;z-index:5;right:17px;bottom:17px;
+  width:292px;padding:8px 9px 9px;
+  border:1px solid rgba(93,177,208,.4);
+  background:rgba(3,13,25,.9);
+  box-shadow:0 0 18px rgba(0,150,210,.08);
+}
+.reference-bottom-title{
+  margin-bottom:7px;text-align:center;
+  color:#789caf;font-size:8px;letter-spacing:1.6px;
+}
+.reference-bottom-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:4px;
+}
+.reference-bottom-grid span{
+  height:28px;border:1px solid rgba(113,178,204,.26);
+  background:linear-gradient(145deg,rgba(25,65,84,.58),rgba(4,17,29,.86));
+}
+@media(max-width:760px){
+  .right-info-panel{right:64px;top:84px;bottom:82px;width:230px;max-height:calc(100vh - 166px);padding:12px}
+  .reference-right-toolbar{right:8px;top:28%;gap:3px;padding:3px}
+  .reference-tool-symbol{width:32px;height:32px;font-size:16px}
+  .reference-bottom-panel{right:8px;bottom:8px;width:236px}
+  .reference-left-panel{left:8px;top:82px;width:40px}
+  .reference-panel-symbol{height:36px}
+  .bottom-hint{left:50%;bottom:8px}
+}
