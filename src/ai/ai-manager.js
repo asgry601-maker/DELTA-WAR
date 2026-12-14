@@ -161,14 +161,6 @@ AIManager.prototype.processEvent = function (eventId) {
   this.saveAI();
   return { success: true, event: this.events.get(eventId), results: results };
 };
-AIManager.prototype.updateDecisionStatus = function (decisionId, status, details) {
-  var result = this.decisionHistory.updateStatus(decisionId, status, details);
-  if (result.success) this.saveAI();
-  return result;
-};
-AIManager.prototype.getCountryDecisionHistory = function (countryId) {
-  return this.decisionHistory.listByCountry(countryId);
-};
 AIManager.prototype.setMode = function (mode) {
   if (mode !== "light" && mode !== "balanced" && mode !== "fast") throw new Error("Unknown performance mode.");
   this.mode = mode;
