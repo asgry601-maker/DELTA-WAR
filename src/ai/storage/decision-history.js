@@ -21,6 +21,7 @@ DecisionHistory.prototype.create = function (data) {
     countryId: data.countryId || null,
     module: data.module || "core",
     type: data.type || "general",
+    importance: Math.max(0, Math.min(100, Number(data.importance) || 0)),
     createdAt: data.createdAt || Date.now(),
     reason: data.reason || "",
     alternatives: data.alternatives || [],
@@ -73,7 +74,7 @@ DecisionHistory.prototype._trim = function () {
   for (i = 0; i < this.order.length; i += 1) {
     id = this.order[i];
     record = this.records[id];
-    if (record && (record.status === "executed" || record.status === "rejected" || record.status === "cancelled" || record.status === "failed")) routine.push(id);
+    if (record && record.importance < 50 && (record.status === "executed" || record.status === "rejected" || record.status === "cancelled" || record.status === "failed")) routine.push(id);
   }
   while (routine.length > this.maxRoutine) {
     id = routine.shift();
