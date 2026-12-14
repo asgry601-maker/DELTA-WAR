@@ -29,7 +29,7 @@ function createCountry(data) {
       capital: identity.capital || null,
       politicalStatus: identity.politicalStatus || "sovereign"
     },
-    economy: copy(data.economy || { budget: 0, income: 0, expenses: 0, investment: 0 }),
+    economy: copy(data.economy || { budget: 0, income: 0, expenses: 0, investment: 0, dataStatus: "unavailable", source: null, updatedAt: null }),
     military: copy(data.military || { strength: 0, technology: 0, forces: {} }),
     diplomacy: copy(data.diplomacy || { foreignPolicy: "balanced", obligations: [] }),
     geography: copy(data.geography || { provinces: [], seaAccess: false, position: null }),
