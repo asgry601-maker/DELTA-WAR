@@ -115,7 +115,9 @@ AIManager.prototype.submit = function (requestData) {
       if (!request.payload.economy) request.payload.economy = country.economy;
     }
   }
-  return { request: request, response: this.core.submit(request) };
+  var response = this.core.submit(request);
+  if (response.status === "success") this.saveAI();
+  return { request: request, response: response };
 };
 AIManager.prototype.createEvent = function (data) {
   var result = this.events.create(data);
@@ -160,7 +162,9 @@ AIManager.prototype.processEvent = function (eventId) {
   return { success: true, event: this.events.get(eventId), results: results };
 };
 AIManager.prototype.updateDecisionStatus = function (decisionId, status, details) {
-  return this.decisionHistory.updateStatus(decisionId, status, details);
+  var result = this.decisionHistory.updateStatus(decisionId, status, details);
+  if (result.success) this.saveAI();
+  return result;
 };
 AIManager.prototype.getCountryDecisionHistory = function (countryId) {
   return this.decisionHistory.listByCountry(countryId);
