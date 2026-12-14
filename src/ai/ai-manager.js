@@ -8,6 +8,7 @@ function AIManager(options) {
   this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});
   this.relationships = new ns.DiplomacyAI.RelationshipRegistry();
   this.events = new ns.EventSystem(options.events || {});
+  this.eventRequests = {};
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
