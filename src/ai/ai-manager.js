@@ -10,6 +10,8 @@ function AIManager(options) {
   this.events = new ns.EventSystem(options.events || {});
   this.news = new ns.NewsEngine(options.news || {});
   this.eventRequests = {};
+  this.logger = new ns.AILogger(options.logger || {});
+  this.monitor = new ns.AIMonitor();
   this.persistence = { autoSave: options.autoSave !== false, key: options.saveKey || null };
   this.lastLoadResult = null;
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
@@ -78,7 +80,16 @@ AIManager.prototype.updateDecisionStatus = function (decisionId, status, details
 AIManager.prototype.getCountryDecisionHistory = function (countryId) {
   return this.decisionHistory.listByCountry(countryId);
 };
-AIManager.prototype.registerModule = function (name, handler) { this.core.registerModule(name, handler); };
+AIManager.prototype.registerModule = function (name, handler) {
+  this.core.registerModule(name, handler);
+  this.logger.log("info", "module_registered", "AI module registered.", { module: name });
+};
+AIManager.prototype.log = function (level, code, message, context) {
+  return this.logger.log(level, code, message, context);
+};
+AIManager.prototype.getLogs = function (filters) { return this.logger.list(filters); };
+AIManager.prototype.clearLogs = function () { return this.logger.clear(); };
+AIManager.prototype.getMonitorReport = function () { return this.monitor.getReport(this); };
 AIManager.prototype.analyzeCountryEconomy = function (countryId) {
   var country = this.countries.get(countryId);
   if (!country) return { status: "failure", reason: "country_not_found" };
@@ -116,7 +127,16 @@ AIManager.prototype.submit = function (requestData) {
     }
   }
   var response = this.core.submit(request);
-  if (response.status === "success") this.saveAI();
+  if (response.status === "success") {
+    this.logger.log("info", "request_queued", "AI request added to processing queue.", {
+      module: request.module, countryId: request.countryId, requestId: request.requestId, eventId: request.eventId
+    });
+    this.saveAI();
+  } else {
+    this.logger.log("error", "request_rejected", response.reason || "AI request rejected.", {
+      module: request.module, countryId: request.countryId, requestId: request.requestId, eventId: request.eventId
+    });
+  }
   return { request: request, response: response };
 };
 AIManager.prototype.createEvent = function (data) {
@@ -134,7 +154,7 @@ AIManager.prototype.markAllNewsRead = function (category) { var result = this.ne
 AIManager.prototype.getUnreadNewsCounts = function () { return this.news.getUnreadCounts(); };
 AIManager.prototype.processEvent = function (eventId) {
   var event = this.events.get(eventId), modules, self = this, results = [];
-  if (!event) return { success: false, reason: "event_not_found" };
+  if (!event) { this.logger.log("warning", "event_not_found", "Cannot process an unknown event.", { eventId: eventId }); return { success: false, reason: "event_not_found" }; }
   modules = ns.EventRoutes[event.type] || [];
   if (!modules.length) return { success: false, reason: "no_module_route_for_event" };
   modules.forEach(function (moduleName) {
@@ -158,6 +178,7 @@ AIManager.prototype.processEvent = function (eventId) {
     self.eventRequests[request.requestId] = { eventId: eventId, module: moduleName };
     results.push({ module: moduleName, status: "queued", requestId: request.requestId });
   });
+  this.logger.log("info", "event_dispatched", "Event notifications dispatched to eligible AI modules.", { eventId: eventId });
   this.saveAI();
   return { success: true, event: this.events.get(eventId), results: results };
 };
@@ -170,8 +191,16 @@ AIManager.prototype.setMode = function (mode) {
 AIManager.prototype.process = function (context) {
   var started = Date.now(), results = this.core.processBatch(this.batchSize, context || {}), self = this;
   this.performance.lastBatchMs = Date.now() - started;
+  this.monitor.recordBatch(this.performance.lastBatchMs);
   results.forEach(function (result) {
     self.performance.processed += 1;
+    var queuedItem = null;
+    self.core.seen[result.requestId] = true;
+    self.monitor.recordResult({ module: result.module, countryId: result.countryId }, result);
+    self.logger.log(result.status === "failure" ? "error" : result.status === "deferred" ? "warning" : "debug",
+      "request_" + result.status, result.reason || "AI request processed.", {
+        module: result.module, countryId: result.countryId, requestId: result.requestId, eventId: result.eventId
+      });
     if (result.status === "failure") self.performance.failed += 1;
     if (result.status === "deferred") self.performance.deferred += 1;
     var eventRequest = self.eventRequests[result.requestId];
