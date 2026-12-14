@@ -194,8 +194,6 @@ AIManager.prototype.process = function (context) {
   this.monitor.recordBatch(this.performance.lastBatchMs);
   results.forEach(function (result) {
     self.performance.processed += 1;
-    var queuedItem = null;
-    self.core.seen[result.requestId] = true;
     self.monitor.recordResult({ module: result.module, countryId: result.countryId }, result);
     self.logger.log(result.status === "failure" ? "error" : result.status === "deferred" ? "warning" : "debug",
       "request_" + result.status, result.reason || "AI request processed.", {
