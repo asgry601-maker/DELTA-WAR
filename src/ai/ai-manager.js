@@ -140,6 +140,10 @@ AIManager.prototype.log = function (level, code, message, context) {
 AIManager.prototype.getLogs = function (filters) { return this.logger.list(filters); };
 AIManager.prototype.clearLogs = function () { return this.logger.clear(); };
 AIManager.prototype.getMonitorReport = function () { return this.monitor.getReport(this); };
+AIManager.prototype.advanceEconomy = function (hours, gameTime) {
+  if (!ns.EconomySimulation) return { success: false, reason: "economy_simulation_unavailable" };
+  return ns.EconomySimulation.advance(this, hours, gameTime);
+};
 AIManager.prototype.analyzeCountryEconomy = function (countryId) {
   var country = this.countries.get(countryId);
   if (!country) return { status: "failure", reason: "country_not_found" };
