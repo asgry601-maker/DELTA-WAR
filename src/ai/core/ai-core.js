@@ -9,7 +9,7 @@ function AICore(options) {
   this.resources = options.resourceManager || new ns.ResourceManager();
   this.handlers = {};
   this.seen = {};
-  this.maxSeen = Number(options.maxSeen) || 5000;
+  this.seenCount = 0;
 }
 AICore.prototype.registerModule = function (name, handler) {
   if (!name || typeof handler !== "function") throw new Error("A module name and handler are required.");
@@ -20,7 +20,7 @@ AICore.prototype.submit = function (request) {
   if (!validation.valid) return ns.MessageFormat.createResponse(request, "failure", null, validation.errors.join(" "));
   if (this.seen[request.requestId]) return ns.MessageFormat.createResponse(request, "failure", null, "duplicate_request");
   this.seen[request.requestId] = true;
-  if (Object.keys(this.seen).length > this.maxSeen) this.seen = {};
+  this.seenCount += 1;
   this.priority.enqueue(request);
   return ns.MessageFormat.createResponse(request, "success", { queued: true }, null);
 };
