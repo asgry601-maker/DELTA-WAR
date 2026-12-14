@@ -104,12 +104,12 @@ function importData(manager, raw, year, options) {
       units: "USD billions"
     };
     var result = manager.updateCountryDomain(id, "economy", {
-      budget: annualRevenue,
+      budget: 0,
       income: annualRevenue,
       expenses: annualExpenditure,
       investment: 0,
       dataStatus: "available",
-      budgetModel: "annual_operating_budget",
+      budgetModel: "annual_fiscal_flows_only",
       treasuryCashBalance: null,
       fiscal: fiscal,
       fiscalStatus: "available",
