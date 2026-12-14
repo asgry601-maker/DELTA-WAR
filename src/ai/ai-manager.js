@@ -6,10 +6,12 @@ function AIManager(options) {
   this.core = new ns.AICore(options);
   this.countries = new ns.CountryRegistry(options.countryRegistry || {});
   this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});
+  this.relationships = new ns.DiplomacyAI.RelationshipRegistry();
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
   this.core.registerModule("economy", ns.EconomyAI.handleRequest);
+  this.core.registerModule("diplomacy", ns.DiplomacyAI.handleRequest);
 }
 AIManager.prototype.registerCountry = function (countryData) {
   var country = this.countries.add(countryData);
@@ -25,18 +27,31 @@ AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, ac
   return result;
 };
 AIManager.prototype.listCountryIds = function () { return this.countries.listIds(); };
+AIManager.prototype.setRelationship = function (data) { return this.relationships.set(data); };
+AIManager.prototype.getRelationship = function (countryA, countryB) { return this.relationships.get(countryA, countryB); };
+AIManager.prototype.evaluateDiplomaticProposal = function (countryId, otherCountryId, proposal) {
+  var country = this.countries.get(countryId);
+  if (!country) return { status: "failure", reason: "country_not_found" };
+  var relationship = this.relationships.get(countryId, otherCountryId);
+  var evaluation = ns.DiplomacyAI.assessProposal(country, relationship, proposal);
+  var saved = this.decisionHistory.create({
+    countryId: countryId, module: "diplomacy", type: proposal && proposal.type || "proposal",
+    importance: 60, reason: evaluation.reason, alternatives: [],
+    status: "pending_review", summary: "Diplomatic proposal assessment: " + (proposal && proposal.type || "unknown")
+  });
+  if (!saved.success) return { status: "failure", reason: saved.reason };
+  evaluation.decisionId = saved.record.decisionId;
+  return evaluation;
+};
 AIManager.prototype.evaluateCountryDecision = function (countryId, decisionType, candidates, context) {
   var country = this.countries.get(countryId);
   if (!country) return { status: "failure", reason: "country_not_found" };
   var result = ns.DecisionEngine.choose(candidates, country.aiProfile, context || {});
   if (result.selected) {
     var saved = this.decisionHistory.create({
-      countryId: countryId,
-      module: context && context.module ? context.module : "core",
-      type: decisionType || "general",
-      reason: result.reason,
-      alternatives: result.alternatives,
-      status: "pending_review",
+      countryId: countryId, module: context && context.module ? context.module : "core",
+      type: decisionType || "general", reason: result.reason,
+      alternatives: result.alternatives, status: "pending_review",
       summary: result.selected.description || result.selected.id || decisionType || "decision"
     });
     if (!saved.success) return { status: "failure", reason: saved.reason };
@@ -50,9 +65,7 @@ AIManager.prototype.updateDecisionStatus = function (decisionId, status, details
 AIManager.prototype.getCountryDecisionHistory = function (countryId) {
   return this.decisionHistory.listByCountry(countryId);
 };
-AIManager.prototype.registerModule = function (name, handler) {
-  this.core.registerModule(name, handler);
-};
+AIManager.prototype.registerModule = function (name, handler) { this.core.registerModule(name, handler); };
 AIManager.prototype.analyzeCountryEconomy = function (countryId) {
   var country = this.countries.get(countryId);
   if (!country) return { status: "failure", reason: "country_not_found" };
@@ -65,11 +78,15 @@ AIManager.prototype.planCountryBudget = function (countryId, policy) {
 };
 AIManager.prototype.submit = function (requestData) {
   var request = ns.MessageFormat.createRequest(requestData);
-  if (request.module === "economy" && request.countryId) {
+  if ((request.module === "economy" || request.module === "diplomacy") && request.countryId) {
     var country = this.countries.get(request.countryId);
     if (!country) return { request: request, response: ns.MessageFormat.createResponse(request, "failure", null, "country_not_found") };
     request.payload = ns.CountryProfile.clone(request.payload || {});
-    if (!request.payload.economy) request.payload.economy = country.economy;
+    if (request.module === "economy" && !request.payload.economy) request.payload.economy = country.economy;
+    if (request.module === "diplomacy" && !request.payload.country) request.payload.country = country;
+    if (request.module === "diplomacy" && request.payload.otherCountryId && !request.payload.relationship) {
+      request.payload.relationship = this.relationships.get(request.countryId, request.payload.otherCountryId);
+    }
   }
   return { request: request, response: this.core.submit(request) };
 };
@@ -90,13 +107,10 @@ AIManager.prototype.process = function (context) {
 };
 AIManager.prototype.getStatus = function () {
   return {
-    mode: this.mode,
-    queued: this.core.priority.size(),
+    mode: this.mode, queued: this.core.priority.size(),
     performance: {
-      lastBatchMs: this.performance.lastBatchMs,
-      processed: this.performance.processed,
-      failed: this.performance.failed,
-      deferred: this.performance.deferred
+      lastBatchMs: this.performance.lastBatchMs, processed: this.performance.processed,
+      failed: this.performance.failed, deferred: this.performance.deferred
     }
   };
 };
