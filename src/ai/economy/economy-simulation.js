@@ -92,5 +92,38 @@ function advance(manager, hours, gameTime) {
     note: "Opening treasury and debt are scenario baselines, not reported IMF balance-sheet values."
   };
 }
-ns.EconomySimulation = { advance: advance, hoursPerYear: HOURS_PER_YEAR };
+function spend(manager, countryId, transaction) {
+  transaction = transaction || {};
+  var country = manager && manager.getCountry(countryId);
+  if (!country) return { success: false, reason: "country_not_found" };
+  var economy = country.economy || {};
+  if (economy.treasuryCashBalance === null || economy.treasuryCashBalance === undefined) return { success: false, reason: "treasury_not_initialized" };
+  var amount = Number(transaction.amount);
+  if (!isFinite(amount) || amount <= 0) return { success: false, reason: "invalid_spending_amount" };
+  var category = String(transaction.category || "other").toLowerCase();
+  var allowed = ["investment", "infrastructure", "industry", "research", "public_services", "education", "health", "administration", "defense", "other"];
+  if (allowed.indexOf(category) === -1) return { success: false, reason: "invalid_spending_category" };
+  var transactionId = String(transaction.transactionId || "");
+  if (!transactionId) return { success: false, reason: "transaction_id_required" };
+  var ledger = Array.isArray(economy.economyTransactions) ? economy.economyTransactions.slice() : [];
+  if (ledger.some(function (item) { return item && item.transactionId === transactionId; })) return { success: false, reason: "duplicate_transaction", transactionId: transactionId };
+  var cash = Math.max(0, num(economy.treasuryCashBalance));
+  if (amount > cash) return { success: false, reason: "insufficient_treasury", available: round(cash), requested: round(amount) };
+  var nextCash = round(cash - amount);
+  ledger.push({ transactionId: transactionId, category: category, amount: round(amount), reason: String(transaction.reason || ""), gameTime: transaction.gameTime || null, createdAt: Date.now() });
+  if (ledger.length > 100) ledger = ledger.slice(ledger.length - 100);
+  var investmentCategories = ["investment", "infrastructure", "industry", "research"];
+  var patch = {
+    budget: nextCash,
+    treasuryCashBalance: nextCash,
+    economyTransactions: ledger,
+    cumulativeSimulationSpending: round(num(economy.cumulativeSimulationSpending) + amount),
+    updatedAt: Date.now()
+  };
+  if (investmentCategories.indexOf(category) !== -1) patch.cumulativeInvestment = round(num(economy.cumulativeInvestment) + amount);
+  var result = manager.updateCountryDomain(countryId, "economy", patch, "economy");
+  if (!result || !result.success) return { success: false, reason: result && result.reason || "spending_update_failed" };
+  return { success: true, transactionId: transactionId, countryId: countryId, category: category, spent: round(amount), remainingTreasury: nextCash };
+}
+ns.EconomySimulation = { advance: advance, spend: spend, hoursPerYear: HOURS_PER_YEAR };
 }(typeof window !== "undefined" ? window : this));
