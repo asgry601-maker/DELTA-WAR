@@ -13,39 +13,46 @@ function round(value) {
 }
 function analyze(economy) {
   economy = economy || {};
-  var budget = Math.max(0, number(economy.budget));
-  var income = Math.max(0, number(economy.income));
-  var expenses = Math.max(0, number(economy.expenses));
-  var investment = Math.max(0, number(economy.investment));
-  var net = income - expenses - investment;
+  var budget = Math.max(0, number(economy.treasuryCashBalance === null || economy.treasuryCashBalance === undefined ? economy.budget : economy.treasuryCashBalance));
+  var annualIncome = Math.max(0, number(economy.fiscal && economy.fiscal.annualRevenueUsdBillions !== undefined ? economy.fiscal.annualRevenueUsdBillions : economy.income));
+  var annualExpenses = Math.max(0, number(economy.fiscal && economy.fiscal.annualExpenditureUsdBillions !== undefined ? economy.fiscal.annualExpenditureUsdBillions : economy.expenses));
   var hasFiscal = !!(economy.fiscal && economy.fiscal.referenceYear);
-  var annualSurplus = hasFiscal ? net : null;
-  var available = hasFiscal ? Math.min(budget, Math.max(0, net)) : Math.max(0, budget + net);
-  var projected = hasFiscal ? net : Math.max(0, budget + net);
-  var pressureBase = hasFiscal ? income : budget;
+  var hasTurn = Number(economy.economyTurnCount) > 0;
+  var income = hasTurn ? Math.max(0, number(economy.lastTurnIncome)) : annualIncome;
+  var expenses = hasTurn ? Math.max(0, number(economy.lastTurnExpenses)) : annualExpenses;
+  var investment = hasTurn ? Math.max(0, number(economy.lastTurnInvestment)) : Math.max(0, number(economy.investment));
+  var net = income - expenses - investment;
+  var annualSurplus = hasFiscal ? annualIncome - annualExpenses : null;
+  var available = hasFiscal ? budget : Math.max(0, budget + net);
+  var projected = hasFiscal && hasTurn ? budget + net : (hasFiscal ? null : Math.max(0, budget + net));
+  var pressureBase = income > 0 ? income : annualIncome;
   var pressure = pressureBase <= 0 ? 100 : clamp((expenses + investment - income) / pressureBase * 100, 0, 100);
   return {
     budget: round(budget),
     income: round(income),
     expenses: round(expenses),
+    annualRevenue: round(annualIncome),
+    annualExpenditure: round(annualExpenses),
     investment: round(investment),
     netBalance: round(net),
-    projectedBudget: round(projected),
+    projectedBudget: projected === null ? null : round(projected),
     availableForNewSpending: round(available),
     annualFiscalSurplus: annualSurplus === null ? null : round(annualSurplus),
-    treasuryCashBalance: economy.treasuryCashBalance === null ? null : round(budget),
-    treasuryStatus: economy.treasuryCashBalance === null ? "not_initialized" : "tracked",
+    treasuryCashBalance: economy.treasuryCashBalance === null || economy.treasuryCashBalance === undefined ? null : round(budget),
+    simulatedDebtBalance: round(Math.max(0, number(economy.simulatedDebtBalance))),
+    treasuryStatus: economy.treasuryCashBalance === null || economy.treasuryCashBalance === undefined ? "not_initialized" : "scenario_simulated",
     budgetPressure: round(pressure),
-    isDeficit: net < 0,
-    budgetModel: hasFiscal ? "annual_fiscal_flows_only" : "legacy_balance_model",
-    referenceYear: hasFiscal ? economy.fiscal.referenceYear : null
+    isDeficit: hasFiscal ? annualSurplus < 0 : net < 0,
+    budgetModel: hasFiscal ? (hasTurn ? "annual_fiscal_flows_with_turn_simulation" : "annual_fiscal_flows_only") : "legacy_balance_model",
+    referenceYear: hasFiscal ? economy.fiscal.referenceYear : null,
+    turnCount: Math.max(0, Math.floor(number(economy.economyTurnCount)))
   };
 }
 function planBudget(economy, policy) {
   var report = analyze(economy), weights = policy || {};
   var reserveRate = clamp(weights.reserveRate === undefined ? 15 : weights.reserveRate, 0, 80) / 100;
   var investmentRate = clamp(weights.investmentRate === undefined ? 20 : weights.investmentRate, 0, 60) / 100;
-  var available = report.annualFiscalSurplus === null ? report.availableForNewSpending : Math.max(0, report.annualFiscalSurplus);
+  var available = report.availableForNewSpending;
   var reserve = round(available * reserveRate);
   var investment = round(available * investmentRate);
   var flexible = round(Math.max(0, available - reserve - investment));
@@ -57,7 +64,7 @@ function planBudget(economy, policy) {
       flexibleSpending: flexible,
       total: round(reserve + investment + flexible)
     },
-    planningBasis: report.annualFiscalSurplus === null ? "available_balance" : "annual_fiscal_surplus_not_treasury_cash",
+    planningBasis: report.treasuryStatus === "scenario_simulated" ? "simulated_treasury_cash" : (report.annualFiscalSurplus === null ? "available_balance" : "treasury_not_initialized"),
     reason: report.isDeficit ? "deficit_control_and_reserve_protection" : "balanced_growth_and_reserve"
   };
 }
