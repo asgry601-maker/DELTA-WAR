@@ -56,19 +56,20 @@ function importData(manager, raw, year, options) {
   if (!countryHeader || !indicatorHeader || !yearHeader) {
     return { success: false, reason: "unrecognized_imf_weo_csv", required: ["ISO", "WEO Subject Code", String(year)] };
   }
-  var grouped = {}, seenCodes = {};
+  var grouped = {};
   table.rows.forEach(function (row) {
     var iso = String(row[countryHeader] || "").trim().toUpperCase();
     var indicator = String(row[indicatorHeader] || "").trim();
-    if (!/^[A-Z]{3}$/.test(iso) || !INDICATORS.gdp && !indicator) return;
+    if (!/^[A-Z]{3}$/.test(iso) || !indicator) return;
     if (!grouped[iso]) grouped[iso] = {};
     grouped[iso][indicator] = {
       value: numeric(row[yearHeader]),
       estimatesStartAfter: estimatesHeader ? numeric(row[estimatesHeader]) : null
     };
-    seenCodes[iso] = true;
   });
   var updated = 0, skipped = [], missing = { gdp: 0, revenue: 0, expenditure: 0 };
+  var autoSaveWasEnabled = !!(manager.persistence && manager.persistence.autoSave);
+  if (autoSaveWasEnabled) manager.persistence.autoSave = false;
   Object.keys(grouped).forEach(function (iso) {
     var id = "country-" + iso.toLowerCase();
     var country = manager.getCountry(id);
@@ -112,6 +113,7 @@ function importData(manager, raw, year, options) {
     if (result && result.success) updated += 1;
     else skipped.push({ iso3: iso, reason: result && result.reason || "country_update_failed" });
   });
+  if (autoSaveWasEnabled) { manager.persistence.autoSave = true; manager.saveAI(); }
   return {
     success: updated > 0,
     referenceYear: year,
