@@ -7,6 +7,7 @@ function AIManager(options) {
   this.countries = new ns.CountryRegistry(options.countryRegistry || {});
   this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});
   this.relationships = new ns.DiplomacyAI.RelationshipRegistry();
+  this.events = new ns.EventSystem(options.events || {});
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
@@ -104,6 +105,46 @@ AIManager.prototype.submit = function (requestData) {
     }
   }
   return { request: request, response: this.core.submit(request) };
+};
+AIManager.prototype.createEvent = function (data) { return this.events.create(data); };
+AIManager.prototype.getEvent = function (eventId) { return this.events.get(eventId); };
+AIManager.prototype.listEvents = function (filters) { return this.events.list(filters); };
+AIManager.prototype.processEvent = function (eventId) {
+  var event = this.events.get(eventId);
+  if (!event) return { success: false, reason: "event_not_found" };
+  var modules = ns.EventRoutes[event.type] || [], self = this, results = [];
+  if (!modules.length) return { success: false, reason: "no_module_route_for_event" };
+  modules.forEach(function (moduleName) {
+    var claim = self.events.claim(eventId, moduleName);
+    if (!claim.success) {
+      results.push({ module: moduleName, status: "skipped", reason: claim.reason });
+      return;
+    }
+    try {
+      var request = ns.MessageFormat.createRequest({
+        module: moduleName, countryId: event.countries[0] || null,
+        eventId: eventId, priority: event.importance >= 90 ? "critical" : event.importance >= 70 ? "high" : "normal",
+        payload: { action: "on_event", event: event }
+      });
+      var submitted = self.core.submit(request);
+      if (submitted.status === "failure") throw new Error(submitted.reason || "module_request_failed");
+      var processed = self.core.processBatch(1, { eventId: eventId });
+      var response = processed.length ? processed[0] : null;
+      if (!response || response.status === "failure") throw new Error(response && response.reason || "module_processing_failed");
+      self.events.markModule(eventId, moduleName, "complete");
+      results.push({ module: moduleName, status: "complete", response: response });
+    } catch (error) {
+      self.events.markModule(eventId, moduleName, "failed", error.message);
+      results.push({ module: moduleName, status: "failed", reason: error.message });
+    }
+  });
+  return { success: true, event: this.events.get(eventId), results: results };
+};
+AIManager.prototype.updateDecisionStatus = function (decisionId, status, details) {
+  return this.decisionHistory.updateStatus(decisionId, status, details);
+};
+AIManager.prototype.getCountryDecisionHistory = function (countryId) {
+  return this.decisionHistory.listByCountry(countryId);
 };
 AIManager.prototype.setMode = function (mode) {
   if (mode !== "light" && mode !== "balanced" && mode !== "fast") throw new Error("Unknown performance mode.");
