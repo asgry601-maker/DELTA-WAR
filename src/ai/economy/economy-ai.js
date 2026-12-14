@@ -19,9 +19,11 @@ function analyze(economy) {
   var investment = Math.max(0, number(economy.investment));
   var net = income - expenses - investment;
   var hasFiscal = !!(economy.fiscal && economy.fiscal.referenceYear);
-  var available = hasFiscal ? Math.max(0, net) : Math.max(0, budget + net);
+  var annualSurplus = hasFiscal ? net : null;
+  var available = hasFiscal ? Math.min(budget, Math.max(0, net)) : Math.max(0, budget + net);
   var projected = hasFiscal ? net : Math.max(0, budget + net);
-  var pressure = budget <= 0 ? 100 : clamp((expenses + investment - income) / budget * 100, 0, 100);
+  var pressureBase = hasFiscal ? income : budget;
+  var pressure = pressureBase <= 0 ? 100 : clamp((expenses + investment - income) / pressureBase * 100, 0, 100);
   return {
     budget: round(budget),
     income: round(income),
@@ -30,6 +32,9 @@ function analyze(economy) {
     netBalance: round(net),
     projectedBudget: round(projected),
     availableForNewSpending: round(available),
+    annualFiscalSurplus: annualSurplus === null ? null : round(annualSurplus),
+    treasuryCashBalance: round(budget),
+    treasuryStatus: economy.treasuryCashBalance === null ? "not_initialized" : "tracked",
     budgetPressure: round(pressure),
     isDeficit: net < 0,
     budgetModel: hasFiscal ? "annual_operating_budget" : "legacy_balance_model",
@@ -40,7 +45,7 @@ function planBudget(economy, policy) {
   var report = analyze(economy), weights = policy || {};
   var reserveRate = clamp(weights.reserveRate === undefined ? 15 : weights.reserveRate, 0, 80) / 100;
   var investmentRate = clamp(weights.investmentRate === undefined ? 20 : weights.investmentRate, 0, 60) / 100;
-  var available = report.availableForNewSpending;
+  var available = report.annualFiscalSurplus === null ? report.availableForNewSpending : Math.max(0, report.annualFiscalSurplus);
   var reserve = round(available * reserveRate);
   var investment = round(available * investmentRate);
   var flexible = round(Math.max(0, available - reserve - investment));
@@ -52,6 +57,7 @@ function planBudget(economy, policy) {
       flexibleSpending: flexible,
       total: round(reserve + investment + flexible)
     },
+    planningBasis: report.annualFiscalSurplus === null ? "available_balance" : "annual_fiscal_surplus_not_treasury_cash",
     reason: report.isDeficit ? "deficit_control_and_reserve_protection" : "balanced_growth_and_reserve"
   };
 }
