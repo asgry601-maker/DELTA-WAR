@@ -7,7 +7,7 @@ function AIManager(options) {
   this.countries = new ns.CountryRegistry(options.countryRegistry || {});
   this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});
   this.relationships = new ns.DiplomacyAI.RelationshipRegistry();
-  this.events = new ns.EventSystem(options.events || {});
+  this.events = new ns.EventSystem(options.events || {});\n  this.news = new ns.NewsEngine(options.news || {});
   this.eventRequests = {};
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
@@ -107,9 +107,9 @@ AIManager.prototype.submit = function (requestData) {
   }
   return { request: request, response: this.core.submit(request) };
 };
-AIManager.prototype.createEvent = function (data) { return this.events.create(data); };
+AIManager.prototype.createEvent = function (data) {\n  var result = this.events.create(data);\n  if (result.success) result.news = this.news.createFromEvent(result.event);\n  return result;\n};
 AIManager.prototype.getEvent = function (eventId) { return this.events.get(eventId); };
-AIManager.prototype.listEvents = function (filters) { return this.events.list(filters); };
+AIManager.prototype.listEvents = function (filters) { return this.events.list(filters); };\nAIManager.prototype.getNews = function (newsId) { return this.news.get(newsId); };\nAIManager.prototype.listNews = function (filters) { return this.news.list(filters); };\nAIManager.prototype.getNewsForEvent = function (eventId) { return this.news.listForEvent(eventId); };\nAIManager.prototype.markNewsRead = function (newsId) { return this.news.markRead(newsId); };\nAIManager.prototype.markAllNewsRead = function (category) { return this.news.markAllRead(category); };\nAIManager.prototype.getUnreadNewsCounts = function () { return this.news.getUnreadCounts(); };
 AIManager.prototype.processEvent = function (eventId) {
   var event = this.events.get(eventId), modules, self = this, results = [];
   if (!event) return { success: false, reason: "event_not_found" };
