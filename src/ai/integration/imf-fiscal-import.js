@@ -67,7 +67,7 @@ function importData(manager, raw, year, options) {
       estimatesStartAfter: estimatesHeader ? numeric(row[estimatesHeader]) : null
     };
   });
-  var updated = 0, skipped = [], missing = { gdp: 0, revenue: 0, expenditure: 0 };
+  var updated = 0, historical = 0, estimated = 0, skipped = [], missing = { gdp: 0, revenue: 0, expenditure: 0 };
   var autoSaveWasEnabled = !!(manager.persistence && manager.persistence.autoSave);
   if (autoSaveWasEnabled) manager.persistence.autoSave = false;
   Object.keys(grouped).forEach(function (iso) {
@@ -88,6 +88,8 @@ function importData(manager, raw, year, options) {
       return item.estimatesStartAfter === null ? max : Math.max(max, item.estimatesStartAfter);
     }, -Infinity);
     var observationType = isFinite(startAfter) && year > startAfter ? "imf_estimate_or_projection" : "historical_observation";
+    if (observationType === "historical_observation") historical += 1;
+    else estimated += 1;
     var fiscal = {
       gdpUsdBillions: gdp.value,
       annualRevenueUsdBillions: annualRevenue,
@@ -124,6 +126,8 @@ function importData(manager, raw, year, options) {
     success: updated > 0,
     referenceYear: year,
     updated: updated,
+    historicalObservations: historical,
+    estimatedOrProjected: estimated,
     skipped: skipped,
     missingSeries: missing,
     source: options.sourceRelease || "October 2026 WEO",
@@ -131,5 +135,15 @@ function importData(manager, raw, year, options) {
   };
 }
 ns.AIManager.prototype.importIMFFiscalData = function (raw, year, options) { return importData(this, raw, year, options); };
-ns.IMFFiscalImport = { parseTable: parseTable, importData: importData, indicators: INDICATORS, defaultYear: DEFAULT_YEAR };
+ns.IMFFiscalImport = {
+  parseTable: parseTable,
+  importData: importData,
+  indicators: INDICATORS,
+  definitions: {
+    NGDPD: "GDP at current prices, billions of U.S. dollars",
+    GGR_NGDP: "General government revenue, percent of GDP",
+    GGX_NGDP: "General government total expenditure, percent of GDP"
+  },
+  defaultYear: DEFAULT_YEAR
+};
 }(typeof window !== "undefined" ? window : this));
