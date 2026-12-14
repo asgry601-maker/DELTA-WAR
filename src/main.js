@@ -22,7 +22,7 @@ function flagForFeature(feature){
  return String.fromCodePoint(127397+code.charCodeAt(0),127397+code.charCodeAt(1));
 }
 function formatNumber(value){var n=Number(value);if(!isFinite(n)||n<=0)return "—";if(n>=1000000000)return (n/1000000000).toFixed(2)+"B";if(n>=1000000)return (n/1000000).toFixed(1)+"M";return Math.round(n).toLocaleString("en-US");}
-function formatBillions(value){var n=Number(value);return isFinite(n)?"$"+n.toFixed(2)+"B":"—";}
+function formatBillions(value){var n=Number(value);return isFinite(n)?"$"+n.toFixed(3)+"B":"—";}
 function showToast(message){var t=byId("toast");t.textContent=message;t.classList.add("visible");if(lastToastTimer)clearTimeout(lastToastTimer);lastToastTimer=setTimeout(function(){t.classList.remove("visible");},1900);}
 function resize(){var rect=viewport.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
 function getMapBox(){var w=viewport.clientWidth,h=viewport.clientHeight;var baseW=Math.min(w,h*2),baseH=baseW/2;return {x:(w-baseW)/2+panX,y:(h-baseH)/2+panY,w:baseW*zoom,h:baseH*zoom};}
