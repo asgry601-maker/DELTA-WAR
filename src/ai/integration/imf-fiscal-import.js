@@ -122,5 +122,6 @@ function importData(manager, raw, year, options) {
     note: "Annual fiscal flows were imported. Treasury cash balance was not inferred from IMF fiscal-flow data."
   };
 }
+ns.AIManager.prototype.importIMFFiscalData = function (raw, year, options) { return importData(this, raw, year, options); };
 ns.IMFFiscalImport = { parseTable: parseTable, importData: importData, indicators: INDICATORS, defaultYear: DEFAULT_YEAR };
 }(typeof window !== "undefined" ? window : this));
