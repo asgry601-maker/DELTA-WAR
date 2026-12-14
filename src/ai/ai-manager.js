@@ -29,6 +29,37 @@ AIManager.prototype.registerCountry = function (countryData) {
   return country;
 };
 AIManager.prototype.getCountry = function (countryId) { return this.countries.get(countryId); };
+AIManager.prototype.syncMapCountries = function (mapCountries) {
+  var self = this, added = 0, updated = 0, skipped = 0, errors = [];
+  (Array.isArray(mapCountries) ? mapCountries : []).forEach(function (record) {
+    if (!record || !record.countryId || !record.identity || !record.identity.iso3) {
+      skipped += 1;
+      return;
+    }
+    var existing = self.countries.get(record.countryId);
+    if (existing) {
+      var update = self.countries.updateDomain(record.countryId, "geography", record.geography || {}, "world");
+      if (update.success) updated += 1;
+      else errors.push({ countryId: record.countryId, reason: update.reason });
+      return;
+    }
+    try {
+      var country = self.countries.add(record);
+      self.core.resources.setBalance(country.countryId, Math.max(0, Number(country.economy.budget) || 0));
+      added += 1;
+    } catch (error) {
+      errors.push({ countryId: record.countryId, reason: error && error.message ? error.message : "country_registration_failed" });
+    }
+  });
+  if (added || updated) {
+    this.logger.log("info", "map_countries_synchronized", "Map country registry synchronized.", {
+      module: "world"
+    });
+    this.saveAI();
+  }
+  return { success: errors.length === 0, added: added, updated: updated, skipped: skipped, total: this.countries.listIds().length, errors: errors };
+};
+
 AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, actorModule) {
   var result = this.countries.updateDomain(countryId, domain, patch, actorModule);
   if (result.success && domain === "economy" && patch && patch.budget !== undefined) {
