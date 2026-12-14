@@ -18,7 +18,9 @@ function analyze(economy) {
   var expenses = Math.max(0, number(economy.expenses));
   var investment = Math.max(0, number(economy.investment));
   var net = income - expenses - investment;
-  var available = Math.max(0, budget + net);
+  var hasFiscal = !!(economy.fiscal && economy.fiscal.referenceYear);
+  var available = hasFiscal ? Math.max(0, net) : Math.max(0, budget + net);
+  var projected = hasFiscal ? net : Math.max(0, budget + net);
   var pressure = budget <= 0 ? 100 : clamp((expenses + investment - income) / budget * 100, 0, 100);
   return {
     budget: round(budget),
@@ -26,10 +28,12 @@ function analyze(economy) {
     expenses: round(expenses),
     investment: round(investment),
     netBalance: round(net),
-    projectedBudget: round(Math.max(0, budget + net)),
+    projectedBudget: round(projected),
     availableForNewSpending: round(available),
     budgetPressure: round(pressure),
-    isDeficit: net < 0
+    isDeficit: net < 0,
+    budgetModel: hasFiscal ? "annual_operating_budget" : "legacy_balance_model",
+    referenceYear: hasFiscal ? economy.fiscal.referenceYear : null
   };
 }
 function planBudget(economy, policy) {
