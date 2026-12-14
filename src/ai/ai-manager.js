@@ -69,6 +69,25 @@ AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, ac
   return result;
 };
 AIManager.prototype.listCountryIds = function () { return this.countries.listIds(); };
+AIManager.prototype.syncCountryEconomy = function (countryId, economyData) {
+  return ns.EconomyDataSync.syncCountry(this, countryId, economyData);
+};
+AIManager.prototype.syncGameEconomy = function () {
+  return ns.EconomyDataSync.syncGame(this, this.countries.listIds());
+};
+AIManager.prototype.getCountryEconomyStatus = function (countryId) {
+  var country = this.countries.get(countryId);
+  if (!country) return { status: "failure", reason: "country_not_found" };
+  var economy = country.economy || {};
+  return {
+    status: economy.dataStatus === "available" ? "available" : "unavailable",
+    source: economy.source || null,
+    updatedAt: economy.updatedAt || null,
+    missingFields: ["budget", "income", "expenses", "investment"].filter(function (key) {
+      return economy[key] === undefined || economy[key] === null || economy[key] === "" || !isFinite(Number(economy[key])) || Number(economy[key]) < 0;
+    })
+  };
+};
 AIManager.prototype.setRelationship = function (data) { var result = this.relationships.set(data); this.saveAI(); return result; };
 AIManager.prototype.getRelationship = function (countryA, countryB) { return this.relationships.get(countryA, countryB); };
 AIManager.prototype.evaluateDiplomaticProposal = function (countryId, otherCountryId, proposal) {
@@ -124,11 +143,13 @@ AIManager.prototype.getMonitorReport = function () { return this.monitor.getRepo
 AIManager.prototype.analyzeCountryEconomy = function (countryId) {
   var country = this.countries.get(countryId);
   if (!country) return { status: "failure", reason: "country_not_found" };
+  if (country.economy.dataStatus !== "available") return { status: "deferred", reason: "economy_data_unavailable", dataStatus: this.getCountryEconomyStatus(countryId) };
   return { status: "success", report: ns.EconomyAI.analyze(country.economy) };
 };
 AIManager.prototype.planCountryBudget = function (countryId, policy) {
   var country = this.countries.get(countryId);
   if (!country) return { status: "failure", reason: "country_not_found" };
+  if (country.economy.dataStatus !== "available") return { status: "deferred", reason: "economy_data_unavailable", dataStatus: this.getCountryEconomyStatus(countryId) };
   return { status: "success", plan: ns.EconomyAI.planBudget(country.economy, policy) };
 };
 AIManager.prototype.analyzeCountryMilitary = function (countryId) {
@@ -147,6 +168,9 @@ AIManager.prototype.submit = function (requestData) {
     var country = this.countries.get(request.countryId);
     if (!country) return { request: request, response: ns.MessageFormat.createResponse(request, "failure", null, "country_not_found") };
     request.payload = ns.CountryProfile.clone(request.payload || {});
+    if (request.module === "economy" && request.payload.action !== "on_event" && country.economy.dataStatus !== "available") {
+      return { request: request, response: ns.MessageFormat.createResponse(request, "deferred", null, "economy_data_unavailable") };
+    }
     if (request.module === "economy" && !request.payload.economy) request.payload.economy = country.economy;
     if (request.module === "diplomacy" && !request.payload.country) request.payload.country = country;
     if (request.module === "diplomacy" && request.payload.otherCountryId && !request.payload.relationship) {
