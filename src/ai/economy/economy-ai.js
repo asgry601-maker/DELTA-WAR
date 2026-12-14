@@ -9,7 +9,7 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, number(value, min)));
 }
 function round(value) {
-  return Math.round(value * 100) / 100;
+  return Math.round(value * 1000000) / 1000000;
 }
 function analyze(economy) {
   economy = economy || {};
