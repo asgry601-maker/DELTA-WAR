@@ -44,6 +44,12 @@ AIManager.prototype.registerModule = function (name, handler) {
 };
 AIManager.prototype.submit = function (requestData) {
   var request = ns.MessageFormat.createRequest(requestData);
+  if (request.module === "economy" && request.countryId) {
+    var country = this.countries.get(request.countryId);
+    if (!country) return { request: request, response: ns.MessageFormat.createResponse(request, "failure", null, "country_not_found") };
+    request.payload = ns.CountryProfile.clone(request.payload || {});
+    if (!request.payload.economy) request.payload.economy = country.economy;
+  }
   return { request: request, response: this.core.submit(request) };
 };
 AIManager.prototype.setMode = function (mode) {
