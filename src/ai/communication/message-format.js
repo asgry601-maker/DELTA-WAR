@@ -23,6 +23,9 @@ function createRequest(data) {
 function createResponse(request, status, result, reason) {
   return {
     requestId: request && request.requestId ? request.requestId : null,
+    module: request && request.module ? request.module : null,
+    countryId: request && request.countryId ? request.countryId : null,
+    eventId: request && request.eventId ? request.eventId : null,
     status: status || "failure",
     result: result === undefined ? null : result,
     reason: reason || null,
