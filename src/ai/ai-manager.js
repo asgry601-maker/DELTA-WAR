@@ -5,14 +5,14 @@ function AIManager(options) {
   options = options || {};
   this.core = new ns.AICore(options);
   this.countries = new ns.CountryRegistry(options.countryRegistry || {});
-  this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});
+  this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});\n  this.core.resources = this.core.resources || new ns.ResourceManager();\n  this.core.registerModule("economy", ns.EconomyAI.handleRequest);
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
 }
-AIManager.prototype.registerCountry = function (countryData) { return this.countries.add(countryData); };
+AIManager.prototype.registerCountry = function (countryData) {\n  var country = this.countries.add(countryData);\n  this.core.resources.setBalance(country.countryId, Math.max(0, Number(country.economy.budget) || 0));\n  return country;\n};
 AIManager.prototype.getCountry = function (countryId) { return this.countries.get(countryId); };
-AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, actorModule) { return this.countries.updateDomain(countryId, domain, patch, actorModule); };
+AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, actorModule) {\n  var result = this.countries.updateDomain(countryId, domain, patch, actorModule);\n  if (result.success && domain === "economy" && patch && patch.budget !== undefined) {\n    this.core.resources.setBalance(countryId, Math.max(0, Number(patch.budget) || 0));\n  }\n  return result;\n};
 AIManager.prototype.listCountryIds = function () { return this.countries.listIds(); };
 AIManager.prototype.evaluateCountryDecision = function (countryId, decisionType, candidates, context) {
   var country = this.countries.get(countryId);
