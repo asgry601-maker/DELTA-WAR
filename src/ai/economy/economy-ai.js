@@ -33,11 +33,11 @@ function analyze(economy) {
     projectedBudget: round(projected),
     availableForNewSpending: round(available),
     annualFiscalSurplus: annualSurplus === null ? null : round(annualSurplus),
-    treasuryCashBalance: round(budget),
+    treasuryCashBalance: economy.treasuryCashBalance === null ? null : round(budget),
     treasuryStatus: economy.treasuryCashBalance === null ? "not_initialized" : "tracked",
     budgetPressure: round(pressure),
     isDeficit: net < 0,
-    budgetModel: hasFiscal ? "annual_operating_budget" : "legacy_balance_model",
+    budgetModel: hasFiscal ? "annual_fiscal_flows_only" : "legacy_balance_model",
     referenceYear: hasFiscal ? economy.fiscal.referenceYear : null
   };
 }
