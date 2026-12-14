@@ -144,6 +144,10 @@ AIManager.prototype.advanceEconomy = function (hours, gameTime) {
   if (!ns.EconomySimulation) return { success: false, reason: "economy_simulation_unavailable" };
   return ns.EconomySimulation.advance(this, hours, gameTime);
 };
+AIManager.prototype.executeCountryEconomicSpending = function (countryId, transaction) {
+  if (!ns.EconomySimulation) return { success: false, reason: "economy_simulation_unavailable" };
+  return ns.EconomySimulation.spend(this, countryId, transaction);
+};
 AIManager.prototype.analyzeCountryEconomy = function (countryId) {
   var country = this.countries.get(countryId);
   if (!country) return { status: "failure", reason: "country_not_found" };
