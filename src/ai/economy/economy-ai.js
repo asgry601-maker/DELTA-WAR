@@ -76,6 +76,10 @@ function evaluateInvestment(economy, proposal) {
 }
 function handleRequest(request) {
   var payload = request && request.payload || {};
+  if (payload.action === "on_event") {
+    var event = payload.event || {};
+    return { action: "on_event", received: true, module: "economy", eventId: event.eventId || request.eventId || null, eventType: event.type || "unknown" };
+  }
   var economy = payload.economy || {};
   if (payload.action === "analyze") return { action: "analyze", report: analyze(economy) };
   if (payload.action === "plan_budget") return { action: "plan_budget", plan: planBudget(economy, payload.policy) };
