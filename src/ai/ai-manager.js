@@ -12,6 +12,7 @@ function AIManager(options) {
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
   this.core.registerModule("economy", ns.EconomyAI.handleRequest);
   this.core.registerModule("diplomacy", ns.DiplomacyAI.handleRequest);
+  this.core.registerModule("military", ns.MilitaryAI.handleRequest);
 }
 AIManager.prototype.registerCountry = function (countryData) {
   var country = this.countries.add(countryData);
@@ -76,9 +77,19 @@ AIManager.prototype.planCountryBudget = function (countryId, policy) {
   if (!country) return { status: "failure", reason: "country_not_found" };
   return { status: "success", plan: ns.EconomyAI.planBudget(country.economy, policy) };
 };
+AIManager.prototype.analyzeCountryMilitary = function (countryId) {
+  var country = this.countries.get(countryId);
+  if (!country) return { status: "failure", reason: "country_not_found" };
+  return { status: "success", report: ns.MilitaryAI.analyze(country.military) };
+};
+AIManager.prototype.planCountryMilitaryBudget = function (countryId, policy) {
+  var country = this.countries.get(countryId);
+  if (!country) return { status: "failure", reason: "country_not_found" };
+  return { status: "success", plan: ns.MilitaryAI.planBudget(country.economy, country.military, policy) };
+};
 AIManager.prototype.submit = function (requestData) {
   var request = ns.MessageFormat.createRequest(requestData);
-  if ((request.module === "economy" || request.module === "diplomacy") && request.countryId) {
+  if ((request.module === "economy" || request.module === "diplomacy" || request.module === "military") && request.countryId) {
     var country = this.countries.get(request.countryId);
     if (!country) return { request: request, response: ns.MessageFormat.createResponse(request, "failure", null, "country_not_found") };
     request.payload = ns.CountryProfile.clone(request.payload || {});
@@ -86,6 +97,10 @@ AIManager.prototype.submit = function (requestData) {
     if (request.module === "diplomacy" && !request.payload.country) request.payload.country = country;
     if (request.module === "diplomacy" && request.payload.otherCountryId && !request.payload.relationship) {
       request.payload.relationship = this.relationships.get(request.countryId, request.payload.otherCountryId);
+    }
+    if (request.module === "military") {
+      if (!request.payload.military) request.payload.military = country.military;
+      if (!request.payload.economy) request.payload.economy = country.economy;
     }
   }
   return { request: request, response: this.core.submit(request) };
