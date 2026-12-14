@@ -4,10 +4,15 @@ var ns = root.DeltaWarAI = root.DeltaWarAI || {};
 function AIManager(options) {
   options = options || {};
   this.core = new ns.AICore(options);
+  this.countries = new ns.CountryRegistry(options.countryRegistry || {});
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
 }
+AIManager.prototype.registerCountry = function (countryData) { return this.countries.add(countryData); };
+AIManager.prototype.getCountry = function (countryId) { return this.countries.get(countryId); };
+AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, actorModule) { return this.countries.updateDomain(countryId, domain, patch, actorModule); };
+AIManager.prototype.listCountryIds = function () { return this.countries.listIds(); };
 AIManager.prototype.registerModule = function (name, handler) {
   this.core.registerModule(name, handler);
 };
