@@ -43,4 +43,5 @@ AIManager.prototype.getStatus = function () {
   };
 };
 ns.AIManager = AIManager;
+ns.manager = ns.manager || new AIManager();
 }(typeof window !== "undefined" ? window : this));
