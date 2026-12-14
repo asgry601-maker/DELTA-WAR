@@ -104,11 +104,17 @@ function importData(manager, raw, year, options) {
       units: "USD billions"
     };
     var result = manager.updateCountryDomain(id, "economy", {
+      budget: annualRevenue,
       income: annualRevenue,
       expenses: annualExpenditure,
+      investment: 0,
+      dataStatus: "available",
+      budgetModel: "annual_operating_budget",
+      treasuryCashBalance: null,
       fiscal: fiscal,
       fiscalStatus: "available",
-      fiscalSource: "IMF WEO"
+      source: "IMF World Economic Outlook",
+      updatedAt: Date.now()
     }, "economy");
     if (result && result.success) updated += 1;
     else skipped.push({ iso3: iso, reason: result && result.reason || "country_update_failed" });
