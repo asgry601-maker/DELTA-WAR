@@ -7,18 +7,23 @@ function AIManager(options) {
   this.countries = new ns.CountryRegistry(options.countryRegistry || {});
   this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});
   this.relationships = new ns.DiplomacyAI.RelationshipRegistry();
-  this.events = new ns.EventSystem(options.events || {});\n  this.news = new ns.NewsEngine(options.news || {});
+  this.events = new ns.EventSystem(options.events || {});
+  this.news = new ns.NewsEngine(options.news || {});
   this.eventRequests = {};
+  this.persistence = { autoSave: options.autoSave !== false, key: options.saveKey || null };
+  this.lastLoadResult = null;
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
   this.core.registerModule("economy", ns.EconomyAI.handleRequest);
   this.core.registerModule("diplomacy", ns.DiplomacyAI.handleRequest);
   this.core.registerModule("military", ns.MilitaryAI.handleRequest);
+  if (options.autoLoad !== false) this.lastLoadResult = this.loadAI();
 }
 AIManager.prototype.registerCountry = function (countryData) {
   var country = this.countries.add(countryData);
   this.core.resources.setBalance(country.countryId, Math.max(0, Number(country.economy.budget) || 0));
+  this.saveAI();
   return country;
 };
 AIManager.prototype.getCountry = function (countryId) { return this.countries.get(countryId); };
@@ -27,10 +32,11 @@ AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, ac
   if (result.success && domain === "economy" && patch && patch.budget !== undefined) {
     this.core.resources.setBalance(countryId, Math.max(0, Number(patch.budget) || 0));
   }
+  if (result.success) this.saveAI();
   return result;
 };
 AIManager.prototype.listCountryIds = function () { return this.countries.listIds(); };
-AIManager.prototype.setRelationship = function (data) { return this.relationships.set(data); };
+AIManager.prototype.setRelationship = function (data) { var result = this.relationships.set(data); this.saveAI(); return result; };
 AIManager.prototype.getRelationship = function (countryA, countryB) { return this.relationships.get(countryA, countryB); };
 AIManager.prototype.evaluateDiplomaticProposal = function (countryId, otherCountryId, proposal) {
   var country = this.countries.get(countryId);
@@ -44,6 +50,7 @@ AIManager.prototype.evaluateDiplomaticProposal = function (countryId, otherCount
   });
   if (!saved.success) return { status: "failure", reason: saved.reason };
   evaluation.decisionId = saved.record.decisionId;
+  this.saveAI();
   return evaluation;
 };
 AIManager.prototype.evaluateCountryDecision = function (countryId, decisionType, candidates, context) {
@@ -59,11 +66,14 @@ AIManager.prototype.evaluateCountryDecision = function (countryId, decisionType,
     });
     if (!saved.success) return { status: "failure", reason: saved.reason };
     result.decisionId = saved.record.decisionId;
+    this.saveAI();
   }
   return result;
 };
 AIManager.prototype.updateDecisionStatus = function (decisionId, status, details) {
-  return this.decisionHistory.updateStatus(decisionId, status, details);
+  var result = this.decisionHistory.updateStatus(decisionId, status, details);
+  if (result.success) this.saveAI();
+  return result;
 };
 AIManager.prototype.getCountryDecisionHistory = function (countryId) {
   return this.decisionHistory.listByCountry(countryId);
@@ -107,9 +117,19 @@ AIManager.prototype.submit = function (requestData) {
   }
   return { request: request, response: this.core.submit(request) };
 };
-AIManager.prototype.createEvent = function (data) {\n  var result = this.events.create(data);\n  if (result.success) result.news = this.news.createFromEvent(result.event);\n  return result;\n};
+AIManager.prototype.createEvent = function (data) {
+  var result = this.events.create(data);
+  if (result.success) { result.news = this.news.createFromEvent(result.event); this.saveAI(); }
+  return result;
+};
 AIManager.prototype.getEvent = function (eventId) { return this.events.get(eventId); };
-AIManager.prototype.listEvents = function (filters) { return this.events.list(filters); };\nAIManager.prototype.getNews = function (newsId) { return this.news.get(newsId); };\nAIManager.prototype.listNews = function (filters) { return this.news.list(filters); };\nAIManager.prototype.getNewsForEvent = function (eventId) { return this.news.listForEvent(eventId); };\nAIManager.prototype.markNewsRead = function (newsId) { return this.news.markRead(newsId); };\nAIManager.prototype.markAllNewsRead = function (category) { return this.news.markAllRead(category); };\nAIManager.prototype.getUnreadNewsCounts = function () { return this.news.getUnreadCounts(); };
+AIManager.prototype.listEvents = function (filters) { return this.events.list(filters); };
+AIManager.prototype.getNews = function (newsId) { return this.news.get(newsId); };
+AIManager.prototype.listNews = function (filters) { return this.news.list(filters); };
+AIManager.prototype.getNewsForEvent = function (eventId) { return this.news.listForEvent(eventId); };
+AIManager.prototype.markNewsRead = function (newsId) { var result = this.news.markRead(newsId); if (result.success) this.saveAI(); return result; };
+AIManager.prototype.markAllNewsRead = function (category) { var result = this.news.markAllRead(category); if (result.success) this.saveAI(); return result; };
+AIManager.prototype.getUnreadNewsCounts = function () { return this.news.getUnreadCounts(); };
 AIManager.prototype.processEvent = function (eventId) {
   var event = this.events.get(eventId), modules, self = this, results = [];
   if (!event) return { success: false, reason: "event_not_found" };
@@ -136,6 +156,7 @@ AIManager.prototype.processEvent = function (eventId) {
     self.eventRequests[request.requestId] = { eventId: eventId, module: moduleName };
     results.push({ module: moduleName, status: "queued", requestId: request.requestId });
   });
+  this.saveAI();
   return { success: true, event: this.events.get(eventId), results: results };
 };
 AIManager.prototype.updateDecisionStatus = function (decisionId, status, details) {
@@ -148,6 +169,7 @@ AIManager.prototype.setMode = function (mode) {
   if (mode !== "light" && mode !== "balanced" && mode !== "fast") throw new Error("Unknown performance mode.");
   this.mode = mode;
   this.batchSize = mode === "light" ? 3 : mode === "fast" ? 16 : 8;
+  this.saveAI();
 };
 AIManager.prototype.process = function (context) {
   var started = Date.now(), results = this.core.processBatch(this.batchSize, context || {}), self = this;
@@ -163,7 +185,15 @@ AIManager.prototype.process = function (context) {
       if (result.status !== "deferred") delete self.eventRequests[result.requestId];
     }
   });
+  this.saveAI();
   return results;
+};
+AIManager.prototype.saveAI = function () {
+  if (!this.persistence || !this.persistence.autoSave) return { success: false, reason: "autosave_disabled" };
+  return ns.AISave.save(this, { key: this.persistence.key || undefined });
+};
+AIManager.prototype.loadAI = function () {
+  return ns.AILoad.load(this, { key: this.persistence && this.persistence.key || undefined });
 };
 AIManager.prototype.getStatus = function () {
   return {
