@@ -5,6 +5,7 @@ function AIManager(options) {
   options = options || {};
   this.core = new ns.AICore(options);
   this.countries = new ns.CountryRegistry(options.countryRegistry || {});
+  this.decisionHistory = new ns.DecisionHistory(options.decisionHistory || {});
   this.batchSize = Math.max(1, Number(options.batchSize) || 8);
   this.mode = options.mode || "balanced";
   this.performance = { lastBatchMs: 0, processed: 0, failed: 0, deferred: 0 };
@@ -13,6 +14,31 @@ AIManager.prototype.registerCountry = function (countryData) { return this.count
 AIManager.prototype.getCountry = function (countryId) { return this.countries.get(countryId); };
 AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, actorModule) { return this.countries.updateDomain(countryId, domain, patch, actorModule); };
 AIManager.prototype.listCountryIds = function () { return this.countries.listIds(); };
+AIManager.prototype.evaluateCountryDecision = function (countryId, decisionType, candidates, context) {
+  var country = this.countries.get(countryId);
+  if (!country) return { status: "failure", reason: "country_not_found" };
+  var result = ns.DecisionEngine.choose(candidates, country.aiProfile, context || {});
+  if (result.selected) {
+    var saved = this.decisionHistory.create({
+      countryId: countryId,
+      module: context && context.module ? context.module : "core",
+      type: decisionType || "general",
+      reason: result.reason,
+      alternatives: result.alternatives,
+      status: "pending_review",
+      summary: result.selected.description || result.selected.id || decisionType || "decision"
+    });
+    if (!saved.success) return { status: "failure", reason: saved.reason };
+    result.decisionId = saved.record.decisionId;
+  }
+  return result;
+};
+AIManager.prototype.updateDecisionStatus = function (decisionId, status, details) {
+  return this.decisionHistory.updateStatus(decisionId, status, details);
+};
+AIManager.prototype.getCountryDecisionHistory = function (countryId) {
+  return this.decisionHistory.listByCountry(countryId);
+};
 AIManager.prototype.registerModule = function (name, handler) {
   this.core.registerModule(name, handler);
 };
