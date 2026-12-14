@@ -92,6 +92,10 @@ function assessProposal(country, relationship, proposal) {
 }
 function handleRequest(request) {
   var payload = request && request.payload || {};
+  if (payload.action === "on_event") {
+    var event = payload.event || {};
+    return { action: "on_event", received: true, module: "diplomacy", eventId: event.eventId || request.eventId || null, eventType: event.type || "unknown" };
+  }
   if (!payload.country) throw new Error("country_data_required");
   if (payload.action === "evaluate_proposal") {
     return { action: payload.action, evaluation: assessProposal(payload.country, payload.relationship, payload.proposal) };
