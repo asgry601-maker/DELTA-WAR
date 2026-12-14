@@ -111,9 +111,9 @@ AIManager.prototype.createEvent = function (data) { return this.events.create(da
 AIManager.prototype.getEvent = function (eventId) { return this.events.get(eventId); };
 AIManager.prototype.listEvents = function (filters) { return this.events.list(filters); };
 AIManager.prototype.processEvent = function (eventId) {
-  var event = this.events.get(eventId);
+  var event = this.events.get(eventId), modules, self = this, results = [];
   if (!event) return { success: false, reason: "event_not_found" };
-  var modules = ns.EventRoutes[event.type] || [], self = this, results = [];
+  modules = ns.EventRoutes[event.type] || [];
   if (!modules.length) return { success: false, reason: "no_module_route_for_event" };
   modules.forEach(function (moduleName) {
     var claim = self.events.claim(eventId, moduleName);
@@ -121,23 +121,20 @@ AIManager.prototype.processEvent = function (eventId) {
       results.push({ module: moduleName, status: "skipped", reason: claim.reason });
       return;
     }
-    try {
-      var request = ns.MessageFormat.createRequest({
-        module: moduleName, countryId: event.countries[0] || null,
-        eventId: eventId, priority: event.importance >= 90 ? "critical" : event.importance >= 70 ? "high" : "normal",
-        payload: { action: "on_event", event: event }
-      });
-      var submitted = self.core.submit(request);
-      if (submitted.status === "failure") throw new Error(submitted.reason || "module_request_failed");
-      var processed = self.core.processBatch(1, { eventId: eventId });
-      var response = processed.length ? processed[0] : null;
-      if (!response || response.status === "failure") throw new Error(response && response.reason || "module_processing_failed");
-      self.events.markModule(eventId, moduleName, "complete");
-      results.push({ module: moduleName, status: "complete", response: response });
-    } catch (error) {
-      self.events.markModule(eventId, moduleName, "failed", error.message);
-      results.push({ module: moduleName, status: "failed", reason: error.message });
+    var request = ns.MessageFormat.createRequest({
+      module: moduleName, countryId: event.countries[0] || null,
+      eventId: eventId,
+      priority: event.importance >= 90 ? "critical" : event.importance >= 70 ? "high" : "normal",
+      payload: { action: "on_event", event: event }
+    });
+    var submitted = self.core.submit(request);
+    if (submitted.status === "failure") {
+      self.events.markModule(eventId, moduleName, "failed", submitted.reason);
+      results.push({ module: moduleName, status: "failed", reason: submitted.reason });
+      return;
     }
+    self.eventRequests[request.requestId] = { eventId: eventId, module: moduleName };
+    results.push({ module: moduleName, status: "queued", requestId: request.requestId });
   });
   return { success: true, event: this.events.get(eventId), results: results };
 };
@@ -159,6 +156,12 @@ AIManager.prototype.process = function (context) {
     self.performance.processed += 1;
     if (result.status === "failure") self.performance.failed += 1;
     if (result.status === "deferred") self.performance.deferred += 1;
+    var eventRequest = self.eventRequests[result.requestId];
+    if (eventRequest) {
+      self.events.markModule(eventRequest.eventId, eventRequest.module,
+        result.status === "success" ? "complete" : "failed", result.reason || null);
+      if (result.status !== "deferred") delete self.eventRequests[result.requestId];
+    }
   });
   return results;
 };
