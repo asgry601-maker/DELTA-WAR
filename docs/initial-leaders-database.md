@@ -2,7 +2,7 @@
 
 - Snapshot date for the expanded regional pass: 15 December 2026.
 - Runtime behavior: static offline data; no live API is called during gameplay.
-- Current coverage: 123 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
+- Current coverage: 127 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
 - Historical baseline source for the earlier 61-country set: [United Nations Protocol and Liaison Services — Public List of Heads of State, Heads of Government and Ministers for Foreign Affairs (20 October 2026)](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf).
 - Regional cross-checks: [Middle East Forum country leadership index](https://readout.meforum.org/countries/), [Reuters report on Iran's Supreme Leader](https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/), [UK House of Commons Library briefing on Iraq](https://commonslibrary.parliament.uk/research-briefings/CBP-10829/), [Oman Ministry of Foreign Affairs](https://www.fm.gov.om/en/68337/), [Israel President's official website](https://www.president.gov.il/en/president/), and [Yemen Presidential Leadership Council](https://www.presidentalalimi.net/en/news2155.html).
 
@@ -186,3 +186,15 @@ Official/current cross-checks:
 - [Taiwan Executive Yuan — Premier Cho Jung-tai](https://english.ey.gov.tw/Page/61C21F458EFF8175), with official December 2026 government activity.
 
 These two records bring the current database total to 123 unique country and map-entity records. The data remains a static offline snapshot.
+
+
+## African additions — 15 December 2026
+
+The following four African country records were added after checking current official government sources:
+
+- Ghana (GHA) — John Dramani Mahama, President. Source: https://presidency.gov.gh/biography/
+- Nigeria (NGA) — Bola Ahmed Tinubu, President. Source: https://statehouse.gov.ng/team/bola-ahmed-tinubu/
+- Tanzania (TZA) — Samia Suluhu Hassan, President. Source: https://www.ikulu.go.tz/
+- Senegal (SEN) — Bassirou Diomaye Faye, President. Source: https://www.presidence.sn/en/actualites/composition-of-the-new-government/
+
+This is a verified partial African expansion, not a claim that the African map is fully covered. Other countries remain unlisted until their map codes and current officeholders can be checked against reliable sources.
