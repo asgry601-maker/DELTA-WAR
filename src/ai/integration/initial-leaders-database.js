@@ -97,6 +97,10 @@ var leaders = {
   TUV:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"Feleti Penitala Teo",headOfGovernmentTitle:"Prime Minister"},
   UGA:{headOfState:"Yoweri Kaguta Museveni",headOfStateTitle:"President",headOfGovernment:"Robinah Nabbanja",headOfGovernmentTitle:"Prime Minister"},
   VUT:{headOfState:"Nikenike Vurobaravu",headOfStateTitle:"President",headOfGovernment:"Jotham Napat",headOfGovernmentTitle:"Prime Minister"},
+  FJI:{headOfState:"Ratu Naiqama Lalabalavu",headOfStateTitle:"President",headOfGovernment:"Sitiveni Rabuka",headOfGovernmentTitle:"Prime Minister"},
+  NZL:{headOfState:"Charles III",headOfStateTitle:"King of New Zealand",headOfGovernment:"Christopher Luxon",headOfGovernmentTitle:"Prime Minister (caretaker government)"},
+  SLB:{headOfState:"Charles III",headOfStateTitle:"King of Solomon Islands",headOfGovernment:"Matthew Cooper Wale",headOfGovernmentTitle:"Prime Minister"},
+  NCL:{headOfState:"Emmanuel Macron",headOfStateTitle:"President of the French Republic (sovereign state)",headOfGovernment:"Milakulo Tukumuli",headOfGovernmentTitle:"President of the Government of New Caledonia",leader:"Milakulo Tukumuli"}
   VEN:{headOfState:"Delcy Eloína Rodríguez Gómez",headOfStateTitle:"Acting President",headOfGovernment:"Delcy Eloína Rodríguez Gómez",headOfGovernmentTitle:"Acting President"},
   FSM:{headOfState:"Wesley W. Simina",headOfStateTitle:"President",headOfGovernment:"Wesley W. Simina",headOfGovernmentTitle:"President"},
   MWI:{headOfState:"Arthur Peter Mutharika",headOfStateTitle:"President",headOfGovernment:"Arthur Peter Mutharika",headOfGovernmentTitle:"President"},
