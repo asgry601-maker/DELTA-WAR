@@ -1,0 +1,36 @@
+name: Build offline economy dataset
+
+on:
+  push:
+    branches:
+      - feature/offline-initial-economy
+    paths:
+      - ".github/workflows/build-initial-economy.yml"
+      - "scripts/build-initial-economy-database.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dataset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/offline-initial-economy
+          fetch-depth: 0
+      - name: Build static country dataset
+        run: python3 scripts/build-initial-economy-database.py
+      - name: Commit generated dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/initial-economy-database.json src/ai/integration/initial-economy-data.js
+          if git diff --cached --quiet; then
+            echo "Dataset unchanged"
+          else
+            git commit -m "Build static offline country economy dataset"
+            git push
+          fi
