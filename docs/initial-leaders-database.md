@@ -393,3 +393,22 @@ Other targeted checks in this pass:
 - Benin, Rwanda, Burundi, Togo, Mozambique, Nepal, Thailand, Laos, Myanmar, the Philippines, Singapore and Vietnam were cross-checked against the surfaced current reference directories where available; no additional code changes were made in this targeted pass. The reference dates vary, so these checks do not certify every record as current on the same day.
 
 This remains a targeted audit, not a complete official-source revalidation of all 51 African and 47 Asian map entities. Map-key coverage is unchanged. The database remains a static offline snapshot.
+
+
+## Additional African official-source verification batch — 16 December 2026
+
+The following existing records were rechecked against official government or executive-office sources in a further batch. No database changes were required for these entries:
+
+- Cameroon (CMR): the Prime Minister's Office identifies Joseph Dion Ngute as Prime Minister and Head of Government: https://www.spm.gov.cm/site/?q=en
+- Democratic Republic of the Congo (COD): the Presidency identifies Judith Suminwa Tuluka as Prime Minister, including its 6 February 2026 report: https://presidence.cd/actualiteune-detail/actualite/la_premiere_ministre_conduit_la_77_reunion_du_conseil_des_ministres
+- Côte d’Ivoire (CIV): the Government Secretariat identifies Robert Beugré Mambé as Prime Minister in the 23 January 2026 government directory: https://web.sgg.gouv.ci/gouvernement-de-cote-d-ivoire
+- Ghana (GHA): the Presidency's official profile identifies John Dramani Mahama as President; the Presidency website carries December 2026 updates: https://presidency.gov.gh/biography/
+- Guinea (GIN): the Presidency identifies Mamadi Doumbouya as President and Amadou Oury Bah as Prime Minister. The database's “Bah Oury” is the same officeholder in alternate name order; no data change was made: https://presidence.gov.gn/composition/
+- Lesotho (LSO): the Government cabinet directory identifies King Letsie III as Head of State and Samuel Ntsokoane Matekane as Prime Minister: https://www.gov.ls/cabinet/
+- Madagascar (MDG): the official Prime Minister's Office identifies Michaël Randrianirina as President and Mamitiana Jeannot Ruffin Rajaonarison as Prime Minister, in office since 15 March 2026: https://app.primature.gov.mg/premier-ministre/biographie and https://app.primature.gov.mg/article/nomination-du-premier-ministre-15-mars-2026-2
+- Somalia (SOM): the Federal Government's Prime Minister's Office still lists Hamza Abdi Barre as current Prime Minister. This confirms the officeholder used by the federal administration but does not settle the previously documented constitutional/mandate dispute: https://opm.gov.so/en/prime-ministers/prime-minister
+- South Africa (ZAF): the South African Government's profile, dated 19 November 2026, identifies Matamela Cyril Ramaphosa as President: https://www.gov.za/about-government/contact-directory/profile/pdf
+- Tanzania (TZA): the official State House cabinet page lists Mwigulu Lameck Nchemba as Prime Minister: https://www.ikulu.go.tz/index.php/cabinet
+- Uganda (UGA): the State House cabinet directory for 2026–2031 lists Yoweri Kaguta Museveni as President and Robinah Nabbanja as Prime Minister: https://statehouse.go.ug/the-cabinet/
+
+This is another verified subset, not a declaration that all African entries have now been revalidated. Countries not named in this section remain pending review or are covered only by earlier targeted checks.
