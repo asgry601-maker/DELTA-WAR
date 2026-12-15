@@ -77,7 +77,7 @@ var leaders = {
   LBN:{headOfState:"Joseph Aoun",headOfStateTitle:"President",headOfGovernment:"Nawaf Salam",headOfGovernmentTitle:"Prime Minister"},
   SYR:{headOfState:"Ahmed al-Sharaa",headOfStateTitle:"President",headOfGovernment:"Asaad Hassan al-Shaibani",headOfGovernmentTitle:"Foreign Minister"},
   ISR:{headOfState:"Isaac Herzog",headOfStateTitle:"President",headOfGovernment:"Benjamin Netanyahu",headOfGovernmentTitle:"Prime Minister"},
-  PSE:{headOfState:"Mahmoud Abbas",headOfStateTitle:"President",headOfGovernment:"Mohammad Mustafa",headOfGovernmentTitle:"Prime Minister"},
+  PSX:{headOfState:"Mahmoud Abbas",headOfStateTitle:"President",headOfGovernment:"Mohammad Mustafa",headOfGovernmentTitle:"Prime Minister"},
   EGY:{headOfState:"Abdel Fattah El-Sisi",headOfStateTitle:"President",headOfGovernment:"Mostafa Madbouly",headOfGovernmentTitle:"Prime Minister"},
   ARM:{headOfState:"Vahagn Khachaturyan",headOfStateTitle:"President",headOfGovernment:"Nikol Pashinyan",headOfGovernmentTitle:"Prime Minister"},
   AZE:{headOfState:"Ilham Aliyev",headOfStateTitle:"President",headOfGovernment:"Ali Asadov",headOfGovernmentTitle:"Prime Minister"},
@@ -136,7 +136,8 @@ var leaders = {
   SLV:{headOfState:"Nayib Bukele",headOfStateTitle:"President",headOfGovernment:"Nayib Bukele",headOfGovernmentTitle:"President",leader:"Nayib Bukele"},
   BLZ:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"John Briceño",headOfGovernmentTitle:"Prime Minister",leader:"John Briceño"},
   JAM:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"Andrew Holness",headOfGovernmentTitle:"Prime Minister",leader:"Andrew Holness"},
-  BHS:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"Philip Davis",headOfGovernmentTitle:"Prime Minister",leader:"Philip Davis"}
+  BHS:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"Philip Davis",headOfGovernmentTitle:"Prime Minister",leader:"Philip Davis"},
+  CYN:{headOfState:"Tufan Erhürman",headOfStateTitle:"President",leader:"Tufan Erhürman"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // Israel: the prime minister is the principal executive political leader for the game display.
@@ -160,8 +161,8 @@ leaders.MCO.leader="Christophe Mirmand";
 leaders.ITA.leader="Giorgia Meloni";
 leaders.LTU.leader="Inga Ruginienė";
 ns.InitialLeadersData = {
-  snapshotDate:"2026-12-15",
-  coverage:"132 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
+  snapshotDate:"2026-12-16",
+  coverage:"133 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
   source:"Mixed dated offline snapshot: UN Protocol public list (20 October 2026) plus regional cross-checks dated 15 December 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
   regionalSourceUrls:["https://readout.meforum.org/countries/","https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/","https://commonslibrary.parliament.uk/research-briefings/CBP-10829/","https://www.fm.gov.om/en/68337/","https://www.president.gov.il/en/president/","https://www.presidentalalimi.net/en/news2155.html"],
