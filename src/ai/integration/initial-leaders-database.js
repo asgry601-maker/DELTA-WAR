@@ -78,11 +78,17 @@ var leaders = {
   SYR:{headOfState:"Ahmed al-Sharaa",headOfStateTitle:"President",headOfGovernment:"Asaad Hassan al-Shaibani",headOfGovernmentTitle:"Foreign Minister"},
   ISR:{headOfState:"Isaac Herzog",headOfStateTitle:"President",headOfGovernment:"Benjamin Netanyahu",headOfGovernmentTitle:"Prime Minister"},
   PSE:{headOfState:"Mahmoud Abbas",headOfStateTitle:"President",headOfGovernment:"Mohammad Mustafa",headOfGovernmentTitle:"Prime Minister"},
-  EGY:{headOfState:"Abdel Fattah El-Sisi",headOfStateTitle:"President",headOfGovernment:"Mostafa Madbouly",headOfGovernmentTitle:"Prime Minister"}
+  EGY:{headOfState:"Abdel Fattah El-Sisi",headOfStateTitle:"President",headOfGovernment:"Mostafa Madbouly",headOfGovernmentTitle:"Prime Minister"},
+  ARM:{headOfState:"Vahagn Khachaturyan",headOfStateTitle:"President",headOfGovernment:"Nikol Pashinyan",headOfGovernmentTitle:"Prime Minister"},
+  AZE:{headOfState:"Ilham Aliyev",headOfStateTitle:"President",headOfGovernment:"Ali Asadov",headOfGovernmentTitle:"Prime Minister"},
+  GEO:{headOfState:"Mikheil Kavelashvili",headOfStateTitle:"President",headOfGovernment:"Irakli Kobakhidze",headOfGovernmentTitle:"Prime Minister"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // Israel: the prime minister is the principal executive political leader for the game display.
 leaders.ISR.leader="Gadi Eisenkot";
+// In parliamentary systems, display the principal executive political leader.
+leaders.ARM.leader="Nikol Pashinyan";
+leaders.GEO.leader="Irakli Kobakhidze";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
   coverage:"74 sovereign countries across several regions, including a verified Middle East pass; remaining map countries are explicitly unlisted until verified",
