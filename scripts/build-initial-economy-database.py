@@ -22,7 +22,7 @@ INDICATORS = {
 }
 START_YEAR = 2018
 END_YEAR = datetime.now(timezone.utc).year - 1
-REGIONAL_CASH_RATIO = {
+COUNTRY_REGIONS = {}\nREGIONAL_CASH_RATIO = {
     "AFR": 0.075, "EAS": 0.080, "ECS": 0.090, "LCN": 0.075,
     "MEA": 0.070, "NAC": 0.085, "SAS": 0.070, "SSF": 0.075,
     "default": 0.075,
@@ -92,7 +92,7 @@ def main():
             "iso3": iso3,
             "source": "World Bank World Development Indicators",
             "sourceUrl": "https://data.worldbank.org/indicator/",
-            "coverage": "central_government",
+            "coverage": "central_government",\n            "worldBankRegion": COUNTRY_REGIONS.get(iso3),
             "referenceYear": fiscal_year or gdp_year or END_YEAR,
             "gdp": None,
             "annualRevenue": None,
@@ -133,7 +133,7 @@ def main():
             region = None
             cash_ratio = REGIONAL_CASH_RATIO["default"]
             record["treasuryCash"] = record["annualExpenses"] * cash_ratio
-            record["treasuryCashBasis"] = "estimated_share_of_annual_expenses"
+            record["treasuryCashBasis"] = "estimated_share_of_annual_expenses_by_world_bank_region"
         countries[iso3] = record
 
     output = {
