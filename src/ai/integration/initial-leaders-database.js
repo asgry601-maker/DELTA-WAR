@@ -182,7 +182,7 @@ var leaders = {
   NIC:{headOfState:"Daniel Ortega Saavedra and Rosario Murillo",headOfStateTitle:"Co-Presidents",headOfGovernment:"Daniel Ortega Saavedra and Rosario Murillo",headOfGovernmentTitle:"Co-Presidents"},
   HND:{headOfState:"Nasry Juan Asfura Zablah",headOfStateTitle:"President",headOfGovernment:"Nasry Juan Asfura Zablah",headOfGovernmentTitle:"President"},
   PRI:{headOfState:"Donald J. Trump",headOfStateTitle:"President of the United States (sovereign state)",headOfGovernment:"Jenniffer González-Colón",headOfGovernmentTitle:"Governor of Puerto Rico"},
-  CUB:{headOfState:"Miguel Mario Díaz-Canel Bermúdez",headOfStateTitle:"President of the Republic",headOfGovernment:"Manuel Marrero Cruz",headOfGovernmentTitle:"Prime Minister"}
+  CUB:{headOfState:"Miguel Mario Díaz-Canel Bermúdez",headOfStateTitle:"President of the Republic",headOfGovernment:"Manuel Marrero Cruz",headOfGovernmentTitle:"Prime Minister"},
   CYN:{headOfState:"Tufan Erhürman",headOfStateTitle:"President",leader:"Tufan Erhürman"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
