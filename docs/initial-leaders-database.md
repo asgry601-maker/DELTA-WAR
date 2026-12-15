@@ -261,3 +261,23 @@ A source-by-source review of selected African entries found several head-of-gove
 Uganda's existing Robinah Nabbanja Prime Minister entry was also checked and retained; the Office of the Prime Minister confirms her reappointment for the 2026–2031 term: https://opm.go.ug/parliament-approves-pm-robinah-nabbanjas-reappointment/.
 
 This was a targeted correction pass, not a complete official-source revalidation of all 51 African map entities. The database remains a dated offline snapshot. Disputed or transitional arrangements and other older entries still require separate review.
+
+
+## Oceania map-coverage expansion — 16 December 2026
+
+The current Natural Earth 1:110m GeoJSON used by the game was filtered by its `CONTINENT` property and compared with the leader database using `ADM0_A3`. It contains seven Oceania-tagged map features: Australia (AUS), Fiji (FJI), New Caledonia (NCL), New Zealand (NZL), Papua New Guinea (PNG), Solomon Islands (SLB), and Vanuatu (VUT). Three were already present (AUS, PNG, VUT); four missing keys were added (FJI, NCL, NZL, SLB).
+
+New records:
+- Fiji (FJI) — Ratu Naiqama Lalabalavu, President; Sitiveni Rabuka, Prime Minister.
+- New Zealand (NZL) — Charles III, King and head of state; Christopher Luxon, Prime Minister in a caretaker capacity while government formation continues.
+- Solomon Islands (SLB) — Charles III, King and head of state; Matthew Cooper Wale, Prime Minister.
+- New Caledonia (NCL) — Emmanuel Macron recorded as President of the French Republic (sovereign state); Milakulo Tukumuli recorded as President of the Government of New Caledonia. The in-game displayed leader is the locally elected government president. New Caledonia is a French dependency/overseas collectivity, not an independent sovereign state.
+
+Official/current cross-checks:
+- Fiji Government, 5 October 2026, confirms President Ratu Naiqama Lalabalavu and Prime Minister Sitiveni Rabuka: https://www.fiji.gov.fj/national-referendum-set-for-9-december-2026/
+- New Zealand Department of the Prime Minister and Cabinet, Cabinet Office circular dated 9 November 2026, confirms the incumbent government continues in caretaker capacity after the 7 November election; Reuters reported Christopher Luxon remained caretaker Prime Minister during the government-formation period: https://www.dpmc.govt.nz/publications/co-26-7-government-decision-making-during-period-caretaker-government and https://www.reuters.com/world/asia-pacific/new-zealand-vote-leaves-national-labour-nearly-deadlocked-2026-11-07/
+- New Zealand Governor-General's Office confirms Charles III is the country's head of state: https://gg.govt.nz/office-governor-general
+- Solomon Islands Office of the Prime Minister and Cabinet identifies Matthew Cooper Wale as Prime Minister; Australian DFAT country brief identifies King Charles III as head of state: https://solomons.gov.sb/office-of-the-prime-minister-and-cabinet/ and https://www.dfat.gov.au/geo/heads-of-government/solomon-islands
+- Government of New Caledonia states that its 19th government was elected on 31 July 2026 and that Milakulo Tukumuli was elected President: https://gouv.nc/gouvernement-et-institutions/les-membres-du-19e-gouvernement
+
+After these additions, all seven map features tagged as Oceania in the current Natural Earth file have matching database keys. The overall database now contains 170 unique records. This is a map-feature coverage result, not a complete list of every Pacific island state: several small island states are not represented as separate features in this particular 1:110m map dataset. No claims are made about map geometry for entities absent from that source.
