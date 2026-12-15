@@ -412,3 +412,17 @@ The following existing records were rechecked against official government or exe
 - Uganda (UGA): the State House cabinet directory for 2026–2031 lists Yoweri Kaguta Museveni as President and Robinah Nabbanja as Prime Minister: https://statehouse.go.ug/the-cabinet/
 
 This is another verified subset, not a declaration that all African entries have now been revalidated. Countries not named in this section remain pending review or are covered only by earlier targeted checks.
+
+
+## Additional Asian official-source verification batch — 16 December 2026
+
+The following entries were checked against official government or executive-office sources in this batch. No database changes were required for the verified offices:
+
+- India (IND): the President of India website's 14 December 2026 update confirms Droupadi Murmu as President. This confirms the head-of-state field only; the Prime Minister field remains for a separate source check: https://presidentofindia.nic.in/
+- Nepal (NPL): the Office of the Prime Minister and Council of Ministers identifies Balendra Shah as Prime Minister, in office since 27 March 2026: https://www.opmcm.gov.np/minister-detail/
+- Singapore (SGP): the Prime Minister's Office identifies Lawrence Wong as Prime Minister: https://www.pmo.gov.sg/about-us/the-cabinet/mr-lawrence-wong/
+- Thailand (THA): the Royal Thai Government identifies Anutin Charnvirakul as Prime Minister and published the royal appointment/cabinet notices in March 2026: https://www.thaigov.go.th/en/cabinet/prime-minister and https://www.thaigov.go.th/en/news/162739
+- Vietnam (VNM): the Government's Prime Minister portal identifies Lê Minh Hưng, and the National Assembly's Resolution 10/2026/QH16 elected him for the 2026–2031 term on 7 April 2026: https://thutuong.chinhphu.vn/tieu-su.htm and https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/nq10-qh.pdf
+- Bangladesh (BGD): the Prime Minister's Office currently identifies Tarique Rahman as Prime Minister: https://pmo.gov.bd/. The head-of-state field is not marked fully verified in this batch; recent reporting describes a change in the presidency and an interim arrangement, so the existing President entry should be rechecked against a current official Bangabhaban or Parliament notice before changing it.
+
+This is a verified subset, not a complete revalidation of all 47 Asia-tagged map records. Other Asian records remain pending or covered only by earlier targeted checks.
