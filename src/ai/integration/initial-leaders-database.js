@@ -96,6 +96,10 @@ var leaders = {
   SVK:{headOfState:"Peter Pellegrini",headOfStateTitle:"President",headOfGovernment:"Robert Fico",headOfGovernmentTitle:"Prime Minister"},
   SVN:{headOfState:"Nataša Pirc Musar",headOfStateTitle:"President",headOfGovernment:"Janez Janša",headOfGovernmentTitle:"Prime Minister"},
   HUN:{headOfState:"András Baka",headOfStateTitle:"President",headOfGovernment:"Péter Magyar",headOfGovernmentTitle:"Prime Minister"},
+  AND:{headOfState:"Joan Enric Vives Sicília and Emmanuel Macron",headOfStateTitle:"Co-Princes",headOfGovernment:"Xavier Espot Zamora",headOfGovernmentTitle:"Head of Government",leader:"Xavier Espot Zamora"},
+  CHE:{headOfState:"Swiss Federal Council",headOfStateTitle:"Collective head of state",headOfGovernment:"Swiss Federal Council",headOfGovernmentTitle:"Federal executive",leader:"Guy Parmelin"},
+  LIE:{headOfState:"Hans-Adam II",headOfStateTitle:"Prince",headOfGovernment:"Brigitte Haas",headOfGovernmentTitle:"Prime Minister",leader:"Brigitte Haas"},
+  SMR:{headOfState:"Captains Regent",headOfStateTitle:"Joint heads of state",headOfGovernment:"Luca Beccari",headOfGovernmentTitle:"Secretary of State for Foreign and Political Affairs",leader:"Luca Beccari"},
   AUT:{headOfGovernment:"Christian Stocker",headOfGovernmentTitle:"Chancellor",leader:"Christian Stocker"},
   BEL:{headOfGovernment:"Bart De Wever",headOfGovernmentTitle:"Prime Minister",leader:"Bart De Wever"},
   CYP:{headOfState:"Nikos Christodoulides",headOfStateTitle:"President",headOfGovernment:"Nikos Christodoulides",headOfGovernmentTitle:"President",leader:"Nikos Christodoulides"},
@@ -127,11 +131,12 @@ leaders.LVA.leader="Andris Kulbergs";
 leaders.SVK.leader="Robert Fico";
 leaders.SVN.leader="Janez Janša";
 leaders.HUN.leader="Péter Magyar";
+leaders.MCO.leader="Christophe Mirmand";
 leaders.ITA.leader="Giorgia Meloni";
 leaders.LTU.leader="Inga Ruginienė";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
-  coverage:"103 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
+  coverage:"107 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
   source:"Mixed dated offline snapshot: UN Protocol public list (20 October 2026) plus regional cross-checks dated 15 December 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
   regionalSourceUrls:["https://readout.meforum.org/countries/","https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/","https://commonslibrary.parliament.uk/research-briefings/CBP-10829/","https://www.fm.gov.om/en/68337/","https://www.president.gov.il/en/president/","https://www.presidentalalimi.net/en/news2155.html"],
