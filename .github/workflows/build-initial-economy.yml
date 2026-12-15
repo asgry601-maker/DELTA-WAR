@@ -1,4 +1,5 @@
 name: Build offline economy dataset
+# Runs only during data preparation; the game consumes committed static files.
 
 on:
   push:
