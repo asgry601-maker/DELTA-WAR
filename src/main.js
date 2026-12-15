@@ -189,6 +189,8 @@ function renderDiplomacyModule(card){
   card.appendChild(title);card.appendChild(heading);card.appendChild(subtitle);
   function section(label){var wrap=document.createElement("section");wrap.className="diplomacy-section";var h=document.createElement("h3");h.textContent=label;wrap.appendChild(h);card.appendChild(wrap);return wrap;}
   function row(parent,left,right,detail){var item=document.createElement("div");item.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";var strong=document.createElement("strong");strong.textContent=left;copy.appendChild(strong);if(detail){var small=document.createElement("small");small.textContent=detail;copy.appendChild(small);}var status=document.createElement("span");status.className="diplomacy-status";status.textContent=right;item.appendChild(copy);item.appendChild(status);parent.appendChild(item);}
+  var isoNames={};
+  if(manager){manager.listCountryIds().forEach(function(id){var c=manager.getCountry(id);if(c&&c.identity&&c.identity.iso3)isoNames[c.identity.iso3]=c.identity.name;});}
   var own=section("YOUR COUNTRY'S INTERNATIONAL MEMBERSHIPS");
   var memberships=player&&player.diplomacy&&player.diplomacy.organizations||[];
   function addMembershipDisclosure(membership){
@@ -220,8 +222,6 @@ function renderDiplomacyModule(card){
   if(regimes.length){regimes.forEach(function(item){row(sanctionsSection,item.issuer+" restrictive measures",item.scope.replace(/_/g," "),item.note);});}
   else{row(sanctionsSection,"No recorded country-based EU sanctions regime","—","This does not rule out individual or thematic measures.");}
   var orgSection=section("INTERNATIONAL ORGANIZATIONS IN THE BASELINE");
-  var isoNames={};
-  if(manager){manager.listCountryIds().forEach(function(id){var c=manager.getCountry(id);if(c&&c.identity&&c.identity.iso3)isoNames[c.identity.iso3]=c.identity.name;});}
   (data&&data.organizations||[]).forEach(function(org){
     var item=document.createElement("div");item.className="diplomacy-row";
     var copy=document.createElement("div");copy.className="diplomacy-row-copy";
