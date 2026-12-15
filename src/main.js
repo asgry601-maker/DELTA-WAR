@@ -140,7 +140,22 @@ function showCountryTab(index){
       row("GDP","Economy baseline unavailable");row("Annual government revenue","—");row("Annual government expenditure","—");row("Annual balance","—");row("Treasury cash","Not initialized");row("Source","Offline country baseline");
     }
   }
-  if(index===2){row("Relations with player","Neutral");row("Economic pacts","0");row("Military pacts","0");row("Allies","—");row("Wars","—");row("Active mediation","—");}
+  if(index===2){
+    var diplomaticCountry=economyForFeature(f),diplomacy=diplomaticCountry&&diplomaticCountry.diplomacy||{},manager=window.DeltaWarAI&&window.DeltaWarAI.manager,relationship=null;
+    if(diplomaticCountry&&playerCountry&&diplomaticCountry.countryId!==economyForFeature(playerCountry).countryId&&manager){relationship=manager.getRelationship(diplomaticCountry.countryId,economyForFeature(playerCountry).countryId);}
+    if(diplomaticCountry&&playerCountry&&diplomaticCountry.countryId===economyForFeature(playerCountry).countryId){row("Relations with player","Your country");}
+    else if(relationship){var relationScore=Number(relationship.relation)||0;row("Relations with player",relationScore>=60?"Friendly":relationScore>=25?"Positive":relationScore<=-60?"Hostile":relationScore<=-25?"Strained":"Neutral");row("Trust",String(relationship.trust)+"/100");row("Tension",String(relationship.tension)+"/100");}
+    else{row("Relations with player","No specific bilateral baseline recorded");}
+    if(relationship&&relationship.conflictStatus&&relationship.conflictStatus!=="none"){row("Conflict status",relationship.conflictStatus.replace(/_/g," ").toUpperCase());if(relationship.notes)row("Situation",relationship.notes);}
+    else{row("Conflict status","No active interstate conflict recorded");}
+    var organizations=diplomacy.organizations||[];
+    row("International organizations",organizations.length?organizations.map(function(item){return item.organizationId+" ("+item.status.replace(/_/g," ")+")";}).join(" · "):"No recorded membership");
+    var treaties=relationship&&relationship.treaties||[];
+    row("Bilateral treaties",treaties.length?treaties.join(" · "):"No bilateral treaty record");
+    var sanctions=diplomacy.sanctionsRegimes||[];
+    row("Sanctions regimes",sanctions.length?sanctions.map(function(item){return item.issuer+" · "+item.scope.replace(/_/g," ");}).join(" · "):"No recorded EU country regime");
+    row("Snapshot date",diplomacy.snapshotDate||"2026-12-13");
+  }
   if(index===3){row("Military upgrade","0 / 100");row("Technology","— / 100");row("Ground forces","0");row("Aircraft groups","0");row("Naval vessels","0");row("Military facilities","0");row("Air defense","0");}
   box.innerHTML=rows.join("");
 }
