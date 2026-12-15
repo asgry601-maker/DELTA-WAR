@@ -5,9 +5,6 @@ on:
   push:
     branches:
       - feature/offline-initial-economy
-    paths:
-      - ".github/workflows/build-initial-economy.yml"
-      - "scripts/build-initial-economy-database.py"
   workflow_dispatch:
 
 permissions:
@@ -15,6 +12,7 @@ permissions:
 
 jobs:
   build-dataset:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout branch
@@ -33,5 +31,6 @@ jobs:
             echo "Dataset unchanged"
           else
             git commit -m "Build static offline country economy dataset"
+            git pull --rebase origin feature/offline-initial-economy
             git push
           fi
