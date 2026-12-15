@@ -124,3 +124,14 @@ button{font:inherit}
 .cancel-country-change{height:45px;padding:0 15px;border:1px solid rgba(115,157,179,.42);border-radius:7px;background:rgba(8,27,42,.9);color:#aac7d5;font-size:10px;font-weight:bold;letter-spacing:.7px;cursor:pointer}
 .cancel-country-change[hidden]{display:none}
 @media(max-width:760px){.player-country-chip{gap:7px;max-width:calc(100vw - 95px);}.change-country-button{padding:5px 6px;font-size:7px}.campaign-actions{width:100%}.campaign-actions .start-game{flex:1}}
+
+/* Offline diplomacy snapshot panels */
+.diplomacy-section{margin-top:19px;padding:13px;border:1px solid rgba(46,156,194,.25);border-radius:8px;background:rgba(4,25,41,.62)}
+.diplomacy-section h3{margin:0 0 10px;color:#8bd9ed;font-size:10px;letter-spacing:1px}
+.diplomacy-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(70,127,153,.16)}
+.diplomacy-row:first-of-type{border-top:0}
+.diplomacy-row-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.diplomacy-row-copy strong{color:#e6f5fb;font-size:12px}
+.diplomacy-row-copy small{color:#88aebe;font-size:10px;line-height:1.5}
+.diplomacy-status{flex:0 0 auto;padding:4px 7px;border:1px solid rgba(50,173,205,.28);border-radius:4px;background:rgba(7,53,75,.48);color:#9de8f7;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
+@media(max-width:760px){.diplomacy-section{padding:10px}.diplomacy-row-copy strong{font-size:11px}.diplomacy-row-copy small{font-size:9px}}
