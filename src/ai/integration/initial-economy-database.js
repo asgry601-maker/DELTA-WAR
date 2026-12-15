@@ -16,20 +16,23 @@ function profileFor(continent) { return REGIONAL[continent] || REGIONAL.default;
 function estimateCountry(feature, country, dataRecord) {
   var props = feature && feature.properties || {};
   var economy = country.economy || {};
-  dataRecord = dataRecord || {};\n  var pop = Number(props.POP_EST || props.POPULATION || dataRecord.population || 0);
+  dataRecord = dataRecord || {};
+  var pop = Number(props.POP_EST || props.POPULATION || dataRecord.population || 0);
   if (!isFinite(pop) || pop < 0) pop = 0;
   var profile = profileFor(props.CONTINENT || country.geography && country.geography.continent);
   var fiscal = economy.fiscal || {};
-  var hasFiscal = finite(Number(fiscal.gdpUsdBillions)) && Number(fiscal.gdpUsdBillions) > 0 &&
+  var hasExistingFiscal = finite(Number(fiscal.gdpUsdBillions)) && Number(fiscal.gdpUsdBillions) > 0 &&
     finite(Number(fiscal.annualRevenueUsdBillions)) && finite(Number(fiscal.annualExpenditureUsdBillions));
-  var gdp = hasFiscal ? Number(fiscal.gdpUsdBillions) : (pop * profile.gdpPerCapita / 1000000000);
+  var hasDatasetFiscal = finite(dataRecord.gdp) && dataRecord.gdp > 0 && finite(dataRecord.annualRevenue) && finite(dataRecord.annualExpenses);
+  var hasFiscal = hasExistingFiscal || hasDatasetFiscal;
+  var gdp = hasExistingFiscal ? Number(fiscal.gdpUsdBillions) : hasDatasetFiscal ? Number(dataRecord.gdp) : (pop * profile.gdpPerCapita / 1000000000);
   if (!(gdp > 0)) gdp = 0.05;
-  var revenue = hasFiscal ? Number(fiscal.annualRevenueUsdBillions) : gdp * profile.revenue;
-  var expense = hasFiscal ? Number(fiscal.annualExpenditureUsdBillions) : gdp * profile.expense;
+  var revenue = hasExistingFiscal ? Number(fiscal.annualRevenueUsdBillions) : hasDatasetFiscal ? Number(dataRecord.annualRevenue) : gdp * profile.revenue;
+  var expense = hasExistingFiscal ? Number(fiscal.annualExpenditureUsdBillions) : hasDatasetFiscal ? Number(dataRecord.annualExpenses) : gdp * profile.expense;
   var existingCash = economy.treasuryCashBalance;
   var existingDebt = economy.simulatedDebtBalance;
-  var cash = existingCash !== null && existingCash !== undefined && finite(Number(existingCash)) ? Number(existingCash) : expense * profile.cash;
-  var debt = existingDebt !== null && existingDebt !== undefined && finite(Number(existingDebt)) ? Number(existingDebt) : gdp * profile.debt;
+  var cash = existingCash !== null && existingCash !== undefined && finite(Number(existingCash)) ? Number(existingCash) : finite(dataRecord.treasuryCash) ? Number(dataRecord.treasuryCash) : expense * profile.cash;
+  var debt = existingDebt !== null && existingDebt !== undefined && finite(Number(existingDebt)) ? Number(existingDebt) : finite(dataRecord.governmentDebt) ? Number(dataRecord.governmentDebt) : gdp * profile.debt;
   return {
     gdpUsdBillions: gdp,
     annualRevenueUsdBillions: revenue,
@@ -37,16 +40,20 @@ function estimateCountry(feature, country, dataRecord) {
     annualBalanceUsdBillions: revenue - expense,
     treasuryCashUsdBillions: cash,
     governmentDebtUsdBillions: debt,
-    referenceYear: fiscal.referenceYear || 2025,
-    source: hasFiscal ? (fiscal.source || "Existing fiscal dataset") : "Offline regional baseline estimate",
-    basis: hasFiscal ? "existing_fiscal_data_with_estimated_opening_balances" : "population_and_regional_fiscal_ratios",
+    referenceYear: hasExistingFiscal ? (fiscal.referenceYear || 2025) : dataRecord.referenceYear || 2025,
+    source: hasExistingFiscal ? (fiscal.source || "Existing fiscal dataset") : hasDatasetFiscal ? (dataRecord.source || "World Bank WDI") : "Offline regional baseline estimate",
+    basis: hasExistingFiscal ? "existing_fiscal_data_with_estimated_opening_balances" : hasDatasetFiscal ? "country_level_world_bank_indicators_with_estimated_opening_cash" : "population_and_regional_fiscal_ratios",
+    dataCoverage: dataRecord.coverage || (hasExistingFiscal ? "existing_fiscal_source" : "estimated"),
+    observationYears: dataRecord.observationYears || null,
     datasetVersion: VERSION,
-    generatedAt: dataset.generatedAt || "2026-12-15"
+    generatedAt: dataRecord.generatedAt || "2026-12-15"
   };
 }
 function build(manager, features, dataset) {
   if (!manager || !manager.countries) return { success: false, reason: "manager_unavailable" };
-  dataset = dataset || ns.InitialEconomyData || {};\n  var datasetCountries = dataset.countries || {};\n  var previousAutoSave = !!(manager.persistence && manager.persistence.autoSave);
+  dataset = dataset || ns.InitialEconomyData || {};
+  var datasetCountries = dataset.countries || {};
+  var previousAutoSave = !!(manager.persistence && manager.persistence.autoSave);
   if (manager.persistence) manager.persistence.autoSave = false;
   var updated = 0, skipped = 0, failed = [], total = 0;
   (Array.isArray(features) ? features : []).forEach(function (feature) {
