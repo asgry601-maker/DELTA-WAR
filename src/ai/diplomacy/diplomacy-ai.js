@@ -32,6 +32,7 @@ function createRelationship(data) {
     source: data.source || null,
     sourceDate: data.sourceDate || null,
     confidence: data.confidence || "unrated",
+    notes: data.notes || null,
     isInitialBaseline: data.isInitialBaseline === true,
     updatedAt: data.updatedAt || Date.now()
   };
