@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Static data preparation pipeline; never imported by the game runtime.
 """Build a static, offline country finance dataset from public World Bank indicators.
 
 Run only during development/data preparation. The game itself reads the generated
@@ -29,6 +30,20 @@ REGIONAL_CASH_RATIO = {
     "default": 0.075,
 }
 
+def fetch_country_regions():
+    params = urllib.parse.urlencode({"format": "json", "per_page": "400"})
+    url = "https://api.worldbank.org/v2/country?" + params
+    request = urllib.request.Request(url, headers={"User-Agent": "DELTA-WAR-offline-dataset-builder/1.0"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
+        raise RuntimeError("Unexpected World Bank country metadata response")
+    for item in payload[1]:
+        iso3 = item.get("id")
+        region = (item.get("region") or {}).get("id")
+        if iso3 and len(iso3) == 3 and region and region != "NA":
+            COUNTRY_REGIONS[iso3.upper()] = region
+
 def fetch_indicator(code):
     params = urllib.parse.urlencode({
         "date": str(START_YEAR) + ":" + str(END_YEAR),
@@ -54,10 +69,8 @@ def fetch_indicator(code):
             year_num = int(year)
         except (TypeError, ValueError):
             continue
-        region = (country.get("region") or {}).get("id")
-        if iso3.isalpha() and len(iso3) == 3 and region and region != "NA" and START_YEAR <= year_num <= END_YEAR:
+        if iso3.isalpha() and len(iso3) == 3 and iso3.upper() in COUNTRY_REGIONS and START_YEAR <= year_num <= END_YEAR:
             iso3 = iso3.upper()
-            COUNTRY_REGIONS[iso3] = region
             records.setdefault(iso3, {})[year_num] = number
     return records
 
@@ -66,6 +79,8 @@ def latest_at_or_before(series, year):
     return max(candidates, key=lambda pair: pair[0]) if candidates else (None, None)
 
 def main():
+    print("Downloading country metadata", flush=True)
+    fetch_country_regions()
     all_data = {}
     for name, code in INDICATORS.items():
         print("Downloading", name, code, flush=True)
