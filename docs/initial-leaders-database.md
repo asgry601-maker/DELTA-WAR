@@ -347,3 +347,14 @@ Official/current cross-checks:
 - Prime Minister's Office of Kosovo, current cabinet directory and 14 December 2026 government news, identify Albin Kurti as Prime Minister: https://kryeministri.rks-gov.net/en/government-cabinet/ and https://kryeministri.rks-gov.net/en/news/
 
 The overall offline leader database now contains 187 unique records. This completes matching-key coverage for all 39 Europe-tagged features in the current Natural Earth map source. It is a dated offline snapshot, not a live political feed, and the coverage statement does not resolve sovereignty disputes.
+
+
+## Asian officeholder correction — 16 December 2026
+
+During a targeted factual refresh of the Asia map records, the Israel head-of-government field was found to be outdated. The database now records Gadi Eisenkot as Prime Minister, replacing Benjamin Netanyahu. President Isaac Herzog remains recorded as head of state. The President of Israel's official website states that Herzog tasked Eisenkot with forming a government; the Israeli Government's official website identifies Eisenkot as Prime Minister in its 12 December 2026 notice:
+- President of Israel: https://www.president.gov.il/en/president-herzog-tasks-gadi-eisenkot-with-forming-a-government/
+- Government of Israel, 12 December 2026: https://www.gov.il/en/pages/pm-eisenkot-appoints-ron-prosor-ambassador-to-the-united-states-12-dec-2026
+
+The South Korea record was also checked against the Republic of Korea's official cabinet directory, which lists Han Seong-sook as Prime Minister: https://www.korea.net/Government/Administration/Cabinet. No change was required for that record.
+
+This is a targeted update, not a complete official-source revalidation of all 47 Asia map entities. The map-key coverage remains 47/47, and the overall database record count is unchanged. The database remains a dated offline snapshot, not a live political feed.
