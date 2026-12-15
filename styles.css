@@ -135,3 +135,14 @@ button{font:inherit}
 .diplomacy-row-copy small{color:#88aebe;font-size:10px;line-height:1.5}
 .diplomacy-status{flex:0 0 auto;padding:4px 7px;border:1px solid rgba(50,173,205,.28);border-radius:4px;background:rgba(7,53,75,.48);color:#9de8f7;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
 @media(max-width:760px){.diplomacy-section{padding:10px}.diplomacy-row-copy strong{font-size:11px}.diplomacy-row-copy small{font-size:9px}}
+
+/* Expandable organization membership lists */
+.org-members-button{font:inherit;cursor:pointer;white-space:nowrap}
+.org-members-button:hover{border-color:#39d9ff;background:rgba(9,83,112,.82);color:#fff}
+.diplomacy-members-list{margin:0 0 10px;padding:12px 14px;border:1px solid rgba(46,156,194,.22);border-radius:6px;background:rgba(2,17,30,.72);color:#cce6f1}
+.diplomacy-members-list[hidden]{display:none}
+.diplomacy-members-list>strong{display:block;margin-bottom:8px;color:#75cfe6;font-size:9px;letter-spacing:1px}
+.diplomacy-members-list ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:0;padding:0;list-style:none}
+.diplomacy-members-list li{font-size:10px;color:#d9edf5}
+.diplomacy-members-note{display:block;margin-top:10px;color:#e5c27b;font-size:9px;line-height:1.5}
+@media(max-width:760px){.diplomacy-members-list ul{grid-template-columns:1fr}.diplomacy-members-list li{font-size:9px}}
