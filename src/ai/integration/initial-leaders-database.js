@@ -111,7 +111,9 @@ var leaders = {
   MLT:{headOfGovernment:"Robert Abela",headOfGovernmentTitle:"Prime Minister",leader:"Robert Abela"},
   PRT:{headOfGovernment:"Luís Montenegro",headOfGovernmentTitle:"Prime Minister",leader:"Luís Montenegro"},
   ESP:{headOfGovernment:"Pedro Sánchez",headOfGovernmentTitle:"Acting President of the Government",leader:"Pedro Sánchez"},
-  SWE:{headOfGovernment:"Ulf Kristersson",headOfGovernmentTitle:"Prime Minister",leader:"Ulf Kristersson"}
+  SWE:{headOfGovernment:"Ulf Kristersson",headOfGovernmentTitle:"Prime Minister",leader:"Ulf Kristersson"},
+  NOR:{headOfGovernment:"Jonas Gahr Støre",headOfGovernmentTitle:"Prime Minister",leader:"Jonas Gahr Støre"},
+  ISL:{headOfState:"Halla Tómasdóttir",headOfStateTitle:"President",headOfGovernment:"Kristrún Frostadóttir",headOfGovernmentTitle:"Prime Minister",leader:"Kristrún Frostadóttir"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // Israel: the prime minister is the principal executive political leader for the game display.
