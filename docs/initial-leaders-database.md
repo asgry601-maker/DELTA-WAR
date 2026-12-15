@@ -2,7 +2,7 @@
 
 - Snapshot date for the expanded regional pass: 15 December 2026.
 - Runtime behavior: static offline data; no live API is called during gameplay.
-- Current coverage: 127 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
+- Current coverage: 132 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
 - Historical baseline source for the earlier 61-country set: [United Nations Protocol and Liaison Services — Public List of Heads of State, Heads of Government and Ministers for Foreign Affairs (20 October 2026)](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf).
 - Regional cross-checks: [Middle East Forum country leadership index](https://readout.meforum.org/countries/), [Reuters report on Iran's Supreme Leader](https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/), [UK House of Commons Library briefing on Iraq](https://commonslibrary.parliament.uk/research-briefings/CBP-10829/), [Oman Ministry of Foreign Affairs](https://www.fm.gov.om/en/68337/), [Israel President's official website](https://www.president.gov.il/en/president/), and [Yemen Presidential Leadership Council](https://www.presidentalalimi.net/en/news2155.html).
 
@@ -198,3 +198,16 @@ The following four African country records were added after checking current off
 - Senegal (SEN) — Bassirou Diomaye Faye, President. Source: https://www.presidence.sn/en/actualites/composition-of-the-new-government/
 
 This is a verified partial African expansion, not a claim that the African map is fully covered. Other countries remain unlisted until their map codes and current officeholders can be checked against reliable sources.
+
+
+## Central America and Caribbean additions — 15 December 2026
+
+The following five map-country records were added after checking official government sources:
+
+- Guatemala (GTM) — Bernardo Arévalo, President. https://bernardoarevalo.presidencia.gob.gt/
+- El Salvador (SLV) — Nayib Bukele, President. https://www.presidencia.gob.sv/presidente-de-la-republica/
+- Belize (BLZ) — John Briceño, Prime Minister; Charles III is the constitutional head of state. https://www.pressoffice.gov.bz/the-prime-minister/
+- Jamaica (JAM) — Andrew Holness, Prime Minister; Charles III is the constitutional head of state. https://opm.gov.jm/your-government/the-prime-minister-of-jamaica/
+- The Bahamas (BHS) — Philip Davis, Prime Minister; Charles III is the constitutional head of state. https://opm.gov.bs/administration
+
+These entries extend regional coverage but do not complete Africa, Central America, the Caribbean, or Oceania. Unverified or uncertain records are intentionally left unlisted.
