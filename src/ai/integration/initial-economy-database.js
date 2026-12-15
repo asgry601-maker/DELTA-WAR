@@ -1,7 +1,7 @@
 (function (root) {
 "use strict";
 var ns = root.DeltaWarAI = root.DeltaWarAI || {};
-var VERSION = "offline-initial-economy-v1";
+var VERSION = "offline-initial-economy-v2";
 var REGIONAL = {
   Africa: { gdpPerCapita: 5200, revenue: 0.19, expense: 0.23, debt: 0.48, cash: 0.08 },
   Asia: { gdpPerCapita: 14200, revenue: 0.22, expense: 0.25, debt: 0.62, cash: 0.07 },
@@ -13,10 +13,10 @@ var REGIONAL = {
 };
 function finite(value) { return typeof value === "number" && isFinite(value) && value >= 0; }
 function profileFor(continent) { return REGIONAL[continent] || REGIONAL.default; }
-function estimateCountry(feature, country) {
+function estimateCountry(feature, country, dataRecord) {
   var props = feature && feature.properties || {};
   var economy = country.economy || {};
-  var pop = Number(props.POP_EST || props.POPULATION || 0);
+  dataRecord = dataRecord || {};\n  var pop = Number(props.POP_EST || props.POPULATION || dataRecord.population || 0);
   if (!isFinite(pop) || pop < 0) pop = 0;
   var profile = profileFor(props.CONTINENT || country.geography && country.geography.continent);
   var fiscal = economy.fiscal || {};
@@ -41,12 +41,12 @@ function estimateCountry(feature, country) {
     source: hasFiscal ? (fiscal.source || "Existing fiscal dataset") : "Offline regional baseline estimate",
     basis: hasFiscal ? "existing_fiscal_data_with_estimated_opening_balances" : "population_and_regional_fiscal_ratios",
     datasetVersion: VERSION,
-    generatedAt: "2026-12-15"
+    generatedAt: dataset.generatedAt || "2026-12-15"
   };
 }
-function build(manager, features) {
+function build(manager, features, dataset) {
   if (!manager || !manager.countries) return { success: false, reason: "manager_unavailable" };
-  var previousAutoSave = !!(manager.persistence && manager.persistence.autoSave);
+  dataset = dataset || ns.InitialEconomyData || {};\n  var datasetCountries = dataset.countries || {};\n  var previousAutoSave = !!(manager.persistence && manager.persistence.autoSave);
   if (manager.persistence) manager.persistence.autoSave = false;
   var updated = 0, skipped = 0, failed = [], total = 0;
   (Array.isArray(features) ? features : []).forEach(function (feature) {
@@ -63,7 +63,7 @@ function build(manager, features) {
       skipped += 1;
       return;
     }
-    var initial = estimateCountry(feature, country);
+    var initial = estimateCountry(feature, country, datasetCountries[iso] || {});
     var patch = {
       initialEconomy: initial,
       fiscal: economy.fiscal || {
