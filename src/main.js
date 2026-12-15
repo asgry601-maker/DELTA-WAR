@@ -141,9 +141,14 @@ function showCountryTab(index){
     }
   }
   if(index===2){
-    var diplomaticCountry=economyForFeature(f),diplomacy=diplomaticCountry&&diplomaticCountry.diplomacy||{},manager=window.DeltaWarAI&&window.DeltaWarAI.manager,relationship=null;
-    if(diplomaticCountry&&playerCountry&&diplomaticCountry.countryId!==economyForFeature(playerCountry).countryId&&manager){relationship=manager.getRelationship(diplomaticCountry.countryId,economyForFeature(playerCountry).countryId);}
-    if(diplomaticCountry&&playerCountry&&diplomaticCountry.countryId===economyForFeature(playerCountry).countryId){row("Relations with player","Your country");}
+    var diplomaticCountry=economyForFeature(f),diplomacy=diplomaticCountry&&diplomaticCountry.diplomacy||{},manager=window.DeltaWarAI&&window.DeltaWarAI.manager,playerRecord=playerCountry?economyForFeature(playerCountry):null,relationship=null;
+    if(diplomaticCountry&&playerRecord&&diplomaticCountry.countryId!==playerRecord.countryId&&manager){relationship=manager.getRelationship(diplomaticCountry.countryId,playerRecord.countryId);}
+    if(diplomaticCountry&&playerRecord&&diplomaticCountry.countryId===playerRecord.countryId){row("Relations with player","Your country");}
+    if(diplomaticCountry&&playerRecord&&diplomaticCountry.countryId!==playerRecord.countryId){
+      var playerOrgs=playerRecord.diplomacy&&playerRecord.diplomacy.organizations||[],countryOrgs=diplomacy.organizations||[];
+      var sharedOrgs=countryOrgs.filter(function(item){return playerOrgs.some(function(other){return other.organizationId===item.organizationId&&item.status==="member"&&other.status==="member";});}).map(function(item){return item.organizationId;});
+      row("Shared organizations with player",sharedOrgs.length?sharedOrgs.join(" · "):"None recorded");
+    }
     else if(relationship){var relationScore=Number(relationship.relation)||0;row("Relations with player",relationScore>=60?"Friendly":relationScore>=25?"Positive":relationScore<=-60?"Hostile":relationScore<=-25?"Strained":"Neutral");row("Trust",String(relationship.trust)+"/100");row("Tension",String(relationship.tension)+"/100");}
     else{row("Relations with player","No specific bilateral baseline recorded");}
     if(relationship&&relationship.conflictStatus&&relationship.conflictStatus!=="none"){row("Conflict status",relationship.conflictStatus.replace(/_/g," ").toUpperCase());if(relationship.notes)row("Situation",relationship.notes);}
