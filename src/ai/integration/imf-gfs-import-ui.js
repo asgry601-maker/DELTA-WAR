@@ -31,15 +31,18 @@ function selectedCountry() {
 function refreshCountryGfsRows() {
   var box = byId("country-tab-content");
   var activeTab = document.querySelector('[data-country-tab="1"].active');
-  if (!box || !activeTab) return;
-  Array.prototype.slice.call(box.querySelectorAll(".gfs-info-row")).forEach(function (row) { row.parentNode.removeChild(row); });
+  if (!box || !activeTab || box.querySelector(".gfs-info-row")) return;
   var country = selectedCountry();
   var gfs = country && country.economy && country.economy.gfsOpeningBalance;
   if (!gfs) return;
   var cash = gfs.cashUsdBillions;
   var debt = gfs.debtUsdBillions;
-  addInfoRow(box, "IMF cash & deposits", cash === undefined ? "Not imported / not comparable" : formatBillions(cash));
-  addInfoRow(box, "IMF gross debt", debt === undefined ? "Not imported / not comparable" : formatBillions(debt));
+  var cashText = cash === undefined ? "Not imported / not comparable" : formatBillions(cash);
+  var debtText = debt === undefined ? "Not imported / not comparable" : formatBillions(debt);
+  if (cash === undefined && gfs.cashReportedValue !== undefined) cashText = gfs.cashReportedValue + " " + (gfs.units.cash || "local units");
+  if (debt === undefined && gfs.debtReportedValue !== undefined) debtText = gfs.debtReportedValue + " " + (gfs.units.debt || "local units");
+  addInfoRow(box, "IMF cash & deposits", cashText);
+  addInfoRow(box, "IMF gross debt", debtText);
   addInfoRow(box, "GFS reference year", gfs.referenceYear);
   addInfoRow(box, "Government coverage", gfs.governmentCoverage);
   addInfoRow(box, "Opening balance status", gfs.seedStatus || "Reported; not seeded");
@@ -101,7 +104,7 @@ function installPanel() {
         status.textContent = "Imported " + result.updated + " countries · Cash seeded: " + result.seededCashCountries +
           " · Gross debt seeded: " + result.seededDebtCountries + " · Reported only: " + result.reportedOnlyCountries +
           " · Skipped: " + result.skipped.length + " · Rejected rows: " + result.rejectedRows + ".";
-        if (byId("country-tab-content")) refreshCountryGfsRows();
+        refreshCountryGfsRows();
         var toast = byId("toast");
         if (toast) { toast.textContent = "IMF GFS data imported"; toast.classList.add("visible"); }
       });
