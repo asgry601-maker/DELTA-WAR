@@ -22,7 +22,8 @@ INDICATORS = {
 }
 START_YEAR = 2018
 END_YEAR = datetime.now(timezone.utc).year - 1
-COUNTRY_REGIONS = {}\nREGIONAL_CASH_RATIO = {
+COUNTRY_REGIONS = {}
+REGIONAL_CASH_RATIO = {
     "AFR": 0.075, "EAS": 0.080, "ECS": 0.090, "LCN": 0.075,
     "MEA": 0.070, "NAC": 0.085, "SAS": 0.070, "SSF": 0.075,
     "default": 0.075,
@@ -43,7 +44,7 @@ def fetch_indicator(code):
     records = {}
     for item in payload[1]:
         country = item.get("country") or {}
-        iso3 = country.get("id")
+        iso3 = item.get("countryiso3code") or item.get("countryiso3Code")
         year = item.get("date")
         value = item.get("value")
         if not iso3 or not year or value is None:
@@ -53,8 +54,11 @@ def fetch_indicator(code):
             year_num = int(year)
         except (TypeError, ValueError):
             continue
-        if iso3.isalpha() and len(iso3) == 3 and START_YEAR <= year_num <= END_YEAR:
-            records.setdefault(iso3.upper(), {})[year_num] = number
+        region = (country.get("region") or {}).get("id")
+        if iso3.isalpha() and len(iso3) == 3 and region and region != "NA" and START_YEAR <= year_num <= END_YEAR:
+            iso3 = iso3.upper()
+            COUNTRY_REGIONS[iso3] = region
+            records.setdefault(iso3, {})[year_num] = number
     return records
 
 def latest_at_or_before(series, year):
@@ -92,7 +96,8 @@ def main():
             "iso3": iso3,
             "source": "World Bank World Development Indicators",
             "sourceUrl": "https://data.worldbank.org/indicator/",
-            "coverage": "central_government",\n            "worldBankRegion": COUNTRY_REGIONS.get(iso3),
+            "coverage": "central_government",
+            "worldBankRegion": COUNTRY_REGIONS.get(iso3),
             "referenceYear": fiscal_year or gdp_year or END_YEAR,
             "gdp": None,
             "annualRevenue": None,
@@ -130,8 +135,8 @@ def main():
         if record["annualExpenses"] is not None:
             # World Bank WDI does not provide a harmonized government cash-on-hand
             # stock for all countries. Keep this explicit fallback separate.
-            region = None
-            cash_ratio = REGIONAL_CASH_RATIO["default"]
+            region = COUNTRY_REGIONS.get(iso3)
+            cash_ratio = REGIONAL_CASH_RATIO.get(region, REGIONAL_CASH_RATIO["default"])
             record["treasuryCash"] = record["annualExpenses"] * cash_ratio
             record["treasuryCashBasis"] = "estimated_share_of_annual_expenses_by_world_bank_region"
         countries[iso3] = record
@@ -154,7 +159,8 @@ def main():
     with open("src/ai/integration/initial-economy-data.js", "w", encoding="utf-8") as file:
         file.write("(function(root){root.DeltaWarAI=root.DeltaWarAI||{};root.DeltaWarAI.InitialEconomyData=")
         json.dump(output, file, ensure_ascii=False, separators=(",", ":"))
-        file.write(";}(typeof window!==\"undefined\"?window:this));\n")
+        file.write(";}(typeof window!==\"undefined\"?window:this));
+")
     print("Wrote", len(countries), "country/area records", flush=True)
 
 if __name__ == "__main__":
