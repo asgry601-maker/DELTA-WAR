@@ -1,8 +1,9 @@
 (function (root) {
 "use strict";
 var ns = root.DeltaWarAI = root.DeltaWarAI || {};
-// Static opening snapshot sourced from the UN Protocol public list dated 20 October 2026.
-// Display policy: show Head of State as the country's leader and Head of Government separately when distinct.
+// Static offline leader snapshot. Existing records retain their original source dates;
+// Middle East additions were checked against sources available on 15 December 2026.
+// The interface displays only the principal national leader, not the head of government.
 var leaders = {
   BRN:{headOfState:"Hassanal Bolkiah",headOfStateTitle:"Sultan",headOfGovernment:"Hassanal Bolkiah",headOfGovernmentTitle:"Prime Minister"},
   KHM:{headOfState:"Norodom Sihamoni",headOfStateTitle:"King",headOfGovernment:"Hun Manet",headOfGovernmentTitle:"Prime Minister"},
@@ -64,13 +65,28 @@ var leaders = {
   VUT:{headOfState:"Nikenike Vurobaravu",headOfStateTitle:"President",headOfGovernment:"Jotham Napat",headOfGovernmentTitle:"Prime Minister"},
   VEN:{headOfState:"Delcy Eloína Rodríguez Gómez",headOfStateTitle:"Acting President",headOfGovernment:"Delcy Eloína Rodríguez Gómez",headOfGovernmentTitle:"Acting President"},
   FSM:{headOfState:"Wesley W. Simina",headOfStateTitle:"President",headOfGovernment:"Wesley W. Simina",headOfGovernmentTitle:"President"},
-  MWI:{headOfState:"Arthur Peter Mutharika",headOfStateTitle:"President",headOfGovernment:"Arthur Peter Mutharika",headOfGovernmentTitle:"President"}
+  MWI:{headOfState:"Arthur Peter Mutharika",headOfStateTitle:"President",headOfGovernment:"Arthur Peter Mutharika",headOfGovernmentTitle:"President"},
+  IRN:{headOfState:"Mojtaba Khamenei",headOfStateTitle:"Supreme Leader",headOfGovernment:"Masoud Pezeshkian",headOfGovernmentTitle:"President"},
+  IRQ:{headOfState:"Nizar Amedi",headOfStateTitle:"President",headOfGovernment:"Ali al-Zaidi",headOfGovernmentTitle:"Prime Minister"},
+  ARE:{headOfState:"Mohamed bin Zayed Al Nahyan",headOfStateTitle:"President",headOfGovernment:"Mohammed bin Rashid Al Maktoum",headOfGovernmentTitle:"Prime Minister"},
+  QAT:{headOfState:"Tamim bin Hamad Al Thani",headOfStateTitle:"Amir",headOfGovernment:"Mohammed bin Abdulrahman Al Thani",headOfGovernmentTitle:"Prime Minister"},
+  KWT:{headOfState:"Mishal Al-Ahmad Al-Jaber Al-Sabah",headOfStateTitle:"Amir",headOfGovernment:"Sabah Khaled Al-Hamad Al-Sabah",headOfGovernmentTitle:"Prime Minister"},
+  BHR:{headOfState:"Hamad bin Isa Al Khalifa",headOfStateTitle:"King",headOfGovernment:"Salman bin Hamad Al Khalifa",headOfGovernmentTitle:"Prime Minister"},
+  OMN:{headOfState:"Haitham bin Tarik",headOfStateTitle:"Sultan",headOfGovernment:"Haitham bin Tarik",headOfGovernmentTitle:"Prime Minister"},
+  YEM:{headOfState:"Rashad al-Alimi",headOfStateTitle:"Chairman of the Presidential Leadership Council",headOfGovernment:"Shaya Mohsen al-Zindani",headOfGovernmentTitle:"Prime Minister"},
+  LBN:{headOfState:"Joseph Aoun",headOfStateTitle:"President",headOfGovernment:"Nawaf Salam",headOfGovernmentTitle:"Prime Minister"},
+  SYR:{headOfState:"Ahmed al-Sharaa",headOfStateTitle:"President",headOfGovernment:"Asaad Hassan al-Shaibani",headOfGovernmentTitle:"Foreign Minister"},
+  ISR:{headOfState:"Isaac Herzog",headOfStateTitle:"President",headOfGovernment:"Benjamin Netanyahu",headOfGovernmentTitle:"Prime Minister"},
+  PSE:{headOfState:"Mahmoud Abbas",headOfStateTitle:"President",headOfGovernment:"Mohammad Mustafa",headOfGovernmentTitle:"Prime Minister"},
+  EGY:{headOfState:"Abdel Fattah El-Sisi",headOfStateTitle:"President",headOfGovernment:"Mostafa Madbouly",headOfGovernmentTitle:"Prime Minister"}
 };
+Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 ns.InitialLeadersData = {
-  snapshotDate:"2026-10-20",
-  coverage:"61 sovereign countries across all game regions; remaining map countries are explicitly unlisted until verified",
-  source:"United Nations Protocol and Liaison Services — Public List dated 20 October 2026",
+  snapshotDate:"2026-12-15",
+  coverage:"74 sovereign countries across several regions, including a verified Middle East pass; remaining map countries are explicitly unlisted until verified",
+  source:"Mixed dated offline snapshot: UN Protocol public list (20 October 2026) plus regional cross-checks dated 15 December 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
+  regionalSourceUrls:["https://readout.meforum.org/countries/","https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/","https://commonslibrary.parliament.uk/research-briefings/CBP-10829/","https://www.fm.gov.om/en/68337/","https://www.president.gov.il/en/president/","https://www.presidentalalimi.net/en/news2155.html"],
   leaders:leaders
 };
 }(typeof window !== "undefined" ? window : this));
