@@ -41,6 +41,7 @@ var leaders = {
 
   BRN:{headOfState:"Hassanal Bolkiah",headOfStateTitle:"Sultan",headOfGovernment:"Hassanal Bolkiah",headOfGovernmentTitle:"Prime Minister"},
   KHM:{headOfState:"Norodom Sihamoni",headOfStateTitle:"King",headOfGovernment:"Hun Manet",headOfGovernmentTitle:"Prime Minister"},
+  KOS:{headOfState:"Justina Shiroka Pula",headOfStateTitle:"President",headOfGovernment:"Albin Kurti",headOfGovernmentTitle:"Prime Minister"},
   IDN:{headOfState:"Prabowo Subianto",headOfStateTitle:"President",headOfGovernment:"Prabowo Subianto",headOfGovernmentTitle:"President"},
   LAO:{headOfState:"Thongloun Sisoulith",headOfStateTitle:"President",headOfGovernment:"Saleumxay Kommasith",headOfGovernmentTitle:"Prime Minister"},
   MYS:{headOfState:"Sultan Ibrahim",headOfStateTitle:"Yang di-Pertuan Agong",headOfGovernment:"Anwar Ibrahim",headOfGovernmentTitle:"Prime Minister"},
@@ -224,6 +225,8 @@ leaders.HUN.leader="Péter Magyar";
 leaders.MCO.leader="Christophe Mirmand";
 leaders.ITA.leader="Giorgia Meloni";
 leaders.LTU.leader="Inga Ruginienė";
+// Kosovo: display the principal executive leader in its parliamentary system.
+leaders.KOS.leader="Albin Kurti";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-16",
   coverage:"133 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
