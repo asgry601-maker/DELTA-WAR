@@ -308,3 +308,29 @@ Official and current cross-checks:
 - Cuba: CIA World Leaders directory and Australian Department of Foreign Affairs and Trade list Miguel Díaz-Canel as President and Manuel Marrero Cruz as Prime Minister: https://www.cia.gov/resources/world-leaders/foreign-governments/cuba/ and https://www.dfat.gov.au/geo/heads-of-government/cuba
 
 The eight new records bring the overall offline leader database to 178 unique map-country/entity records. Coverage refers to the current map's 18 North America-tagged features, including Central American and Caribbean map features classified by Natural Earth as part of North America. It does not imply that Greenland or Puerto Rico are independent states. This remains a dated offline snapshot, not a live political feed.
+
+
+## South American map-coverage expansion — 16 December 2026
+
+The current Natural Earth 1:110m country GeoJSON contains 13 features tagged `CONTINENT = South America`. The game's map uses `ADM0_A3` as its country/entity key. Five records were already present (Argentina, Brazil, Venezuela, Guyana and Suriname); eight missing map keys were added: BOL, CHL, COL, ECU, FLK, PER, PRY and URY. All 13 South America-tagged map features now have matching leader records.
+
+New records:
+- Bolivia (BOL) — Rodrigo Paz Pereira, President.
+- Chile (CHL) — José Antonio Kast Rist, President (2026–2030 term).
+- Colombia (COL) — Abelardo De La Espriella, President (2026–2030 term).
+- Ecuador (ECU) — Daniel Noboa Azin, President.
+- Falkland Islands (FLK) — Colin Martin-Reynolds, Governor and representative of the British Crown; Dr Andrea Clausen, Chief Executive of the Falkland Islands Government. The game displays the local Chief Executive. The islands are a British Overseas Territory with a sovereignty dispute involving Argentina; this map record is for feature coverage and does not imply a position on the dispute.
+- Peru (PER) — Keiko Fujimori, President.
+- Paraguay (PRY) — Pedro Alliana, President.
+- Uruguay (URY) — Yamandú Orsi, President.
+
+Official/current cross-checks:
+- Bolivia, Uruguay, Paraguay, Argentina and Brazil: MERCOSUR joint communiqué of 4 December 2026 identifies the presidents of its member states, including Rodrigo Paz Pereira, Yamandú Orsi and Pedro Alliana: https://www.mercosur.int/en/joint-communique-of-the-presidents-of-the-states-parties-of-mercosur
+- Chile: Government of Chile's official Presidency directory identifies José Antonio Kast Rist as President for the 2026–2030 constitutional period: https://www.gob.cl/en/institutions/presidency/
+- Colombia: Presidency of Colombia identifies Abelardo De La Espriella as President for 2026–2030; a Presidency news report dated 1 September 2026 also identifies him as incumbent President: https://www.presidencia.gov.co/contenidoVinculado/perfiles/presidente.html and https://www.presidencia.gov.co/prensa/Paginas/Unas-elecciones-limpias-son-la-fuente-maxima-de-la-legitimidad-del-poder-democratico-Presidente-Abelardo-260801.aspx
+- Ecuador: Presidency of Ecuador identifies Daniel Noboa Azin as President: https://www.presidencia.gob.ec/presidente-de-la-republica-del-ecuador/
+- Falkland Islands: official Falkland Islands Government directory identifies Dr Andrea Clausen as Chief Executive; the official government directory identifies Colin Martin-Reynolds as Governor: https://www.gov.fk/assembly/falkland-islands-development-board-fidb/ and https://www.gov.fk/assembly/islands-safeguarding-adult-board/
+- Peru: Presidency of Peru's official website reported on 11 December 2026 that President Keiko Fujimori led a Council of Ministers session: https://www.presidencia.gob.pe/
+- Paraguay: Presidency of Paraguay reports on 10 December 2026 that President Pedro Alliana led a government social-protection event: https://www.presidencia.gov.py/noticias/presidente-de-la-republica-pedro-alliana-encabezo-actualizacion-de-convenio-para-fortalecer-el-sistema-de-proteccion-social-en-municipios-priorizados/
+
+The eight new records bring the overall offline leader database to 186 unique country and map-entity records. This is coverage of the 13 map features tagged as South America by the current Natural Earth source; it is not a claim that every political or territorial question in the region is settled. The dataset remains a dated offline snapshot, not a live political feed.
