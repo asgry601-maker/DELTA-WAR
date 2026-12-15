@@ -183,11 +183,22 @@ var leaders = {
   HND:{headOfState:"Nasry Juan Asfura Zablah",headOfStateTitle:"President",headOfGovernment:"Nasry Juan Asfura Zablah",headOfGovernmentTitle:"President"},
   PRI:{headOfState:"Donald J. Trump",headOfStateTitle:"President of the United States (sovereign state)",headOfGovernment:"Jenniffer González-Colón",headOfGovernmentTitle:"Governor of Puerto Rico"},
   CUB:{headOfState:"Miguel Mario Díaz-Canel Bermúdez",headOfStateTitle:"President of the Republic",headOfGovernment:"Manuel Marrero Cruz",headOfGovernmentTitle:"Prime Minister"},
+  BOL:{headOfState:"Rodrigo Paz Pereira",headOfStateTitle:"President",headOfGovernment:"Rodrigo Paz Pereira",headOfGovernmentTitle:"President"},
+  CHL:{headOfState:"José Antonio Kast Rist",headOfStateTitle:"President",headOfGovernment:"José Antonio Kast Rist",headOfGovernmentTitle:"President"},
+  COL:{headOfState:"Abelardo De La Espriella",headOfStateTitle:"President",headOfGovernment:"Abelardo De La Espriella",headOfGovernmentTitle:"President"},
+  ECU:{headOfState:"Daniel Noboa Azin",headOfStateTitle:"President",headOfGovernment:"Daniel Noboa Azin",headOfGovernmentTitle:"President"},
+  FLK:{headOfState:"Colin Martin-Reynolds",headOfStateTitle:"Governor; representative of the British Crown",headOfGovernment:"Dr Andrea Clausen",headOfGovernmentTitle:"Chief Executive, Falkland Islands Government"},
+  PER:{headOfState:"Keiko Fujimori",headOfStateTitle:"President",headOfGovernment:"Keiko Fujimori",headOfGovernmentTitle:"President"},
+  PRY:{headOfState:"Pedro Alliana",headOfStateTitle:"President",headOfGovernment:"Pedro Alliana",headOfGovernmentTitle:"President"},
+  URY:{headOfState:"Yamandú Orsi",headOfStateTitle:"President",headOfGovernment:"Yamandú Orsi",headOfGovernmentTitle:"President"},
   CYN:{headOfState:"Tufan Erhürman",headOfStateTitle:"President",leader:"Tufan Erhürman"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // New Caledonia is a French dependency; display its locally elected government president.
 leaders.NCL.leader="Milakulo Tukumuli";
+// The Falkland Islands are a British Overseas Territory with a disputed sovereignty claim.
+// Display the local Chief Executive while retaining the Governor in the head-of-state field.
+leaders.FLK.leader="Dr Andrea Clausen";
 // North American autonomous and dependent entities display their local executive leader.
 leaders.GRL.leader="Jens-Frederik Nielsen";
 leaders.PRI.leader="Jenniffer González-Colón";
