@@ -438,3 +438,16 @@ A further source check resolved the remaining Bangladesh presidency question and
 - Indonesia (IDN): the Cabinet Secretariat's official cabinet profile identifies Prabowo Subianto as President for the 21 October 2024–20 October 2029 term. Source: https://setkab.go.id/en/cabinet-profile/.
 
 These checks confirm the named officeholders as represented in the existing offline database. This remains a targeted subset review, not a complete revalidation of all Asian entries. The database is static and does not update during gameplay.
+
+
+## Further Asian and African official-source verification — 16 December 2026
+
+The following existing records were independently checked against recent official government or national public-information sources. No database changes were required:
+
+- China (CHN): the Ministry of Foreign Affairs of the People's Republic of China identifies Xi Jinping as President and Li Qiang as Premier in its 4 December 2026 press-conference record. A further official foreign-ministry news item dated 15 December 2026 identifies Xi Jinping as President. Sources: https://www.fmprc.gov.cn/eng/xw/fyrbt/202612/t20261204_12073630.html and https://fm.china-embassy.gov.cn/eng/zgxw/.
+- Japan (JPN): the Prime Minister's official website records Prime Minister Sanae Takaichi conducting official duties on 26 October 2026; Emperor Naruhito remains the separately recorded head of state. Source: https://www.kantei.go.jp/jp/105/actions/202610/26kaigi_cyber.html.
+- Cambodia (KHM): the official national news agency, Agence Kampuchea Presse, identifies Hun Manet as Prime Minister in its current December 2026 reporting and identifies Norodom Sihamoni as King in its 13 December 2026 report. Sources: https://akp.gov.kh/ and https://www.akp.gov.kh/post/detail/382173.
+- Brunei (BRN): the Prime Minister's Office identifies Hassanal Bolkiah as Sultan and Prime Minister, confirming the same-person entry in both database fields. Source: https://www.pmo.gov.bn/prime-minister/.
+- Morocco (MAR): the official Maroc.ma government portal reports the 16 October 2026 appointment of the new government and explicitly names Fatima Ezzahra El Mansouri as Head of Government; King Mohammed VI chaired the appointment ceremony. Source: https://maroc.ma/en/news/hm-king-chairs-new-government-appointment-ceremony.
+
+These are targeted confirmations of the named records only. They do not constitute a complete revalidation of the Asian or African databases. The game continues to use a dated static offline snapshot.
