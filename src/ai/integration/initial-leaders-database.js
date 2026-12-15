@@ -125,7 +125,9 @@ var leaders = {
   KGZ:{headOfState:"Sadyr Japarov",headOfStateTitle:"President",headOfGovernment:"Adylbek Kasymaliev",headOfGovernmentTitle:"Chairman of the Cabinet of Ministers",leader:"Sadyr Japarov"},
   TJK:{headOfState:"Emomali Rahmon",headOfStateTitle:"President",headOfGovernment:"Qohir Rasulzoda",headOfGovernmentTitle:"Prime Minister",leader:"Emomali Rahmon"},
   TKM:{headOfState:"Serdar Berdimuhamedow",headOfStateTitle:"President",headOfGovernment:"Serdar Berdimuhamedow",headOfGovernmentTitle:"President",leader:"Serdar Berdimuhamedow"},
-  UZB:{headOfState:"Shavkat Mirziyoyev",headOfStateTitle:"President",headOfGovernment:"Abdulla Aripov",headOfGovernmentTitle:"Prime Minister",leader:"Shavkat Mirziyoyev"}
+  UZB:{headOfState:"Shavkat Mirziyoyev",headOfStateTitle:"President",headOfGovernment:"Abdulla Aripov",headOfGovernmentTitle:"Prime Minister",leader:"Shavkat Mirziyoyev"},
+  TLS:{headOfState:"José Ramos-Horta",headOfStateTitle:"President",headOfGovernment:"Kay Rala Xanana Gusmão",headOfGovernmentTitle:"Prime Minister",leader:"José Ramos-Horta"},
+  TWN:{headOfState:"Lai Ching-te",headOfStateTitle:"President",headOfGovernment:"Cho Jung-tai",headOfGovernmentTitle:"Premier",leader:"Lai Ching-te"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // Israel: the prime minister is the principal executive political leader for the game display.
@@ -150,7 +152,7 @@ leaders.ITA.leader="Giorgia Meloni";
 leaders.LTU.leader="Inga Ruginienė";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
-  coverage:"121 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
+  coverage:"123 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
   source:"Mixed dated offline snapshot: UN Protocol public list (20 October 2026) plus regional cross-checks dated 15 December 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
   regionalSourceUrls:["https://readout.meforum.org/countries/","https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/","https://commonslibrary.parliament.uk/research-briefings/CBP-10829/","https://www.fm.gov.om/en/68337/","https://www.president.gov.il/en/president/","https://www.presidentalalimi.net/en/news2155.html"],
