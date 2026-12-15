@@ -174,7 +174,7 @@ def main():
     with open("src/ai/integration/initial-economy-data.js", "w", encoding="utf-8") as file:
         file.write("(function(root){root.DeltaWarAI=root.DeltaWarAI||{};root.DeltaWarAI.InitialEconomyData=")
         json.dump(output, file, ensure_ascii=False, separators=(",", ":"))
-        file.write(";}(typeof window!==\\\"undefined\\\"?window:this));\\n")
+        file.write(";}(typeof window!=\"undefined\"?window:this));\n")
     print("Wrote", len(countries), "country/area records", flush=True)
 
 if __name__ == "__main__":
