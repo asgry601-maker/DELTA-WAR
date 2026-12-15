@@ -2,7 +2,7 @@
 
 - Snapshot date for the expanded regional pass: 15 December 2026.
 - Runtime behavior: static offline data; no live API is called during gameplay.
-- Current coverage: 121 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
+- Current coverage: 123 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
 - Historical baseline source for the earlier 61-country set: [United Nations Protocol and Liaison Services — Public List of Heads of State, Heads of Government and Ministers for Foreign Affairs (20 October 2026)](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf).
 - Regional cross-checks: [Middle East Forum country leadership index](https://readout.meforum.org/countries/), [Reuters report on Iran's Supreme Leader](https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/), [UK House of Commons Library briefing on Iraq](https://commonslibrary.parliament.uk/research-briefings/CBP-10829/), [Oman Ministry of Foreign Affairs](https://www.fm.gov.om/en/68337/), [Israel President's official website](https://www.president.gov.il/en/president/), and [Yemen Presidential Leadership Council](https://www.presidentalalimi.net/en/news2155.html).
 
@@ -169,3 +169,20 @@ Source checks:
 - [Kazakhstan Government official report, 15 December 2026](https://www.gov.kz/org/mfa-geneva/press/news/details/1349737?lang=en); [Kyrgyz Republic official portal reference](https://invest.gov.kg/en/news/21211); [Tajikistan President's official website](https://president.tj/event/news/57406); [Turkmenistan official government news, 12 December 2026](https://www.turkmenistan.gov.tm/tk/habar/113160/turkmenistanyn-prezidenti-hormatly-serdar-berdimuhamedowa-119); [Reuters, 15 December 2026, identifying Uzbekistan President Shavkat Mirziyoyev](https://www.reuters.com/world/asia-pacific/uzbekistan-makes-debut-appearance-g20-summit-after-trump-invitation-2026-12-15/).
 
 This pass adds 12 records and brings the total to 121. Other Asian map entities not yet independently verified remain unlisted rather than guessed. The snapshot is static and offline.
+
+
+## Final Asian map-entity additions — 15 December 2026
+
+Two additional Asian map entities were missing from the prior country-leader pass and have now been added:
+
+- Timor-Leste (TLS) — José Ramos-Horta (President); Kay Rala Xanana Gusmão is separately recorded as Prime Minister.
+- Taiwan (TWN) — Lai Ching-te (President); Cho Jung-tai is separately recorded as Premier of the Executive Yuan.
+
+Taiwan is represented as a separate map entity for gameplay/data coverage. This entry is a practical map-data choice and does not imply a position on its contested international status or sovereignty claims.
+
+Official/current cross-checks:
+- [Government of Timor-Leste, 15 September 2026](https://timor-leste.gov.tl/?lang=en&n=1&p=51728), naming Prime Minister Kay Rala Xanana Gusmão and President José Ramos-Horta.
+- [President of Taiwan — official website](https://english.president.gov.tw/), with President Lai Ching-te's official December 2026 activity.
+- [Taiwan Executive Yuan — Premier Cho Jung-tai](https://english.ey.gov.tw/Page/61C21F458EFF8175), with official December 2026 government activity.
+
+These two records bring the current database total to 123 unique country and map-entity records. The data remains a static offline snapshot.
