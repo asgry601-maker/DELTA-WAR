@@ -426,3 +426,15 @@ The following entries were checked against official government or executive-offi
 - Bangladesh (BGD): the Prime Minister's Office currently identifies Tarique Rahman as Prime Minister: https://pmo.gov.bd/. The head-of-state field is not marked fully verified in this batch; recent reporting describes a change in the presidency and an interim arrangement, so the existing President entry should be rechecked against a current official Bangabhaban or Parliament notice before changing it.
 
 This is a verified subset, not a complete revalidation of all 47 Asia-tagged map records. Other Asian records remain pending or covered only by earlier targeted checks.
+
+
+## Additional Asian official-source verification batch — 16 December 2026 (continued)
+
+A further source check resolved the remaining Bangladesh presidency question and independently reconfirmed several existing Asian records. No database changes were required:
+
+- Bangladesh (BGD): Mirza Fakhrul Islam Alamgir is confirmed as President by a Bangladesh Gazette notification dated 18 November 2026, published by the Department of Printing and Publications. The Prime Minister's Office identifies Tarique Rahman as Prime Minister. This resolves the pending head-of-state check; the existing database entry is retained. Sources: https://www.dpp.gov.bd/upload_file/gazettes/63500_66991.pdf and https://pmo.gov.bd/.
+- India (IND): the Cabinet Secretariat's official Council of Ministers list, as of 30 November 2026, identifies Narendra Modi as Prime Minister; the President of India site confirms Droupadi Murmu as President. Sources: https://cabsec.gov.in/report_document/councilofministers/english/1_Upload_4299.pdf and https://presidentofindia.nic.in/.
+- Malaysia (MYS): the official Prime Minister's Office profile identifies Anwar Ibrahim as Prime Minister; the Chief of Protocol's ministerial list dated 14 October 2026 independently confirms the same officeholder. Sources: https://www.pmo.gov.my/en/profile-pm/ and https://www.istiadat.gov.my/wp-content/uploads/2026/10/JEMAAH-MENTERI-14.10.2026.pdf.
+- Indonesia (IDN): the Cabinet Secretariat's official cabinet profile identifies Prabowo Subianto as President for the 21 October 2024–20 October 2029 term. Source: https://setkab.go.id/en/cabinet-profile/.
+
+These checks confirm the named officeholders as represented in the existing offline database. This remains a targeted subset review, not a complete revalidation of all Asian entries. The database is static and does not update during gameplay.
