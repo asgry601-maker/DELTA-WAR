@@ -31,7 +31,7 @@ var leaders = {
   KOR:{headOfState:"Lee Jae Myung",headOfStateTitle:"President",headOfGovernment:"Han Seong-sook",headOfGovernmentTitle:"Prime Minister"},
   TUR:{headOfState:"Recep Tayyip Erdoğan",headOfStateTitle:"President",headOfGovernment:"Recep Tayyip Erdoğan",headOfGovernmentTitle:"President"},
   GBR:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"Andy Burnham",headOfGovernmentTitle:"Prime Minister"},
-  USA:{headOfState:"Donald J. Trump",headOfStateTitle:"President",headOfGovernment:"Donald J. Trump",headOfGovernmentTitle:"President"}
+  USA:{headOfState:"Donald J. Trump",headOfStateTitle:"President",headOfGovernment:"Donald J. Trump",headOfGovernmentTitle:"President"},
   BIH:{headOfState:"Denis Bećirović",headOfStateTitle:"Chairman of the Presidency",headOfGovernment:"Borjana Krišto",headOfGovernmentTitle:"Chairwoman of the Council of Ministers"},
   BWA:{headOfState:"Duma Boko",headOfStateTitle:"President",headOfGovernment:"Duma Boko",headOfGovernmentTitle:"President"},
   CMR:{headOfState:"Paul Biya",headOfStateTitle:"President",headOfGovernment:"Joseph Dion Ngute",headOfGovernmentTitle:"Prime Minister"},
