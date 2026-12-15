@@ -114,7 +114,7 @@ var leaders = {
   OMN:{headOfState:"Haitham bin Tarik",headOfStateTitle:"Sultan",headOfGovernment:"Haitham bin Tarik",headOfGovernmentTitle:"Prime Minister"},
   YEM:{headOfState:"Rashad al-Alimi",headOfStateTitle:"Chairman of the Presidential Leadership Council",headOfGovernment:"Shaya Mohsen al-Zindani",headOfGovernmentTitle:"Prime Minister"},
   LBN:{headOfState:"Joseph Aoun",headOfStateTitle:"President",headOfGovernment:"Nawaf Salam",headOfGovernmentTitle:"Prime Minister"},
-  SYR:{headOfState:"Ahmed al-Sharaa",headOfStateTitle:"President",headOfGovernment:"Asaad Hassan al-Shaibani",headOfGovernmentTitle:"Foreign Minister"},
+  SYR:{headOfState:"Ahmed al-Sharaa",headOfStateTitle:"President",headOfGovernment:"Ahmed al-Sharaa",headOfGovernmentTitle:"President (head of government; no separate Prime Minister)"},
   ISR:{headOfState:"Isaac Herzog",headOfStateTitle:"President",headOfGovernment:"Gadi Eisenkot",headOfGovernmentTitle:"Prime Minister"},
   PSX:{headOfState:"Mahmoud Abbas",headOfStateTitle:"President",headOfGovernment:"Mohammad Mustafa",headOfGovernmentTitle:"Prime Minister"},
   EGY:{headOfState:"Abdel Fattah El-Sisi",headOfStateTitle:"President",headOfGovernment:"Mostafa Madbouly",headOfGovernmentTitle:"Prime Minister"},
