@@ -245,3 +245,19 @@ Special map-entity treatment:
 - Libya (LBY) has divided political institutions. The snapshot records the Presidential Council chair and the head of the Government of National Unity; this is not a claim that either institution exercises uncontested authority throughout the country.
 
 After this expansion, all 51 Africa-tagged map features in the current Natural Earth dataset have corresponding leader database records. The database now contains 166 unique country/entity records. Coverage is distinct from a full source-by-source audit of every officeholder; transitional and disputed political arrangements should be rechecked before a later factual-refresh pass.
+
+
+## African officeholder factual corrections — 16 December 2026
+
+A source-by-source review of selected African entries found several head-of-government fields that were outdated or incorrectly duplicated from the head-of-state field. The following corrections were applied to the offline database; the principal in-game leader remains the head of state unless the existing display rule says otherwise:
+
+- Democratic Republic of the Congo — Judith Suminwa Tuluka recorded as Prime Minister (official Prime Minister's Office: https://www.primature.gouv.cd/primature/anciens-premiers-ministres/).
+- Djibouti — Abdoulkader Kamil Mohamed recorded as Prime Minister (official Presidency government composition: https://www.presidence.dj/composition).
+- Senegal — Ahmadou Alhaminou Mohamed Lo recorded as Prime Minister (official Presidency: https://www.presidence.sn/en/institutions/le-gouvernement/).
+- Sierra Leone — David Moinina Sengeh recorded as Chief Minister, preserving the official office title (official State House cabinet: https://statehouse.gov.sl/cabinet/).
+- Morocco — Fatima Ezzahra El Mansouri replaces Aziz Akhannouch as Head of Government following the official appointment and new government formation in September–October 2026 (official government: https://maroc.ma/en/news/hm-king-chairs-new-government-appointment-ceremony).
+- Tanzania — Mwigulu Lameck Nchemba recorded as Prime Minister (official State House cabinet: https://www.ikulu.go.tz/index.php/cabinet).
+
+Uganda's existing Robinah Nabbanja Prime Minister entry was also checked and retained; the Office of the Prime Minister confirms her reappointment for the 2026–2031 term: https://opm.go.ug/parliament-approves-pm-robinah-nabbanjas-reappointment/.
+
+This was a targeted correction pass, not a complete official-source revalidation of all 51 African map entities. The database remains a dated offline snapshot. Disputed or transitional arrangements and other older entries still require separate review.
