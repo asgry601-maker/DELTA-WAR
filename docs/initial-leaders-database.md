@@ -2,7 +2,7 @@
 
 - Snapshot date for the expanded regional pass: 15 December 2026.
 - Runtime behavior: static offline data; no live API is called during gameplay.
-- Current coverage: 109 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
+- Current coverage: 121 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
 - Historical baseline source for the earlier 61-country set: [United Nations Protocol and Liaison Services — Public List of Heads of State, Heads of Government and Ministers for Foreign Affairs (20 October 2026)](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf).
 - Regional cross-checks: [Middle East Forum country leadership index](https://readout.meforum.org/countries/), [Reuters report on Iran's Supreme Leader](https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/), [UK House of Commons Library briefing on Iraq](https://commonslibrary.parliament.uk/research-briefings/CBP-10829/), [Oman Ministry of Foreign Affairs](https://www.fm.gov.om/en/68337/), [Israel President's official website](https://www.president.gov.il/en/president/), and [Yemen Presidential Leadership Council](https://www.presidentalalimi.net/en/news2155.html).
 
@@ -140,3 +140,32 @@ Official cross-checks:
 - [Government of Iceland — Prime Minister](https://www.stjornarradid.is/raduneyti/forsaetisraduneytid/forsaetisradherra/), identifying Kristrún Frostadóttir as Prime Minister.
 
 The existing dataset already contains entries for Albania, Bosnia and Herzegovina, Bulgaria, Croatia, Montenegro, North Macedonia, Serbia and Slovenia. Kosovo is not added here because its representation and ISO-style country code need to be matched against the game map before creating a record. Norway and Iceland bring the database total to 109 unique country records.
+
+
+## Asian coverage expansion — 15 December 2026
+
+The following 12 country records were added to the offline snapshot. Existing Asian records were retained and not duplicated:
+
+- Afghanistan — Hibatullah Akhundzada (Supreme Leader; de facto principal leader).
+- Bangladesh — Tarique Rahman (Prime Minister); Mirza Fakhrul Islam Alamgir is separately recorded as President.
+- Bhutan — Tshering Tobgay (Prime Minister).
+- Maldives — Mohamed Muizzu (President).
+- Mongolia — Gombojav Zandanshatar (Prime Minister); Ukhnaagiin Khürelsükh is separately recorded as President.
+- Pakistan — Shehbaz Sharif (Prime Minister).
+- Sri Lanka — Anura Kumara Dissanayake (President); Harini Amarasuriya is separately recorded as Prime Minister.
+- Kazakhstan — Kassym-Jomart Tokayev (President).
+- Kyrgyzstan — Sadyr Japarov (President).
+- Tajikistan — Emomali Rahmon (President).
+- Turkmenistan — Serdar Berdimuhamedow (President).
+- Uzbekistan — Shavkat Mirziyoyev (President).
+
+Source checks:
+- [Bangladesh Embassy / Government page naming Prime Minister Tarique Rahman](https://birmingham.mofa.gov.bd/pages/static-pages/honourable-prime-minister-fa1z15-6aaa99fe442869e3ac451865); [Maldives President's Office, 14 December 2026, naming Bangladesh President Mirza Fakhrul Islam Alamgir](https://presidency.gov.mv/).
+- [Bhutan Prime Minister's Office](https://pmo.gov.bt/about-us/).
+- [Maldives President's Office](https://presidency.gov.mv/PO/President/).
+- [Mongolia Cabinet Secretariat — Prime Minister](https://cabinet.gov.mn/en/11137.html); [Mongolia National Security Council composition](https://nsc.gov.mn/index.php/en/p/104) (the latter page includes historical/older roster entries, so the current Prime Minister is taken from the Cabinet Secretariat reference).
+- [Pakistan Prime Minister's Office](https://www.pmo.gov.pk/).
+- [Sri Lanka President's Media Division](https://www.pmd.gov.lk/president/); [Sri Lanka Government Leaders](https://ssb.gov.lk/gov_leaders.html).
+- [Kazakhstan Government official report, 15 December 2026](https://www.gov.kz/org/mfa-geneva/press/news/details/1349737?lang=en); [Kyrgyz Republic official portal reference](https://invest.gov.kg/en/news/21211); [Tajikistan President's official website](https://president.tj/event/news/57406); [Turkmenistan official government news, 12 December 2026](https://www.turkmenistan.gov.tm/tk/habar/113160/turkmenistanyn-prezidenti-hormatly-serdar-berdimuhamedowa-119); [Reuters, 15 December 2026, identifying Uzbekistan President Shavkat Mirziyoyev](https://www.reuters.com/world/asia-pacific/uzbekistan-makes-debut-appearance-g20-summit-after-trump-invitation-2026-12-15/).
+
+This pass adds 12 records and brings the total to 121. Other Asian map entities not yet independently verified remain unlisted rather than guessed. The snapshot is static and offline.
