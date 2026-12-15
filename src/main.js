@@ -191,7 +191,25 @@ function renderDiplomacyModule(card){
   function row(parent,left,right,detail){var item=document.createElement("div");item.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";var strong=document.createElement("strong");strong.textContent=left;copy.appendChild(strong);if(detail){var small=document.createElement("small");small.textContent=detail;copy.appendChild(small);}var status=document.createElement("span");status.className="diplomacy-status";status.textContent=right;item.appendChild(copy);item.appendChild(status);parent.appendChild(item);}
   var own=section("YOUR COUNTRY'S INTERNATIONAL MEMBERSHIPS");
   var memberships=player&&player.diplomacy&&player.diplomacy.organizations||[];
-  if(memberships.length){memberships.forEach(function(item){row(own,item.organizationId,item.status.replace(/_/g," "),item.category||"International organization");});}
+  function addMembershipDisclosure(membership){
+    var org=(data&&data.organizations||[]).filter(function(candidate){return candidate.id===membership.organizationId;})[0];
+    var item=document.createElement("div");item.className="diplomacy-row";
+    var copy=document.createElement("div");copy.className="diplomacy-row-copy";
+    var name=document.createElement("strong");name.textContent=membership.organizationId;copy.appendChild(name);
+    var detail=document.createElement("small");detail.textContent=membership.category||"International organization";copy.appendChild(detail);
+    var details=document.createElement("details");details.className="diplomacy-members-details";
+    var summary=document.createElement("summary");summary.textContent=membership.status.replace(/_/g," ").toUpperCase();details.appendChild(summary);
+    item.appendChild(copy);item.appendChild(details);own.appendChild(item);
+    var list=document.createElement("div");list.className="diplomacy-members-list";
+    var listHeading=document.createElement("strong");listHeading.textContent="MEMBER COUNTRIES";list.appendChild(listHeading);
+    var ul=document.createElement("ul");
+    (org&&org.members||[]).map(function(code){return isoNames[code]||code;}).sort(function(a,b){return a.localeCompare(b);}).forEach(function(country){var li=document.createElement("li");li.textContent=country;ul.appendChild(li);});
+    list.appendChild(ul);details.appendChild(list);
+    if(org&&org.disputedMembers&&org.disputedMembers.length){var disputed=document.createElement("small");disputed.className="diplomacy-members-note";disputed.textContent="Disputed status: "+org.disputedMembers.map(function(x){return isoNames[x.iso3]||x.iso3;}).join(", ");details.appendChild(disputed);}
+    if(membership.note){var noteText=document.createElement("small");noteText.className="diplomacy-members-note";noteText.textContent=membership.note;details.appendChild(noteText);}
+    if(!org){var unavailable=document.createElement("small");unavailable.className="diplomacy-members-note";unavailable.textContent="Member list is not available in the offline snapshot.";list.appendChild(unavailable);}
+  }
+  if(memberships.length){memberships.forEach(addMembershipDisclosure);}
   else{row(own,"No recorded membership","—","Choose a country to view its starting diplomatic position.");}
   var conflictSection=section("ACTIVE INTERSTATE CONFLICTS");
   var conflicts=data&&data.conflicts||[];
