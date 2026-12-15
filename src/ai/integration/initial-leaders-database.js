@@ -175,11 +175,24 @@ var leaders = {
   BLZ:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"John Briceño",headOfGovernmentTitle:"Prime Minister",leader:"John Briceño"},
   JAM:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"Andrew Holness",headOfGovernmentTitle:"Prime Minister",leader:"Andrew Holness"},
   BHS:{headOfState:"Charles III",headOfStateTitle:"King",headOfGovernment:"Philip Davis",headOfGovernmentTitle:"Prime Minister",leader:"Philip Davis"},
+  HTI:{headOfState:"No serving President",headOfStateTitle:"Presidential office vacant; executive responsibility held by the Council of Ministers",headOfGovernment:"Alix Didier Fils-Aimé",headOfGovernmentTitle:"Prime Minister"},
+  DOM:{headOfState:"Luis Rodolfo Abinader Corona",headOfStateTitle:"President",headOfGovernment:"Luis Rodolfo Abinader Corona",headOfGovernmentTitle:"President"},
+  GRL:{headOfState:"Frederik X",headOfStateTitle:"King of Denmark; head of state of the Kingdom of Denmark",headOfGovernment:"Jens-Frederik Nielsen",headOfGovernmentTitle:"Prime Minister of Greenland"},
+  CRI:{headOfState:"Laura Fernández Delgado",headOfStateTitle:"President",headOfGovernment:"Laura Fernández Delgado",headOfGovernmentTitle:"President"},
+  NIC:{headOfState:"Daniel Ortega Saavedra and Rosario Murillo",headOfStateTitle:"Co-Presidents",headOfGovernment:"Daniel Ortega Saavedra and Rosario Murillo",headOfGovernmentTitle:"Co-Presidents"},
+  HND:{headOfState:"Nasry Juan Asfura Zablah",headOfStateTitle:"President",headOfGovernment:"Nasry Juan Asfura Zablah",headOfGovernmentTitle:"President"},
+  PRI:{headOfState:"Donald J. Trump",headOfStateTitle:"President of the United States (sovereign state)",headOfGovernment:"Jenniffer González-Colón",headOfGovernmentTitle:"Governor of Puerto Rico"},
+  CUB:{headOfState:"Miguel Mario Díaz-Canel Bermúdez",headOfStateTitle:"President of the Republic",headOfGovernment:"Manuel Marrero Cruz",headOfGovernmentTitle:"Prime Minister"}
   CYN:{headOfState:"Tufan Erhürman",headOfStateTitle:"President",leader:"Tufan Erhürman"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // New Caledonia is a French dependency; display its locally elected government president.
 leaders.NCL.leader="Milakulo Tukumuli";
+// North American autonomous and dependent entities display their local executive leader.
+leaders.GRL.leader="Jens-Frederik Nielsen";
+leaders.PRI.leader="Jenniffer González-Colón";
+// Haiti has no serving president in this snapshot; display the Prime Minister leading the Council of Ministers.
+leaders.HTI.leader="Alix Didier Fils-Aimé";
 // Israel: the prime minister is the principal executive political leader for the game display.
 leaders.ISR.leader="Gadi Eisenkot";
 // In parliamentary systems, display the principal executive political leader.
