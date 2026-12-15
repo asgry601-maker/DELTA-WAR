@@ -25,7 +25,7 @@ START_YEAR = 2018
 END_YEAR = datetime.now(timezone.utc).year - 1
 COUNTRY_REGIONS = {}
 REGIONAL_CASH_RATIO = {
-    "AFR": 0.075, "EAS": 0.080, "ECS": 0.090, "LCN": 0.075,
+    "AFE": 0.072, "AFW": 0.068, "EAS": 0.080, "ECS": 0.090, "LCN": 0.075,
     "MEA": 0.070, "NAC": 0.085, "SAS": 0.070, "SSF": 0.075,
     "default": 0.075,
 }
@@ -105,6 +105,7 @@ def main():
         gdp_year, gdp_value = latest_at_or_before(gdp_series, fiscal_year if fiscal_year else END_YEAR)
         pop_year, population = latest_at_or_before(pop_series, END_YEAR)
         debt_year, debt_pct = latest_at_or_before(debt_series, fiscal_year if fiscal_year else END_YEAR)
+        debt_gdp_year, debt_gdp_value = latest_at_or_before(gdp_series, debt_year if debt_year else END_YEAR)
         revenue_pct = rev.get(fiscal_year) if fiscal_year is not None else None
         expense_pct = exp.get(fiscal_year) if fiscal_year is not None else None
 
@@ -126,6 +127,7 @@ def main():
                 "revenue": fiscal_year,
                 "expenses": fiscal_year,
                 "debt": debt_year,
+                "debtGdp": debt_gdp_year,
                 "population": pop_year
             },
             "indicators": {
@@ -141,8 +143,8 @@ def main():
             record["annualRevenue"] = record["gdp"] * revenue_pct / 100
         if record["gdp"] is not None and expense_pct is not None and expense_pct >= 0:
             record["annualExpenses"] = record["gdp"] * expense_pct / 100
-        if record["gdp"] is not None and debt_pct is not None and debt_pct >= 0:
-            record["governmentDebt"] = record["gdp"] * debt_pct / 100
+        if debt_gdp_value is not None and debt_gdp_value > 0 and debt_pct is not None and debt_pct >= 0:
+            record["governmentDebt"] = (debt_gdp_value / 1_000_000_000) * debt_pct / 100
             record["debtPercentOfGdp"] = debt_pct
         if revenue_pct is not None:
             record["revenuePercentOfGdp"] = revenue_pct
