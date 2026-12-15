@@ -2,7 +2,7 @@
 
 - Snapshot date for the expanded regional pass: 15 December 2026.
 - Runtime behavior: static offline data; no live API is called during gameplay.
-- Current coverage: 91 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
+- Current coverage: 103 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
 - Historical baseline source for the earlier 61-country set: [United Nations Protocol and Liaison Services — Public List of Heads of State, Heads of Government and Ministers for Foreign Affairs (20 October 2026)](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf).
 - Regional cross-checks: [Middle East Forum country leadership index](https://readout.meforum.org/countries/), [Reuters report on Iran's Supreme Leader](https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/), [UK House of Commons Library briefing on Iraq](https://commonslibrary.parliament.uk/research-briefings/CBP-10829/), [Oman Ministry of Foreign Affairs](https://www.fm.gov.om/en/68337/), [Israel President's official website](https://www.president.gov.il/en/president/), and [Yemen Presidential Leadership Council](https://www.presidentalalimi.net/en/news2155.html).
 
@@ -78,3 +78,25 @@ Sources checked:
 - Moldova PM election reports: https://apnews.com/article/22c8c6d3298d3f00b09fd0c1c065bcac and https://www.reuters.com/world/moldova-approves-new-government-led-by-vasile-tofan-2026-07-21/
 - UN Protocol-derived leadership list (15 October 2026): https://stateintegrity.org.uk/power/world-leaders
 
+
+
+## Western and Northern Europe coverage added in this pass
+
+Snapshot check: 15 December 2026. This pass adds the following 12 country records; existing records for France, Germany, Italy, Lithuania and the Netherlands were retained and their displayed principal leader was checked or corrected where needed.
+
+- Austria — Christian Stocker
+- Belgium — Bart De Wever
+- Cyprus — Nikos Christodoulides
+- Denmark — Mette Frederiksen
+- Finland — Petteri Orpo
+- Greece — Kyriakos Mitsotakis
+- Ireland — Micheál Martin
+- Luxembourg — Luc Frieden
+- Malta — Robert Abela
+- Portugal — Luís Montenegro
+- Spain — Pedro Sánchez
+- Sweden — Ulf Kristersson
+
+The existing Italy record now displays Giorgia Meloni, and the existing Lithuania record now displays Inga Ruginienė, reflecting the principal executive political leader rather than the ceremonial head of state.
+
+Primary cross-check: [European Council — Members of the European Council](https://www.consilium.europa.eu/en/european-council/members/), checked 15 December 2026. The directory identifies the current member representing each EU country; the country-specific office title is retained in the data where verified. This is a dated offline snapshot, not a live feed.
