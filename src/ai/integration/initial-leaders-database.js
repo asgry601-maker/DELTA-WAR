@@ -138,7 +138,7 @@ leaders.ITA.leader="Giorgia Meloni";
 leaders.LTU.leader="Inga Ruginienė";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
-  coverage:"107 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
+  coverage:"109 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
   source:"Mixed dated offline snapshot: UN Protocol public list (20 October 2026) plus regional cross-checks dated 15 December 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
   regionalSourceUrls:["https://readout.meforum.org/countries/","https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/","https://commonslibrary.parliament.uk/research-briefings/CBP-10829/","https://www.fm.gov.om/en/68337/","https://www.president.gov.il/en/president/","https://www.presidentalalimi.net/en/news2155.html"],
