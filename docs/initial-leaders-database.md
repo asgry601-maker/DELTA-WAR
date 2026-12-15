@@ -358,3 +358,24 @@ During a targeted factual refresh of the Asia map records, the Israel head-of-go
 The South Korea record was also checked against the Republic of Korea's official cabinet directory, which lists Han Seong-sook as Prime Minister: https://www.korea.net/Government/Administration/Cabinet. No change was required for that record.
 
 This is a targeted update, not a complete official-source revalidation of all 47 Asia map entities. The map-key coverage remains 47/47, and the overall database record count is unchanged. The database remains a dated offline snapshot, not a live political feed.
+
+
+## African officeholder factual review — 16 December 2026
+
+A targeted review against official government sources and current reference directories produced two database corrections:
+
+- Gabon (GAB): Brice Clotaire Oligui Nguema remains Head of State and Head of Government. Hermann Immongault is now recorded as Vice President of the Government, replacing the incorrect duplicate entry that listed Oligui Nguema as both offices. The Gabonese Presidency's 11 October 2026 government announcement identifies Immongault in that role: https://presidence.ga/2026/10/11/declaration-du-secretaire-generale-de-la-presidence-de-la-republique-du-11-octobre-2026/
+- Senegal (SEN): the Prime Minister's full official name is normalized to Ahmadou Al Aminou Mohamed Lo. The Prime Minister's Office announced his appointment on 25 May 2026: https://www.primature.sn/publications/actualites/ahmadou-al-aminou-mohamed-lo-nouveau-premier-ministre-du-senegal
+
+Additional checks:
+- Sierra Leone: David Moinina Sengeh is confirmed as Chief Minister by the State House cabinet directory: https://statehouse.gov.sl/cabinet/
+- Cameroon: Joseph Dion Ngute remains Prime Minister according to the Prime Minister's Office: https://www.spm.gov.cm/site/?q=en
+- Mali: Abdoulaye Maïga remains Prime Minister and Assimi Goïta remains Transition President in the CIA World Leaders directory, last updated 24 August 2026: https://www.cia.gov/resources/government/mali/
+- Tanzania: Mwigulu Nchemba remains Prime Minister in the CIA World Leaders directory, last updated 5 October 2026: https://www.cia.gov/resources/world-leaders/foreign-governments/tanzania/
+- Uganda: Robinah Nabbanja remains Prime Minister in the official State House cabinet list for 2026–2031: https://statehouse.go.ug/the-cabinet/
+- São Tomé and Príncipe: Américo Ramos remains Prime Minister in the CIA World Leaders directory, last updated 23 November 2026: https://www.cia.gov/resources/world-leaders/foreign-governments/sao-tome-and-principe/
+- Mauritius: Navin Ramgoolam is confirmed as Prime Minister by the Prime Minister's Office, including its 8 December 2026 news: https://primeminister.govmu.org/pm/
+
+Somalia requires a status caveat rather than a silent name change. Hamza Abdi Barre remains listed as Prime Minister by the federal administration, but the Supreme Court ruling reported in November 2026 found that President Hassan Sheikh Mohamud's term had expired and ordered elections within 90 days. The administration disputes that ruling and says constitutional amendments extend the term. The database therefore preserves the officeholders used by the federal administration while flagging the mandate as contested; it should not be read as an uncontested constitutional status. Reference reporting: https://apnews.com/article/3cdeb27a0a08d365d6a04de46500d842
+
+The African map-key coverage remains 51/51. This was a targeted source review of selected entries, not a complete official-source revalidation of all 51 map entities. The database remains a dated offline snapshot, not a live political feed.
