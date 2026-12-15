@@ -129,7 +129,7 @@ function showCountryTab(index){
     var iso=countryIso(f),leaderData=window.DeltaWarAI&&window.DeltaWarAI.InitialLeadersData,leader=leaderData&&leaderData.leaders&&leaderData.leaders[iso];
     if(leader){
       var displayName=leader.name;
-      if(displayName.length>23){var words=displayName.split(/\\s+/);displayName=words.length>2?words[0]+" "+words[words.length-1]:words[0].charAt(0)+". "+words[words.length-1];}
+      if(displayName.length>23){var words=displayName.split(/\s+/);displayName=words.length>2?words[0]+" "+words[words.length-1]:words[0].charAt(0)+". "+words[words.length-1];}
       row("Leader · "+leader.role,displayName);
     }else{row("Leader","Not listed in offline snapshot");}
   }
