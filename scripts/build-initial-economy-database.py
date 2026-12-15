@@ -39,7 +39,7 @@ def fetch_country_regions():
     if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
         raise RuntimeError("Unexpected World Bank country metadata response")
     for item in payload[1]:
-        iso3 = item.get("iso3Code") or item.get("iso3code")
+        iso3 = item.get("id") or item.get("iso3Code") or item.get("iso3code")
         region = (item.get("region") or {}).get("id")
         if iso3 and len(iso3) == 3 and region and region != "NA":
             COUNTRY_REGIONS[iso3.upper()] = region
