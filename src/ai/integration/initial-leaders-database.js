@@ -95,7 +95,7 @@ var leaders = {
   LVA:{headOfState:"Edgars Rinkēvičs",headOfStateTitle:"President",headOfGovernment:"Andris Kulbergs",headOfGovernmentTitle:"Prime Minister"},
   SVK:{headOfState:"Peter Pellegrini",headOfStateTitle:"President",headOfGovernment:"Robert Fico",headOfGovernmentTitle:"Prime Minister"},
   SVN:{headOfState:"Nataša Pirc Musar",headOfStateTitle:"President",headOfGovernment:"Janez Janša",headOfGovernmentTitle:"Prime Minister"},
-  HUN:{headOfState:"András Baka",headOfStateTitle:"President",headOfGovernment:"Péter Magyar",headOfGovernmentTitle:"Prime Minister"}
+  HUN:{headOfState:"András Baka",headOfStateTitle:"President",headOfGovernment:"Péter Magyar",headOfGovernmentTitle:"Prime Minister"},
   AUT:{headOfGovernment:"Christian Stocker",headOfGovernmentTitle:"Chancellor",leader:"Christian Stocker"},
   BEL:{headOfGovernment:"Bart De Wever",headOfGovernmentTitle:"Prime Minister",leader:"Bart De Wever"},
   CYP:{headOfState:"Nikos Christodoulides",headOfStateTitle:"President",headOfGovernment:"Nikos Christodoulides",headOfGovernmentTitle:"President",leader:"Nikos Christodoulides"},
@@ -103,8 +103,6 @@ var leaders = {
   FIN:{headOfGovernment:"Petteri Orpo",headOfGovernmentTitle:"Prime Minister",leader:"Petteri Orpo"},
   GRC:{headOfGovernment:"Kyriakos Mitsotakis",headOfGovernmentTitle:"Prime Minister",leader:"Kyriakos Mitsotakis"},
   IRL:{headOfGovernment:"Micheál Martin",headOfGovernmentTitle:"Taoiseach",leader:"Micheál Martin"},
-  ITA:{headOfGovernment:"Giorgia Meloni",headOfGovernmentTitle:"Prime Minister",leader:"Giorgia Meloni"},
-  LTU:{headOfGovernment:"Inga Ruginienė",headOfGovernmentTitle:"Prime Minister",leader:"Inga Ruginienė"},
   LUX:{headOfGovernment:"Luc Frieden",headOfGovernmentTitle:"Prime Minister",leader:"Luc Frieden"},
   MLT:{headOfGovernment:"Robert Abela",headOfGovernmentTitle:"Prime Minister",leader:"Robert Abela"},
   PRT:{headOfGovernment:"Luís Montenegro",headOfGovernmentTitle:"Prime Minister",leader:"Luís Montenegro"},
@@ -129,9 +127,11 @@ leaders.LVA.leader="Andris Kulbergs";
 leaders.SVK.leader="Robert Fico";
 leaders.SVN.leader="Janez Janša";
 leaders.HUN.leader="Péter Magyar";
+leaders.ITA.leader="Giorgia Meloni";
+leaders.LTU.leader="Inga Ruginienė";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
-  coverage:"105 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
+  coverage:"103 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
   source:"Mixed dated offline snapshot: UN Protocol public list (20 October 2026) plus regional cross-checks dated 15 December 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
   regionalSourceUrls:["https://readout.meforum.org/countries/","https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/","https://commonslibrary.parliament.uk/research-briefings/CBP-10829/","https://www.fm.gov.om/en/68337/","https://www.president.gov.il/en/president/","https://www.presidentalalimi.net/en/news2155.html"],
