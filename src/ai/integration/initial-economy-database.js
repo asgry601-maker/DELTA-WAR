@@ -26,8 +26,10 @@ function estimateCountry(feature, country) {
   if (!(gdp > 0)) gdp = 0.05;
   var revenue = hasFiscal ? Number(fiscal.annualRevenueUsdBillions) : gdp * profile.revenue;
   var expense = hasFiscal ? Number(fiscal.annualExpenditureUsdBillions) : gdp * profile.expense;
-  var cash = finite(Number(economy.treasuryCashBalance)) ? Number(economy.treasuryCashBalance) : expense * profile.cash;
-  var debt = finite(Number(economy.simulatedDebtBalance)) ? Number(economy.simulatedDebtBalance) : gdp * profile.debt;
+  var existingCash = economy.treasuryCashBalance;
+  var existingDebt = economy.simulatedDebtBalance;
+  var cash = existingCash !== null && existingCash !== undefined && finite(Number(existingCash)) ? Number(existingCash) : expense * profile.cash;
+  var debt = existingDebt !== null && existingDebt !== undefined && finite(Number(existingDebt)) ? Number(existingDebt) : gdp * profile.debt;
   return {
     gdpUsdBillions: gdp,
     annualRevenueUsdBillions: revenue,
