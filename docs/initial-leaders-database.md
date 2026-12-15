@@ -334,3 +334,16 @@ Official/current cross-checks:
 - Paraguay: Presidency of Paraguay reports on 10 December 2026 that President Pedro Alliana led a government social-protection event: https://www.presidencia.gov.py/noticias/presidente-de-la-republica-pedro-alliana-encabezo-actualizacion-de-convenio-para-fortalecer-el-sistema-de-proteccion-social-en-municipios-priorizados/
 
 The eight new records bring the overall offline leader database to 186 unique country and map-entity records. This is coverage of the 13 map features tagged as South America by the current Natural Earth source; it is not a claim that every political or territorial question in the region is settled. The dataset remains a dated offline snapshot, not a live political feed.
+
+## European map-coverage completion — 16 December 2026
+
+The current Natural Earth 1:110m country GeoJSON contains 39 features tagged `CONTINENT = Europe`. Comparing their `ADM0_A3` identifiers with the offline leader database found one missing key: Kosovo (KOS). The KOS record has been added, bringing coverage to all 39 Europe-tagged map features.
+
+New record:
+- Kosovo (KOS) — Justina Shiroka Pula, President; Albin Kurti, Prime Minister. The game displays Albin Kurti as the principal executive leader. Kosovo's status is internationally disputed; this map/database entry provides a matching record for the map feature and does not imply universal recognition of Kosovo's independence.
+
+Official/current cross-checks:
+- President of Kosovo, 7 October 2026: the Assembly elected Justina Shiroka Pula as President on 6 October 2026: https://president-ksgov.net/en/justina-shiroka-pula-elected-president-of-the-republic-of-kosovo/
+- Prime Minister's Office of Kosovo, current cabinet directory and 14 December 2026 government news, identify Albin Kurti as Prime Minister: https://kryeministri.rks-gov.net/en/government-cabinet/ and https://kryeministri.rks-gov.net/en/news/
+
+The overall offline leader database now contains 187 unique records. This completes matching-key coverage for all 39 Europe-tagged features in the current Natural Earth map source. It is a dated offline snapshot, not a live political feed, and the coverage statement does not resolve sovereignty disputes.
