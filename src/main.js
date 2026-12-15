@@ -4,7 +4,7 @@ var canvas=document.getElementById("world-map");
 var viewport=document.getElementById("map-viewport");
 var ctx=canvas.getContext("2d");
 var loading=document.getElementById("map-loading");
-var selected=null,playerCountry=null,pendingCountry=null,features=[],mapBox=null,zoom=1,panX=0,panY=0;
+var selected=null,playerCountry=null,pendingCountry=null,features=[],mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
 var palette=["#153f4d","#214b65","#34546a","#365b58","#475a72","#5c4d6c","#5a5945","#315e69","#4e596d","#4e6251","#6a514b","#38516b"];
 function byId(id){return document.getElementById(id);}
@@ -76,11 +76,26 @@ function setupInterface(){
   var module=document.createElement("aside");module.id="module-card";module.className="module-card";module.style.display="none";byId("map-viewport").appendChild(module);
 }
 function showCountryTab(index){
+  activeCountryTab=index;
   document.querySelectorAll("[data-country-tab]").forEach(function(b){b.classList.toggle("active",Number(b.getAttribute("data-country-tab"))===index);});
   var f=selected,p=f&&f.properties||{},box=byId("country-tab-content");if(!box)return;var rows=[];
   function row(k,v){rows.push('<div class="info-row"><span>'+k+'</span><strong>'+((v===undefined||v===null||v==="")?"—":v)+'</strong></div>');}
   if(index===0){row("Capital",p.CAPITAL);row("Continent",p.CONTINENT);row("Population",formatNumber(p.POP_EST));row("Area",formatNumber(p.AREA_KM2)+" km²");row("Government",p.TYPE);row("Leader","Not initialized");}
-  if(index===1){var country=economyForFeature(f);var fiscal=country&&country.economy?country.economy.fiscal:null;var initial=country&&country.economy?country.economy.initialEconomy:null;if(initial){row("GDP",formatBillions(initial.gdpUsdBillions));row("Annual government revenue",formatBillions(initial.annualRevenueUsdBillions));row("Annual government expenditure",formatBillions(initial.annualExpenditureUsdBillions));row("Annual balance",formatBillions(initial.annualBalanceUsdBillions));row("Treasury cash",formatBillions(initial.treasuryCashUsdBillions));row("Government debt",formatBillions(initial.governmentDebtUsdBillions));row("Reference year",initial.referenceYear);}else if(fiscal){row("GDP",formatBillions(fiscal.gdpUsdBillions));row("Annual government revenue",formatBillions(fiscal.annualRevenueUsdBillions));row("Annual government expenditure",formatBillions(fiscal.annualExpenditureUsdBillions));row("Annual balance",formatBillions(fiscal.annualBalanceUsdBillions));row("Revenue / GDP",Number(fiscal.revenuePercentOfGdp).toFixed(2)+"%");row("Expenditure / GDP",Number(fiscal.expenditurePercentOfGdp).toFixed(2)+"%");row("Reference year",fiscal.referenceYear+" · "+fiscal.observationType);row("Treasury cash",country.economy.treasuryCashBalance===null||country.economy.treasuryCashBalance===undefined?"Not started":formatBillions(country.economy.treasuryCashBalance));row("Simulated debt",country.economy.simulatedDebtBalance===undefined?"—":formatBillions(country.economy.simulatedDebtBalance));if(Number(country.economy.economyTurnCount)>0){row("Last 5h net",formatBillions(country.economy.lastTurnNet));row("Simulated turns",String(country.economy.economyTurnCount));}}else{row("GDP","Economy baseline unavailable");row("Annual government revenue","—");row("Annual government expenditure","—");row("Annual balance","—");row("Treasury cash","Not initialized");row("Source","Offline country baseline");}}
+  if(index===1){
+    var country=economyForFeature(f),economy=country&&country.economy||{},fiscal=economy.fiscal||{},initial=economy.initialEconomy||fiscal;
+    if(country&&initial){
+      row("GDP",formatBillions(initial.gdpUsdBillions));
+      row("Annual government revenue",formatBillions(initial.annualRevenueUsdBillions));
+      row("Annual government expenditure",formatBillions(initial.annualExpenditureUsdBillions));
+      row("Annual balance",formatBillions(initial.annualBalanceUsdBillions));
+      row("Treasury cash",economy.treasuryCashBalance===null||economy.treasuryCashBalance===undefined?"Not initialized":formatBillions(economy.treasuryCashBalance));
+      row("Government debt",economy.simulatedDebtBalance===null||economy.simulatedDebtBalance===undefined?formatBillions(initial.governmentDebtUsdBillions):formatBillions(economy.simulatedDebtBalance));
+      row("Reference year",initial.referenceYear);
+      if(Number(economy.economyTurnCount)>0){row("Last 5h net",formatBillions(economy.lastTurnNet));row("Simulated turns",String(economy.economyTurnCount));}
+    }else{
+      row("GDP","Economy baseline unavailable");row("Annual government revenue","—");row("Annual government expenditure","—");row("Annual balance","—");row("Treasury cash","Not initialized");row("Source","Offline country baseline");
+    }
+  }
   if(index===2){row("Relations with player","Neutral");row("Economic pacts","0");row("Military pacts","0");row("Allies","—");row("Wars","—");row("Active mediation","—");}
   if(index===3){row("Military upgrade","0 / 100");row("Technology","— / 100");row("Ground forces","0");row("Aircraft groups","0");row("Naval vessels","0");row("Military facilities","0");row("Air defense","0");}
   box.innerHTML=rows.join("");
@@ -102,7 +117,7 @@ byId("zoom-in").addEventListener("click",function(){changeZoom(1.2);});
 byId("zoom-out").addEventListener("click",function(){changeZoom(1/1.2);});
 byId("map-reset").addEventListener("click",function(){zoom=1;panX=0;panY=0;draw();});
 document.querySelectorAll(".nav-item").forEach(function(button){button.addEventListener("click",function(){document.querySelectorAll(".nav-item").forEach(function(b){b.classList.remove("active");});button.classList.add("active");var section=button.getAttribute("data-section");showModule(section);});});
-byId("next-turn").addEventListener("click",function(){var d=byId("game-date"),t=byId("game-time"),parts=d.textContent.split("-"),date=new Date(Date.UTC(+parts[0],+parts[1]-1,+parts[2]));var hm=t.textContent.split(":"),mins=(+hm[0])*60+(+hm[1])+300;date.setUTCDate(date.getUTCDate()+Math.floor(mins/1440));mins%=1440;d.textContent=date.toISOString().slice(0,10);t.textContent=String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");var simulation=window.DeltaWarAI&&window.DeltaWarAI.manager?window.DeltaWarAI.manager.advanceEconomy(5,d.textContent+"T"+t.textContent+":00Z"):null;if(simulation&&simulation.success){showToast("Time +5h · Economy updated for "+simulation.processed+" countries");}else if(simulation){showToast("Time +5h · Economy update skipped for "+simulation.skipped+" countries");}else{showToast("Game time advanced by 5 hours");}});
+byId("next-turn").addEventListener("click",function(){var d=byId("game-date"),t=byId("game-time"),parts=d.textContent.split("-"),date=new Date(Date.UTC(+parts[0],+parts[1]-1,+parts[2]));var hm=t.textContent.split(":"),mins=(+hm[0])*60+(+hm[1])+300;date.setUTCDate(date.getUTCDate()+Math.floor(mins/1440));mins%=1440;d.textContent=date.toISOString().slice(0,10);t.textContent=String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");var simulation=window.DeltaWarAI&&window.DeltaWarAI.manager?window.DeltaWarAI.manager.advanceEconomy(5,d.textContent+"T"+t.textContent+":00Z"):null;var activeNav=document.querySelector(".nav-item.active"),activeSection=activeNav&&activeNav.getAttribute("data-section");if(activeSection==="Economy"&&byId("module-card").style.display!=="none"){renderEconomyModule(byId("module-card"));}else if(activeSection==="Map"&&activeCountryTab===1){showCountryTab(1);}if(simulation&&simulation.success){showToast("Time +5h · Economy updated for "+simulation.processed+" countries");}else if(simulation){showToast("Time +5h · Economy update skipped for "+simulation.skipped+" countries");}else{showToast("Game time advanced by 5 hours");}});
 document.querySelectorAll(".icon-button").forEach(function(b){b.addEventListener("click",function(){showToast(b.getAttribute("aria-label")+" will be configured in a later phase.");});});
 window.addEventListener("resize",resize);
 setupInterface();setupCountrySelection();resize();loadMap();
