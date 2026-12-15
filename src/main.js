@@ -127,18 +127,9 @@ function showCountryTab(index){
   if(index===0){
     row("Capital",p.CAPITAL);row("Continent",p.CONTINENT);row("Population",formatNumber(p.POP_EST));row("Area",formatNumber(p.AREA_KM2)+" km²");row("Government",p.TYPE);
     var iso=countryIso(f),leaderData=window.DeltaWarAI&&window.DeltaWarAI.InitialLeadersData,leader=leaderData&&leaderData.leaders&&leaderData.leaders[iso];
-    function compactLeaderName(fullName){
-      var value=String(fullName||"");
-      if(value.length<=25)return value;
-      var parts=value.split(/\s+/);
-      return parts.length>2?parts[0]+" "+parts[parts.length-1]:parts[0].charAt(0)+". "+parts[parts.length-1];
-    }
     if(leader){
-      row("Head of State · "+(leader.headOfStateTitle||"Leader"),compactLeaderName(leader.headOfState));
-      if(leader.headOfGovernment&&leader.headOfGovernment!==leader.headOfState){
-        row("Head of Government · "+(leader.headOfGovernmentTitle||"Government"),compactLeaderName(leader.headOfGovernment));
-      }
-    }else{row("Head of State","Not listed in offline snapshot");}
+      row("Leader",leader.leader||leader.headOfState);
+    }else{row("Leader","Not listed in offline snapshot");}
   }
   if(index===1){
     var country=economyForFeature(f),economy=country&&country.economy||{},fiscal=economy.fiscal||{},initial=economy.initialEconomy||fiscal;
