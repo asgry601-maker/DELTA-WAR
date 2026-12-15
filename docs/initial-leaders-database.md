@@ -451,3 +451,16 @@ The following existing records were independently checked against recent officia
 - Morocco (MAR): the official Maroc.ma government portal reports the 16 October 2026 appointment of the new government and explicitly names Fatima Ezzahra El Mansouri as Head of Government; King Mohammed VI chaired the appointment ceremony. Source: https://maroc.ma/en/news/hm-king-chairs-new-government-appointment-ceremony.
 
 These are targeted confirmations of the named records only. They do not constitute a complete revalidation of the Asian or African databases. The game continues to use a dated static offline snapshot.
+
+
+## Further African and Asian official-source verification — 16 December 2026 (continued)
+
+This targeted pass checked a further set of existing offline records against official government sources. No database changes were required for the officeholders confirmed below:
+
+- Algeria (DZA): the Prime Minister's Office records Abdelmadjid Tebboune as President and confirms Sifi Ghrieb's appointment as Prime Minister on 14 September 2025. The official appointment notice is the direct confirmation for the Prime Minister field; it is not a claim that the appointment itself occurred in December 2026: https://www.premier-ministre.gov.dz/fr/post/le-president-de-la-republique-nomme-monsieur-sifi-ghrieb-premier-ministre-et-le-charge-de-former-le-gouvernement.
+- Djibouti (DJI): the Presidency's 2 November 2026 report identifies Ismail Omar Guelleh as Head of State. This batch confirms the head-of-state field only; the Prime Minister field was not independently rechecked here: https://www.presidence.dj/index.php/article/le-chef-de-l-etat-recoit-le-president-de-l-assemblee-nationale-somalienne-1695.
+- Pakistan (PAK): the Government of Pakistan's official portal lists Asif Ali Zardari as President and Mian Muhammad Shehbaz Sharif as Prime Minister, matching the existing record: https://pakistan.gov.pk/.
+- Bhutan (BTN): the Office of the Prime Minister's current-government page identifies Dasho Tshering Tobgay as Prime Minister for 2024–2028. This confirms the head-of-government field only; the monarch's head-of-state entry was not separately rechecked in this batch: https://pmo.gov.bt/about-us/.
+- Kazakhstan (KAZ): the Government of Kazakhstan's 29 October 2026 report explicitly identifies Olzhas Bektenov as Prime Minister and Kassym-Jomart Tokayev as President, matching the existing record: https://www.gov.kz/org/economy/press/news/details/1319899?lang=en.
+
+These checks cover only the specified offices and sources. Libya and Ethiopia were not counted as verified in this pass because sufficiently clear, current official-source confirmation was not established here. This remains a targeted audit, not a complete revalidation of all African or Asian entries. The database remains a dated offline snapshot and does not update during gameplay.
