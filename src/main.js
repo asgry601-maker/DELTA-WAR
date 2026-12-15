@@ -4,7 +4,7 @@ var canvas=document.getElementById("world-map");
 var viewport=document.getElementById("map-viewport");
 var ctx=canvas.getContext("2d");
 var loading=document.getElementById("map-loading");
-var selected=null,playerCountry=null,pendingCountry=null,features=[],mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0;
+var selected=null,playerCountry=null,pendingCountry=null,features=[],mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
 var palette=["#153f4d","#214b65","#34546a","#365b58","#475a72","#5c4d6c","#5a5945","#315e69","#4e596d","#4e6251","#6a514b","#38516b"];
 function byId(id){return document.getElementById(id);}
@@ -64,8 +64,51 @@ function pointInFeature(lon,lat,feature){var polys=featurePolygons(feature);for(
 function pickCountry(clientX,clientY){var r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,b=mapBox;if(!b||x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)return null;var lon=(x-b.x)/b.w*360-180,lat=90-(y-b.y)/b.h*180;for(var i=features.length-1;i>=0;i--){if(pointInFeature(lon,lat,features[i]))return features[i];}return null;}
 function updateCountry(f){selected=f;if(!f)return;var name=countryName(f);byId("country-name").textContent=name.toUpperCase();byId("country-subtitle").textContent="Country overview";byId("country-population").textContent=formatNumber(prop(f,"POP_EST"));var area=Number(prop(f,"AREA_KM2"));byId("country-area").textContent=isFinite(area)&&area>0?formatNumber(area)+" km²":"—";byId("country-government").textContent=prop(f,"TYPE")||prop(f,"GOVT")||"Republic";byId("country-relations").textContent="Neutral";byId("country-flag").innerHTML=flagForFeature(f);byId("mini-highlight").style.left=(Math.max(5,Math.min(90,(Number(prop(f,"LABEL_X"))+180)/360*100||54)))+"%";draw();if(byId("country-tab-content"))showCountryTab(0);if(byId("module-card")&&byId("module-card").style.display!=="none"&&document.querySelector(".nav-item.active")&&document.querySelector(".nav-item.active").getAttribute("data-section")==="Economy")renderEconomyModule(byId("module-card"));}
 function renderCountryOptions(query){var list=byId("country-options");if(!list)return;var q=String(query||"").toLowerCase(),items=features.filter(function(f){return countryName(f).toLowerCase().indexOf(q)!==-1;});items.sort(function(a,b){return countryName(a).localeCompare(countryName(b));});list.innerHTML="";if(!items.length){var empty=document.createElement("div");empty.className="selection-loading";empty.textContent="No matching countries";list.appendChild(empty);return;}items.forEach(function(feature){var button=document.createElement("button");button.type="button";button.className="country-option"+(pendingCountry===feature?" selected":"");var flag=document.createElement("span");flag.className="country-option-flag";flag.innerHTML=flagForFeature(feature);var name=document.createElement("span");name.className="country-option-name";name.textContent=countryName(feature);var code=document.createElement("small");code.textContent=countryIso(feature);button.appendChild(flag);button.appendChild(name);button.appendChild(code);button.addEventListener("click",function(){pendingCountry=feature;byId("selection-preview-flag").innerHTML=flagForFeature(feature);byId("selection-preview-name").textContent=countryName(feature);byId("start-game").disabled=false;renderCountryOptions(byId("country-search").value);});list.appendChild(button);});}
-function startSelectedCampaign(){if(!pendingCountry)return;setPlayerCountry(pendingCountry);byId("country-select-screen").classList.add("is-hidden");showModule("Map");}
-function setupCountrySelection(){byId("country-search").addEventListener("input",function(){renderCountryOptions(this.value);});byId("start-game").addEventListener("click",startSelectedCampaign);}
+function startSelectedCampaign(){
+ if(!pendingCountry)return;
+ if(isChangingCampaign){
+  var iso=countryIso(pendingCountry);
+  try{
+   if(!iso)throw new Error("country_iso_unavailable");
+   window.sessionStorage.setItem("delta-war-next-campaign",iso);
+   window.localStorage.removeItem("delta-war-ai-save-v1");
+   window.location.reload();
+  }catch(error){showToast("Could not safely reset the campaign. Check browser storage settings.");}
+  return;
+ }
+ setPlayerCountry(pendingCountry);byId("country-select-screen").classList.add("is-hidden");showModule("Map");
+}
+function openCountryChange(){
+ if(!playerCountry)return;
+ isChangingCampaign=true;pendingCountry=playerCountry;
+ byId("campaign-title").textContent="Start a new campaign";
+ byId("campaign-intro").textContent="Choose a new country. Your current campaign and its saved progress will be cleared, and a fresh game will begin.";
+ byId("start-game").innerHTML='START NEW CAMPAIGN <span>›</span>';
+ byId("start-game").disabled=false;
+ byId("cancel-country-change").hidden=false;
+ byId("selection-preview-flag").innerHTML=flagForFeature(playerCountry);
+ byId("selection-preview-name").textContent=countryName(playerCountry);
+ byId("country-search").value="";
+ renderCountryOptions("");
+ byId("country-select-screen").classList.remove("is-hidden");
+}
+function cancelCountryChange(){
+ isChangingCampaign=false;pendingCountry=null;
+ byId("country-select-screen").classList.add("is-hidden");
+ byId("campaign-title").textContent="Choose your nation";
+ byId("campaign-intro").textContent="Select the country you want to lead. Your campaign will begin with its national economy and position on the world map.";
+ byId("start-game").innerHTML='START CAMPAIGN <span>›</span>';
+ byId("start-game").disabled=true;
+ byId("cancel-country-change").hidden=true;
+ byId("selection-preview-flag").textContent="—";
+ byId("selection-preview-name").textContent="No country selected";
+}
+function setupCountrySelection(){
+ byId("country-search").addEventListener("input",function(){renderCountryOptions(this.value);});
+ byId("start-game").addEventListener("click",startSelectedCampaign);
+ byId("change-country").addEventListener("click",openCountryChange);
+ byId("cancel-country-change").addEventListener("click",cancelCountryChange);
+}
 function setupInterface(){
   var card=document.querySelector(".country-card"),heading=document.querySelector(".country-heading");
   var ownButton=document.createElement("button");ownButton.type="button";ownButton.id="show-player-country";ownButton.className="show-player-country";ownButton.textContent="MY COUNTRY";ownButton.addEventListener("click",function(){if(playerCountry){updateCountry(playerCountry);if(byId("module-card").style.display!=="none"&&document.querySelector(".nav-item.active")&&document.querySelector(".nav-item.active").getAttribute("data-section")==="Economy")renderEconomyModule(byId("module-card"));}});heading.appendChild(ownButton);
@@ -107,7 +150,7 @@ function showModule(section){
   var data={Diplomacy:["DIPLOMACY","Treaties, relations, negotiations and mediation","The diplomacy interface is prepared. Game logic will be connected in a later milestone."],Economy:["ECONOMY","Budget, trade, industry, energy and finance","Initial country finances are prepared locally from the offline economy baseline. No live IMF connection is used during gameplay."],Military:["MILITARY","Forces, bases, production and upgrades","Military management interface is prepared; unit simulation is not yet implemented."],Intelligence:["INTELLIGENCE","World reports and country intelligence","Reports will be generated from actual game events in a later milestone."],Settings:["SETTINGS","Game preferences, audio and display","Settings controls will be connected in a later milestone."]}[section];
   card.innerHTML='<div class="eyebrow">DELTA WAR / '+section.toUpperCase()+'</div><h2>'+data[0]+'</h2><p class="module-subtitle">'+data[1]+'</p><div class="module-placeholder">'+data[2]+'</div>';
 }
-function loadMap(){var urls=["https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson","https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"];function tryUrl(i){if(i>=urls.length){loading.textContent="WORLD MAP DATA COULD NOT BE LOADED · CHECK INTERNET";return;}fetch(urls[i]).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){features=(data.features||[]).filter(function(f){return f.geometry&&f.geometry.coordinates;});if(window.DeltaWarAI&&window.DeltaWarAI.manager&&window.DeltaWarAI.MapCountrySync){var syncResult=window.DeltaWarAI.manager.syncMapCountries(window.DeltaWarAI.MapCountrySync.fromFeatures(features));if(syncResult.errors&&syncResult.errors.length)window.DeltaWarAI.manager.log("warning","map_country_sync_partial","Some map countries could not be synchronized.",{module:"world"});if(window.DeltaWarAI.InitialEconomyDatabase){var initialResult=window.DeltaWarAI.InitialEconomyDatabase.build(window.DeltaWarAI.manager,features,window.DeltaWarAI.InitialEconomyData);if(!initialResult.success)window.DeltaWarAI.manager.log("warning","initial_economy_partial","Some initial economy records could not be built.",{module:"economy",updated:initialResult.updated,failed:initialResult.failed.length});}}loading.style.display="none";renderCountryOptions(byId("country-search").value);draw();}).catch(function(){tryUrl(i+1);});}tryUrl(0);}
+function loadMap(){var urls=["https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson","https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson"];function tryUrl(i){if(i>=urls.length){loading.textContent="WORLD MAP DATA COULD NOT BE LOADED · CHECK INTERNET";return;}fetch(urls[i]).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){features=(data.features||[]).filter(function(f){return f.geometry&&f.geometry.coordinates;});if(window.DeltaWarAI&&window.DeltaWarAI.manager&&window.DeltaWarAI.MapCountrySync){var syncResult=window.DeltaWarAI.manager.syncMapCountries(window.DeltaWarAI.MapCountrySync.fromFeatures(features));if(syncResult.errors&&syncResult.errors.length)window.DeltaWarAI.manager.log("warning","map_country_sync_partial","Some map countries could not be synchronized.",{module:"world"});if(window.DeltaWarAI.InitialEconomyDatabase){var initialResult=window.DeltaWarAI.InitialEconomyDatabase.build(window.DeltaWarAI.manager,features,window.DeltaWarAI.InitialEconomyData);if(!initialResult.success)window.DeltaWarAI.manager.log("warning","initial_economy_partial","Some initial economy records could not be built.",{module:"economy",updated:initialResult.updated,failed:initialResult.failed.length});}}loading.style.display="none";var nextCampaign=null;try{nextCampaign=window.sessionStorage.getItem("delta-war-next-campaign");if(nextCampaign)window.sessionStorage.removeItem("delta-war-next-campaign");}catch(storageError){}if(nextCampaign){var nextFeature=features.find(function(f){return countryIso(f)===nextCampaign;});if(nextFeature){pendingCountry=nextFeature;setPlayerCountry(nextFeature);byId("country-select-screen").classList.add("is-hidden");showModule("Map");}else{renderCountryOptions(byId("country-search").value);showToast("Saved country selection was not found. Choose a country again.");}}else{renderCountryOptions(byId("country-search").value);}draw();}).catch(function(){tryUrl(i+1);});}tryUrl(0);}
 function changeZoom(factor){var old=zoom;zoom=Math.max(1,Math.min(5,zoom*factor));var cx=viewport.clientWidth/2,cy=viewport.clientHeight/2;panX=(panX-cx)*zoom/old+cx;panY=(panY-cy)*zoom/old+cy;draw();}
 canvas.addEventListener("pointerdown",function(e){if(e.button!==0)return;dragging=true;dragMoved=false;dragStart={x:e.clientX,y:e.clientY,panX:panX,panY:panY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",function(e){if(!dragging||!dragStart)return;var dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;if(Math.abs(dx)+Math.abs(dy)>4)dragMoved=true;if(dragMoved){panX=dragStart.panX+dx;panY=dragStart.panY+dy;draw();}});
