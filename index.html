@@ -27,7 +27,6 @@
         <button type="button" class="icon-button" aria-label="Exit" title="Exit">⏻</button>
       </div>
     </header>
-
     <section id="map-viewport" aria-label="Interactive political world map">
       <canvas id="world-map" aria-label="World map. Click a country to select it."></canvas>
       <div id="map-loading" class="map-loading"><span class="loading-pulse"></span> PREPARING WORLD MAP</div>
@@ -53,7 +52,6 @@
       </aside>
       <div class="map-hint"><span>DRAG</span> Move map <i></i><span>SCROLL</span> Zoom <i></i><span>CLICK</span> Select country</div>
     </section>
-
     <nav class="bottom-bar" aria-label="Main game navigation">
       <div class="nav-items">
         <button type="button" class="nav-item active" data-section="Map"><span class="nav-icon">◎</span><span>Map</span></button>
@@ -95,6 +93,8 @@
   <script src="src/ai/integration/economy-data-sync.js"></script>
   <script src="src/ai/ai-manager.js"></script>
   <script src="src/ai/integration/imf-fiscal-import.js"></script>
+  <script src="src/ai/integration/imf-gfs-import.js"></script>
   <script src="src/main.js"></script>
+  <script src="src/ai/integration/imf-gfs-import-ui.js"></script>
 </body>
 </html>
