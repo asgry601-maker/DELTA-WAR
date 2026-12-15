@@ -1,0 +1,1 @@
+(function(root){root.DeltaWarAI=root.DeltaWarAI||{};root.DeltaWarAI.InitialEconomyData={schemaVersion:1,datasetVersion:"pending-world-bank-build",generatedAt:null,countries:{}};}(typeof window!=="undefined"?window:this));
