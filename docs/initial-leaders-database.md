@@ -47,3 +47,34 @@ Regional source checks:
 - [Azerbaijan President's official website](https://president.az/en)
 - [CIA World Leaders — Georgia](https://www.cia.gov/resources/world-leaders/foreign-governments/georgia/)
 - [Georgia's official diplomatic mission report, 8 December 2026](https://uae.mfa.gov.ge/en/news/564582-saqartvelos-premier-ministri-irakli-kobakhidze-arabta-gaertianebuli-saamiroebis-prezidents-sheikh-mo)
+
+
+## Eastern Europe, Balkans and Baltic coverage added in this pass
+
+Snapshot check: 15 December 2026.
+
+- Albania — Edi Rama
+- Bulgaria — Rumen Radev
+- Croatia — Andrej Plenković
+- North Macedonia — Hristijan Mickoski
+- Belarus — Aleksandr Lukashenko
+- Moldova — Vasile Tofan
+- Poland — Donald Tusk
+- Romania — Nicușor Dan
+- Ukraine — Volodymyr Zelenskyy
+- Estonia — Kristen Michal
+- Latvia — Andris Kulbergs
+- Slovakia — Robert Fico
+- Slovenia — Janez Janša
+- Hungary — Péter Magyar
+
+The data also retains the separately recorded heads of state for these countries. The in-game display uses the head of government where that office is the principal executive political leadership role, and the president in presidential or semi-presidential systems.
+
+Sources checked:
+- European Council members directory (current EU heads of government/state): https://www.consilium.europa.eu/en/european-council/members/
+- Ukraine President official website: https://www.president.gov.ua/en/
+- Belarus President official portal: https://president.gov.by/en/president
+- Estonia Parliament announcement on President Ülle Madise: https://www.riigikogu.ee/en/pressiteated/ulle-madise-took-the-oath-of-office-of-the-president-of-the-republic/
+- Moldova PM election reports: https://apnews.com/article/22c8c6d3298d3f00b09fd0c1c065bcac and https://www.reuters.com/world/moldova-approves-new-government-led-by-vasile-tofan-2026-07-21/
+- UN Protocol-derived leadership list (15 October 2026): https://stateintegrity.org.uk/power/world-leaders
+
