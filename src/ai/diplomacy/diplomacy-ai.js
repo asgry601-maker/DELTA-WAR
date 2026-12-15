@@ -25,6 +25,14 @@ function createRelationship(data) {
     trust: clamp(data.trust, 0, 100, 50),
     tension: clamp(data.tension, 0, 100, 0),
     sharedTreaties: Array.isArray(data.sharedTreaties) ? data.sharedTreaties.slice(0) : [],
+    status: data.status || "normal",
+    conflictStatus: data.conflictStatus || "none",
+    treaties: Array.isArray(data.treaties) ? data.treaties.slice(0) : [],
+    sanctions: Array.isArray(data.sanctions) ? data.sanctions.slice(0) : [],
+    source: data.source || null,
+    sourceDate: data.sourceDate || null,
+    confidence: data.confidence || "unrated",
+    isInitialBaseline: data.isInitialBaseline === true,
     updatedAt: data.updatedAt || Date.now()
   };
 }
