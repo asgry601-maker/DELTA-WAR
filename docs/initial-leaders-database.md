@@ -2,7 +2,7 @@
 
 - Snapshot date: 20 October 2026 (latest UN Protocol public list used for this data pass).
 - Runtime behavior: static offline data; no live API is called during gameplay.
-- Current coverage in this pass: 60 sovereign countries across several regions. The map contains additional countries that are not yet included; those show an explicit "Not listed in offline snapshot" state rather than a guessed name.
+- Current coverage in this pass: 61 sovereign countries across several regions. The map contains additional countries that are not yet included; those show an explicit "Not listed in offline snapshot" state rather than a guessed name.
 - Primary source: [United Nations Protocol and Liaison Services — Public List of Heads of State, Heads of Government and Ministers for Foreign Affairs (20 October 2026)](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf).
 - Earlier cross-check for the ASEAN/G20 subset: [World Leaders Current](https://github.com/open-data-archive/world-leaders-current).
 
