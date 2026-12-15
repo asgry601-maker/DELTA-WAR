@@ -146,3 +146,15 @@ button{font:inherit}
 .diplomacy-members-list li{font-size:10px;color:#d9edf5}
 .diplomacy-members-note{display:block;margin-top:10px;color:#e5c27b;font-size:9px;line-height:1.5}
 @media(max-width:760px){.diplomacy-members-list ul{grid-template-columns:1fr}.diplomacy-members-list li{font-size:9px}}
+
+/* Native disclosure control for alliance membership */
+.diplomacy-members-details{flex:0 0 auto;min-width:94px}
+.diplomacy-members-details summary{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:5px 8px;border:1px solid rgba(50,173,205,.38);border-radius:4px;background:rgba(7,53,75,.7);color:#9de8f7;font-size:9px;font-weight:700;letter-spacing:.5px;cursor:pointer;list-style:none;user-select:none}
+.diplomacy-members-details summary::-webkit-details-marker{display:none}
+.diplomacy-members-details summary::after{content:" +";margin-left:5px}
+.diplomacy-members-details[open] summary::after{content:" −"}
+.diplomacy-members-details summary:hover{border-color:#39d9ff;background:rgba(9,83,112,.9);color:#fff}
+.diplomacy-members-list{margin-top:9px;min-width:220px}
+.diplomacy-members-list ul{max-height:230px;overflow:auto}
+.diplomacy-members-details[open]{position:relative;z-index:5}
+@media(max-width:760px){.diplomacy-members-details{min-width:82px}.diplomacy-members-details summary{font-size:8px;padding:5px}}
