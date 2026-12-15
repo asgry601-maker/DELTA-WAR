@@ -68,7 +68,7 @@ var leaders = {
 };
 ns.InitialLeadersData = {
   snapshotDate:"2026-10-20",
-  coverage:"60 sovereign countries across all game regions; remaining map countries are explicitly unlisted until verified",
+  coverage:"61 sovereign countries across all game regions; remaining map countries are explicitly unlisted until verified",
   source:"United Nations Protocol and Liaison Services — Public List dated 20 October 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
   leaders:leaders
