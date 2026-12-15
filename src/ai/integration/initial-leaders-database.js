@@ -113,7 +113,19 @@ var leaders = {
   ESP:{headOfGovernment:"Pedro Sánchez",headOfGovernmentTitle:"Acting President of the Government",leader:"Pedro Sánchez"},
   SWE:{headOfGovernment:"Ulf Kristersson",headOfGovernmentTitle:"Prime Minister",leader:"Ulf Kristersson"},
   NOR:{headOfGovernment:"Jonas Gahr Støre",headOfGovernmentTitle:"Prime Minister",leader:"Jonas Gahr Støre"},
-  ISL:{headOfState:"Halla Tómasdóttir",headOfStateTitle:"President",headOfGovernment:"Kristrún Frostadóttir",headOfGovernmentTitle:"Prime Minister",leader:"Kristrún Frostadóttir"}
+  ISL:{headOfState:"Halla Tómasdóttir",headOfStateTitle:"President",headOfGovernment:"Kristrún Frostadóttir",headOfGovernmentTitle:"Prime Minister",leader:"Kristrún Frostadóttir"},
+  AFG:{headOfState:"Hibatullah Akhundzada",headOfStateTitle:"Supreme Leader",leader:"Hibatullah Akhundzada"},
+  BGD:{headOfState:"Mirza Fakhrul Islam Alamgir",headOfStateTitle:"President",headOfGovernment:"Tarique Rahman",headOfGovernmentTitle:"Prime Minister",leader:"Tarique Rahman"},
+  BTN:{headOfGovernment:"Tshering Tobgay",headOfGovernmentTitle:"Prime Minister",leader:"Tshering Tobgay"},
+  MDV:{headOfState:"Mohamed Muizzu",headOfStateTitle:"President",headOfGovernment:"Mohamed Muizzu",headOfGovernmentTitle:"President",leader:"Mohamed Muizzu"},
+  MNG:{headOfState:"Ukhnaagiin Khürelsükh",headOfStateTitle:"President",headOfGovernment:"Gombojav Zandanshatar",headOfGovernmentTitle:"Prime Minister",leader:"Gombojav Zandanshatar"},
+  PAK:{headOfGovernment:"Shehbaz Sharif",headOfGovernmentTitle:"Prime Minister",leader:"Shehbaz Sharif"},
+  LKA:{headOfState:"Anura Kumara Dissanayake",headOfStateTitle:"President",headOfGovernment:"Harini Amarasuriya",headOfGovernmentTitle:"Prime Minister",leader:"Anura Kumara Dissanayake"},
+  KAZ:{headOfState:"Kassym-Jomart Tokayev",headOfStateTitle:"President",headOfGovernment:"Olzhas Bektenov",headOfGovernmentTitle:"Prime Minister",leader:"Kassym-Jomart Tokayev"},
+  KGZ:{headOfState:"Sadyr Japarov",headOfStateTitle:"President",headOfGovernment:"Adylbek Kasymaliev",headOfGovernmentTitle:"Chairman of the Cabinet of Ministers",leader:"Sadyr Japarov"},
+  TJK:{headOfState:"Emomali Rahmon",headOfStateTitle:"President",headOfGovernment:"Qohir Rasulzoda",headOfGovernmentTitle:"Prime Minister",leader:"Emomali Rahmon"},
+  TKM:{headOfState:"Serdar Berdimuhamedow",headOfStateTitle:"President",headOfGovernment:"Serdar Berdimuhamedow",headOfGovernmentTitle:"President",leader:"Serdar Berdimuhamedow"},
+  UZB:{headOfState:"Shavkat Mirziyoyev",headOfStateTitle:"President",headOfGovernment:"Abdulla Aripov",headOfGovernmentTitle:"Prime Minister",leader:"Shavkat Mirziyoyev"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // Israel: the prime minister is the principal executive political leader for the game display.
@@ -138,7 +150,7 @@ leaders.ITA.leader="Giorgia Meloni";
 leaders.LTU.leader="Inga Ruginienė";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
-  coverage:"109 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
+  coverage:"121 countries and country entities across several regions; remaining map countries are explicitly unlisted until verified",
   source:"Mixed dated offline snapshot: UN Protocol public list (20 October 2026) plus regional cross-checks dated 15 December 2026",
   sourceUrl:"https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf",
   regionalSourceUrls:["https://readout.meforum.org/countries/","https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/","https://commonslibrary.parliament.uk/research-briefings/CBP-10829/","https://www.fm.gov.om/en/68337/","https://www.president.gov.il/en/president/","https://www.presidentalalimi.net/en/news2155.html"],
