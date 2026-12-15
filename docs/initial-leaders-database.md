@@ -281,3 +281,30 @@ Official/current cross-checks:
 - Government of New Caledonia states that its 19th government was elected on 31 July 2026 and that Milakulo Tukumuli was elected President: https://gouv.nc/gouvernement-et-institutions/les-membres-du-19e-gouvernement
 
 After these additions, all seven map features tagged as Oceania in the current Natural Earth file have matching database keys. The overall database now contains 170 unique records. This is a map-feature coverage result, not a complete list of every Pacific island state: several small island states are not represented as separate features in this particular 1:110m map dataset. No claims are made about map geometry for entities absent from that source.
+
+
+## North American map-coverage expansion — 16 December 2026
+
+The game's current Natural Earth 1:110m country GeoJSON contains 18 features tagged `CONTINENT = North America`. The map's `ADM0_A3` identifiers were compared against the offline leader database. Ten records were already present; eight missing map keys were added: HTI, DOM, GRL, CRI, NIC, HND, PRI, and CUB. With these additions, all 18 North America-tagged map features have matching database records.
+
+New records and display treatment:
+- Haiti (HTI) — Alix Didier Fils-Aimé, Prime Minister. The Transitional Presidential Council's mandate ended on 7 February 2026; the Council of Ministers, led by Fils-Aimé, assumed responsibility. No serving president is represented in this snapshot, and the game displays Fils-Aimé as the principal executive leader.
+- Dominican Republic (DOM) — Luis Rodolfo Abinader Corona, President.
+- Greenland (GRL) — Frederik X, King and head of state of the Kingdom of Denmark; Jens-Frederik Nielsen, Prime Minister of Greenland. The game displays the locally elected Greenlandic executive. Greenland is an autonomous part of the Kingdom of Denmark, not an independent sovereign state.
+- Costa Rica (CRI) — Laura Fernández Delgado, President for the 2026–2030 term.
+- Nicaragua (NIC) — Daniel Ortega Saavedra and Rosario Murillo, Co-Presidents; both are recorded together because the constitutional executive office is jointly held.
+- Honduras (HND) — Nasry Juan Asfura Zablah, President for the 2026–2030 term.
+- Puerto Rico (PRI) — Donald J. Trump, President of the United States (sovereign state); Jenniffer González-Colón, Governor of Puerto Rico. The game displays the locally elected Governor. Puerto Rico is a U.S. territory, not an independent sovereign state.
+- Cuba (CUB) — Miguel Mario Díaz-Canel Bermúdez, President; Manuel Marrero Cruz, Prime Minister.
+
+Official and current cross-checks:
+- Haiti: France Diplomatie country brief updated 23 October 2026 identifies Alix Didier Fils-Aimé as Head of Government and records the end of the Transitional Presidential Council's mandate; CARICOM statement of 10 February 2026 confirms the Council of Ministers assumed responsibility under the Prime Minister; Haiti Government notice of 3 March 2026 confirms the new government presentation: https://www.diplomatie.gouv.fr/fr/information-par-pays/haiti/presentation-d-haiti and https://caricom.org/statement-by-the-conference-of-heads-of-government-of-the-caribbean-community-caricom-end-of-the-transitional-presidential-council-in-haiti/ and https://communication.gouv.ht/communiques/
+- Dominican Republic: CIA World Leaders directory, updated 21 October 2026: https://www.cia.gov/resources/world-leaders/foreign-governments/dominican-republic/
+- Greenland: Nordic Council facts page identifies King Frederik X and Jens-Frederik Nielsen as head of state and head of government; Denmark's Prime Minister's Office confirmed Nielsen as Greenland's Prime Minister in its 22 September 2026 agreement announcement: https://www.norden.org/en/information/facts-about-greenland and https://english.stm.dk/press/press-releases/agreement-between-greenland-denmark-and-the-united-states
+- Costa Rica: Presidency of Costa Rica, current President page, identifies Laura Fernández Delgado for 2026–2030: https://www.presidencia.go.cr/su-presidente/presidente-de-la-republica
+- Nicaragua: CIA World Leaders directory, updated 18 September 2026, lists Daniel Ortega and Rosario Murillo as Co-Presidents: https://www.cia.gov/resources/world-leaders/foreign-governments/nicaragua/
+- Honduras: Honduras Secretariat of National Defense reports Nasry Juan Asfura Zablah's 2026 inauguration and 2026–2030 term: https://www.sedena.gob.hn/noticias/toma-de-posesion-presidencial-2026
+- Puerto Rico: USAGov identifies Jenniffer González-Colón as Governor; the U.S. White House identifies Donald J. Trump as President: https://www.usa.gov/states/puerto-rico and https://www.whitehouse.gov/presidents/donald-j-trump/
+- Cuba: CIA World Leaders directory and Australian Department of Foreign Affairs and Trade list Miguel Díaz-Canel as President and Manuel Marrero Cruz as Prime Minister: https://www.cia.gov/resources/world-leaders/foreign-governments/cuba/ and https://www.dfat.gov.au/geo/heads-of-government/cuba
+
+The eight new records bring the overall offline leader database to 178 unique map-country/entity records. Coverage refers to the current map's 18 North America-tagged features, including Central American and Caribbean map features classified by Natural Earth as part of North America. It does not imply that Greenland or Puerto Rico are independent states. This remains a dated offline snapshot, not a live political feed.
