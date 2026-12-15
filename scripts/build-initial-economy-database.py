@@ -81,6 +81,7 @@ def latest_at_or_before(series, year):
 def main():
     print("Downloading country metadata", flush=True)
     fetch_country_regions()
+    print("World Bank country metadata records:", len(COUNTRY_REGIONS), flush=True)
     all_data = {}
     for name, code in INDICATORS.items():
         print("Downloading", name, code, flush=True)
