@@ -18,7 +18,7 @@ var SOURCES = {
 };
 var organizations = [
   { id:"NATO", name:"North Atlantic Treaty Organization", category:"collective_defence", obligation:"Article 5 collective-defence alliance", members:[
-    "ALB","BEL","BGR","CAN","HRV","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","ISL","ITA","LVA","LTU","LUX","MNE","MKD","NOR","POL","PRT","ROU","SVK","SVN","ESP","SWE","TUR","GBR","USA"
+    "ALB","BEL","BGR","CAN","HRV","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","ISL","ITA","LVA","LTU","LUX","MNE","MKD","NLD","NOR","POL","PRT","ROU","SVK","SVN","ESP","SWE","TUR","GBR","USA"
   ], source:SOURCES.nato },
   { id:"EU", name:"European Union", category:"political_economic_union", obligation:"Political and economic union; Article 42(7) mutual-assistance clause is not the same as NATO membership", members:[
     "AUT","BEL","BGR","HRV","CYP","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","IRL","ITA","LVA","LTU","LUX","MLT","NLD","POL","PRT","ROU","SVK","SVN","ESP","SWE"
