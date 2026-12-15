@@ -47,10 +47,8 @@ function number(value) {
 }
 function classify(label) {
   var s = norm(label);
-  if ((s.indexOf("cash and deposits") !== -1 || s.indexOf("currency and deposits") !== -1 || s.indexOf("cash equivalents") !== -1) &&
-      s.indexOf("change in") === -1) return "cash";
-  if ((s.indexOf("gross debt") !== -1 || s.indexOf("debt gross") !== -1) &&
-      s.indexOf("net debt") === -1) return "debt";
+  if ((s.indexOf("cash and deposits") !== -1 || s.indexOf("currency and deposits") !== -1 || s.indexOf("cash equivalents") !== -1) && s.indexOf("change in") === -1) return "cash";
+  if ((s.indexOf("gross debt") !== -1 || s.indexOf("debt gross") !== -1) && s.indexOf("net debt") === -1) return "debt";
   if (s.indexOf("total sources of cash") !== -1 || s.indexOf("total cash receipts") !== -1 || s.indexOf("cash inflows") !== -1) return "cashReceipts";
   if (s.indexOf("total uses of cash") !== -1 || s.indexOf("total cash payments") !== -1 || s.indexOf("cash outflows") !== -1) return "cashPayments";
   return null;
@@ -67,24 +65,17 @@ function unitInfo(row, unitHeader, multiplierHeader) {
   var unit = norm(unitHeader ? row[unitHeader] : "");
   var multiplier = multiplierHeader ? number(row[multiplierHeader]) : null;
   var factor = multiplier === null ? 1 : Math.pow(10, multiplier);
-  if (unit.indexOf("percent") !== -1 || unit.indexOf("% of gdp") !== -1 || unit === "pc gdp" || unit === "pc of gdp") {
-    return { kind: "percent_gdp", factor: 1, label: "percent_of_gdp" };
-  }
-  if (unit.indexOf("usd") !== -1 || unit.indexOf("us dollar") !== -1 || unit === "usd") {
+  if (unit.indexOf("percent") !== -1 || unit.indexOf("% of gdp") !== -1 || unit === "pc gdp" || unit === "pc of gdp") return { kind: "percent_gdp", factor: 1, label: "percent_of_gdp" };
+  if (unit.indexOf("usd") !== -1 || unit.indexOf("us dollar") !== -1) {
     if (unit.indexOf("billion") !== -1) factor = 1e9;
     else if (unit.indexOf("million") !== -1) factor = 1e6;
     else if (unit.indexOf("thousand") !== -1) factor = 1e3;
     return { kind: "usd", factor: factor, label: unit || "USD" };
   }
-  if (unit === "usd billion" || unit === "usd billions") return { kind: "usd", factor: 1e9, label: unit };
-  if (unit === "usd million" || unit === "usd millions") return { kind: "usd", factor: 1e6, label: unit };
-  if (unit === "usd" || unit === "us dollar") return { kind: "usd", factor: 1, label: unit };
-  if (unit.indexOf("domestic currency") !== -1 || unit === "xdc" || unit.indexOf("national currency") !== -1) {
-    return { kind: "local_currency", factor: factor, label: unit || "domestic_currency" };
-  }
+  if (unit.indexOf("domestic currency") !== -1 || unit === "xdc" || unit.indexOf("national currency") !== -1) return { kind: "local_currency", factor: factor, label: unit || "domestic_currency" };
   return { kind: "unknown", factor: factor, label: unit || "unspecified" };
 }
-function parseRows(raw, year, sourceKind) {
+function parseRows(raw, year) {
   if (!raw) return { records: {}, rows: 0, rejected: 0, reason: "file_not_provided" };
   var table = parseTable(raw), h = table.headers;
   var isoH = findHeader(h, ["ISO3", "ISO_A3", "ISO", "REF_AREA", "COUNTRY_CODE", "COUNTRY"]);
@@ -95,34 +86,31 @@ function parseRows(raw, year, sourceKind) {
   var multiplierH = findHeader(h, ["UNIT_MULT", "UNIT_MULTIPLIER", "MULTIPLIER"]);
   var coverageH = findHeader(h, ["GOVERNMENT_LEVEL", "GOVERNMENT", "SUBSECTOR", "SECTOR", "REF_SECTOR", "GOV_COVERAGE"]);
   var frequencyH = findHeader(h, ["FREQ", "FREQUENCY"]);
+  var wideYearH = findHeader(h, [String(year)]);
   var records = {}, rejected = 0, accepted = 0;
-  if (!isoH || !indicatorH || (!yearH && !findHeader(h, [String(year)])) || (!valueH && !findHeader(h, [String(year)]))) {
+  if (!isoH || !indicatorH || (!yearH && !wideYearH) || (!valueH && !wideYearH)) {
     return { records: records, rows: 0, rejected: table.rows.length, reason: "unrecognized_imf_gfs_csv",
       required: ["ISO3/REF_AREA", "INDICATOR/MEASURE", "TIME_PERIOD/YEAR", "OBS_VALUE/VALUE", "UNIT_MEASURE"] };
   }
   table.rows.forEach(function (row) {
     var iso = String(row[isoH] || "").trim().toUpperCase();
     if (!/^[A-Z]{3}$/.test(iso)) { rejected += 1; return; }
-    var indicator = String(row[indicatorH] || "");
-    var kind = classify(indicator);
+    var kind = classify(row[indicatorH]);
     if (!kind) return;
-    var period = String(yearH ? row[yearH] : row[String(year)] || "").trim();
+    var period = String(yearH ? row[yearH] : row[wideYearH] || "").trim();
     if (period !== String(year)) return;
     if (frequencyH && String(row[frequencyH] || "").trim() && !/^(A|ANNUAL|YEAR)$/i.test(String(row[frequencyH]).trim())) return;
-    var value = number(valueH ? row[valueH] : row[String(year)]);
+    var value = number(valueH ? row[valueH] : row[wideYearH]);
     if (value === null || value < 0) { rejected += 1; return; }
     var coverage = coverageName(coverageH ? row[coverageH] : "");
     var unit = unitInfo(row, unitH, multiplierH);
     var key = iso + "|" + coverage;
     if (!records[key]) records[key] = { iso3: iso, year: year, coverage: coverage, values: {}, units: {}, labels: {}, duplicates: {} };
     var rec = records[key];
-    if (rec.values[kind] !== undefined) {
-      rec.duplicates[kind] = true;
-      return;
-    }
+    if (rec.values[kind] !== undefined) { rec.duplicates[kind] = true; return; }
     rec.values[kind] = value;
     rec.units[kind] = unit;
-    rec.labels[kind] = indicator;
+    rec.labels[kind] = String(row[indicatorH] || "");
     accepted += 1;
   });
   return { records: records, rows: accepted, rejected: rejected, reason: null };
@@ -140,8 +128,8 @@ function importData(manager, balanceSheetRaw, cashFlowRaw, year, options) {
   options = options || {};
   year = Number(year) || DEFAULT_YEAR;
   if (!manager || typeof manager.getCountry !== "function") return { success: false, reason: "invalid_manager" };
-  var bs = parseRows(balanceSheetRaw, year, "balance_sheet");
-  var cf = parseRows(cashFlowRaw, year, "cash_flow");
+  var bs = parseRows(balanceSheetRaw, year);
+  var cf = parseRows(cashFlowRaw, year);
   if (bs.reason && cf.reason) return { success: false, reason: bs.reason + ";" + cf.reason, required: bs.required || cf.required };
   var combined = {};
   [bs, cf].forEach(function (parsed) {
@@ -150,16 +138,13 @@ function importData(manager, balanceSheetRaw, cashFlowRaw, year, options) {
       var target = combined[key], source = parsed.records[key];
       Object.keys(source.values).forEach(function (kind) {
         if (target.values[kind] !== undefined) target.duplicates[kind] = true;
-        else {
-          target.values[kind] = source.values[kind];
-          target.units[kind] = source.units[kind];
-          target.labels[kind] = source.labels[kind];
-        }
+        else { target.values[kind] = source.values[kind]; target.units[kind] = source.units[kind]; target.labels[kind] = source.labels[kind]; }
       });
       Object.keys(source.duplicates).forEach(function (kind) { target.duplicates[kind] = true; });
     });
   });
-  var updated = 0, seededCash = 0, seededDebt = 0, reportedOnly = 0, skipped = [], autosave = !!(manager.persistence && manager.persistence.autoSave);
+  var updated = 0, seededCash = 0, seededDebt = 0, reportedOnly = 0, skipped = [];
+  var autosave = !!(manager.persistence && manager.persistence.autoSave);
   if (autosave) manager.persistence.autoSave = false;
   try {
     Object.keys(combined).forEach(function (key) {
@@ -177,48 +162,49 @@ function importData(manager, balanceSheetRaw, cashFlowRaw, year, options) {
           importedAt: Date.now()
         }
       };
-      var comparable = rec.coverage === "general_government" && Number(fiscal.referenceYear) === year;
-      var hasAny = false;
+      var sameYearAndCoverage = rec.coverage === "general_government" && Number(fiscal.referenceYear) === year;
+      var gameAlreadyStarted = Number(economy.economyTurnCount) > 0 ||
+        (Array.isArray(economy.economyTransactions) && economy.economyTransactions.length > 0);
+      var canSeed = sameYearAndCoverage && !gameAlreadyStarted;
+      var hasAny = false, cashWasSeeded = false, debtWasSeeded = false;
       ["cash", "debt", "cashReceipts", "cashPayments"].forEach(function (kind) {
         if (rec.values[kind] === undefined) return;
         hasAny = true;
-        if (rec.duplicates[kind]) {
-          patch.gfsOpeningBalance[kind + "Status"] = "ambiguous_duplicate_rows";
-          return;
-        }
+        if (rec.duplicates[kind]) { patch.gfsOpeningBalance[kind + "Status"] = "ambiguous_duplicate_rows"; return; }
         var converted = toUsdBillions(rec.values[kind], rec.units[kind], fiscal);
         patch.gfsOpeningBalance.units[kind] = rec.units[kind].label;
         patch.gfsOpeningBalance.labels[kind] = rec.labels[kind];
         if (converted.value === null) {
-          patch.gfsOpeningBalance[kind + "ReportedValue"] = rec.values[kind];
+          patch.gfsOpeningBalance[kind + "ReportedValue"] = rec.values[kind] * (rec.units[kind] ? rec.units[kind].factor : 1);
           patch.gfsOpeningBalance[kind + "Status"] = converted.reason;
           return;
         }
         patch.gfsOpeningBalance[kind + "UsdBillions"] = Math.round(converted.value * 1e6) / 1e6;
-        patch.gfsOpeningBalance[kind + "Status"] = comparable ? "comparable_usd_value" : "reported_not_seeded";
-        if (comparable && kind === "cash") {
+        patch.gfsOpeningBalance[kind + "Status"] = canSeed ? "comparable_usd_value" : (gameAlreadyStarted ? "game_already_started" : "reported_not_seeded");
+        if (canSeed && kind === "cash") {
           patch.treasuryCashBalance = patch.gfsOpeningBalance.cashUsdBillions;
           patch.budget = patch.treasuryCashBalance;
-          patch.treasuryBaseline = "imf_gfs_reported_cash_balance";
-          seededCash += 1;
+          patch.treasuryBaseline = "imf_gfs_reported_cash_and_deposits";
+          cashWasSeeded = true;
         }
-        if (comparable && kind === "debt") {
+        if (canSeed && kind === "debt") {
           patch.reportedGrossDebtUsdBillions = patch.gfsOpeningBalance.debtUsdBillions;
           patch.simulatedDebtBalance = patch.gfsOpeningBalance.debtUsdBillions;
           patch.debtBaseline = "imf_gfs_reported_gross_debt";
-          seededDebt += 1;
+          debtWasSeeded = true;
         }
       });
       if (!hasAny) return;
-      if (!comparable) {
-        patch.gfsOpeningBalance.seedStatus = "not_seeded_coverage_or_year_mismatch";
-        reportedOnly += 1;
-      } else {
-        patch.gfsOpeningBalance.seedStatus = "comparable_year_and_general_government";
-      }
+      if (cashWasSeeded || debtWasSeeded) patch.gfsOpeningBalance.seedStatus = "comparable_year_and_general_government";
+      else if (gameAlreadyStarted) patch.gfsOpeningBalance.seedStatus = "game_already_started";
+      else patch.gfsOpeningBalance.seedStatus = "reported_only_not_comparable_or_convertible";
       var result = manager.updateCountryDomain(id, "economy", patch, "economy");
-      if (result && result.success) updated += 1;
-      else skipped.push({ iso3: rec.iso3, reason: result && result.reason || "country_update_failed" });
+      if (result && result.success) {
+        updated += 1;
+        if (cashWasSeeded) seededCash += 1;
+        if (debtWasSeeded) seededDebt += 1;
+        if (!cashWasSeeded && !debtWasSeeded) reportedOnly += 1;
+      } else skipped.push({ iso3: rec.iso3, reason: result && result.reason || "country_update_failed" });
     });
   } finally {
     if (autosave) { manager.persistence.autoSave = true; manager.saveAI(); }
@@ -235,17 +221,11 @@ function importData(manager, balanceSheetRaw, cashFlowRaw, year, options) {
     rejectedRows: bs.rejected + cf.rejected,
     skipped: skipped,
     source: "IMF Government Finance Statistics",
-    note: "Balances seed the simulation only when denominated in USD (or % GDP with same-year WEO GDP) and reported for general government in the same year as WEO fiscal flows. Local-currency values and mismatched coverage remain reported-only."
+    note: "Balances seed the simulation only before the first turn, when denominated in USD (or % GDP with same-year WEO GDP) and reported for general government in the same year as WEO fiscal flows. Local-currency values and coverage mismatches remain reported-only."
   };
 }
 ns.AIManager.prototype.importIMFGFSData = function (balanceSheetRaw, cashFlowRaw, year, options) {
   return importData(this, balanceSheetRaw, cashFlowRaw, year, options);
 };
-ns.IMFGFSImport = {
-  parseTable: parseTable,
-  parseRows: parseRows,
-  classify: classify,
-  importData: importData,
-  defaultYear: DEFAULT_YEAR
-};
+ns.IMFGFSImport = { parseTable: parseTable, parseRows: parseRows, classify: classify, importData: importData, defaultYear: DEFAULT_YEAR };
 }(typeof window !== "undefined" ? window : this));
