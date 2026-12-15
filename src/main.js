@@ -124,7 +124,15 @@ function showCountryTab(index){
   document.querySelectorAll("[data-country-tab]").forEach(function(b){b.classList.toggle("active",Number(b.getAttribute("data-country-tab"))===index);});
   var f=selected,p=f&&f.properties||{},box=byId("country-tab-content");if(!box)return;var rows=[];
   function row(k,v){rows.push('<div class="info-row"><span>'+k+'</span><strong>'+((v===undefined||v===null||v==="")?"—":v)+'</strong></div>');}
-  if(index===0){row("Capital",p.CAPITAL);row("Continent",p.CONTINENT);row("Population",formatNumber(p.POP_EST));row("Area",formatNumber(p.AREA_KM2)+" km²");row("Government",p.TYPE);row("Leader","Not initialized");}
+  if(index===0){
+    row("Capital",p.CAPITAL);row("Continent",p.CONTINENT);row("Population",formatNumber(p.POP_EST));row("Area",formatNumber(p.AREA_KM2)+" km²");row("Government",p.TYPE);
+    var iso=countryIso(f),leaderData=window.DeltaWarAI&&window.DeltaWarAI.InitialLeadersData,leader=leaderData&&leaderData.leaders&&leaderData.leaders[iso];
+    if(leader){
+      var displayName=leader.name;
+      if(displayName.length>23){var words=displayName.split(/\\s+/);displayName=words.length>2?words[0]+" "+words[words.length-1]:words[0].charAt(0)+". "+words[words.length-1];}
+      row("Leader · "+leader.role,displayName);
+    }else{row("Leader","Not listed in offline snapshot");}
+  }
   if(index===1){
     var country=economyForFeature(f),economy=country&&country.economy||{},fiscal=economy.fiscal||{},initial=economy.initialEconomy||fiscal;
     if(country&&initial){
@@ -187,7 +195,24 @@ function renderDiplomacyModule(card){
   if(regimes.length){regimes.forEach(function(item){row(sanctionsSection,item.issuer+" restrictive measures",item.scope.replace(/_/g," "),item.note);});}
   else{row(sanctionsSection,"No recorded country-based EU sanctions regime","—","This does not rule out individual or thematic measures.");}
   var orgSection=section("INTERNATIONAL ORGANIZATIONS IN THE BASELINE");
-  (data&&data.organizations||[]).forEach(function(org){var count=org.members.length;var detail=org.obligation;if(org.disputedMembers&&org.disputedMembers.length)detail+=" · Some membership statuses are disputed.";row(orgSection,org.id,count+" listed members",detail);});
+  var isoNames={};
+  if(manager){manager.listCountryIds().forEach(function(id){var c=manager.getCountry(id);if(c&&c.identity&&c.identity.iso3)isoNames[c.identity.iso3]=c.identity.name;});}
+  (data&&data.organizations||[]).forEach(function(org,index){
+    var item=document.createElement("div");item.className="diplomacy-row";
+    var copy=document.createElement("div");copy.className="diplomacy-row-copy";
+    var name=document.createElement("strong");name.textContent=org.name||org.id;copy.appendChild(name);
+    var detail=document.createElement("small");detail.textContent=org.obligation||"International organization";copy.appendChild(detail);
+    var button=document.createElement("button");button.type="button";button.className="diplomacy-status org-members-button";button.textContent=org.members.length+" MEMBERS";button.setAttribute("aria-expanded","false");
+    item.appendChild(copy);item.appendChild(button);orgSection.appendChild(item);
+    var list=document.createElement("div");list.className="diplomacy-members-list";list.hidden=true;
+    var heading=document.createElement("strong");heading.textContent="MEMBER COUNTRIES";list.appendChild(heading);
+    var ul=document.createElement("ul");
+    org.members.map(function(code){return isoNames[code]||code;}).sort(function(a,b){return a.localeCompare(b);}).forEach(function(countryName){var li=document.createElement("li");li.textContent=countryName;ul.appendChild(li);});
+    list.appendChild(ul);
+    if(org.disputedMembers&&org.disputedMembers.length){var disputed=document.createElement("small");disputed.className="diplomacy-members-note";disputed.textContent="Disputed status: "+org.disputedMembers.map(function(x){return isoNames[x.iso3]||x.iso3;}).join(", ");list.appendChild(disputed);}
+    orgSection.appendChild(list);
+    button.addEventListener("click",function(){var opening=list.hidden;list.hidden=!opening;button.setAttribute("aria-expanded",opening?"true":"false");button.textContent=opening?"HIDE MEMBERS":org.members.length+" MEMBERS";});
+  });
   var note=document.createElement("div");note.className="module-placeholder";note.textContent="This is a researched static starting snapshot, not a live feed. Membership in the same organization does not automatically mean two countries have identical bilateral relations. A complete country-to-country friendship and trade-agreement matrix is still being expanded; unverified pairs are not assigned invented scores.";card.appendChild(note);
 }
 function showModule(section){
