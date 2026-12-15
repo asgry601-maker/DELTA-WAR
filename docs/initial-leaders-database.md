@@ -225,3 +225,23 @@ Official/current cross-checks:
 - Northern Cyprus: [Presidency of the TRNC, current official news and President Tufan Erhürman](https://cb.gov.ct.tr/en/) and [official gazette, 8 December 2026](https://basimevi.gov.ct.tr/Portals/6/2026/237.pdf).
 
 After this correction, all 47 Asian map features in the current Natural Earth dataset have corresponding leader records in the game database. This is a map-data coverage result, not a claim that every political entity has universally recognized statehood. The overall database now contains 133 unique records. The Asia audit was limited to the map's actual Asia-tagged features; the next continent will not be started until the user approves moving on.
+
+
+## African map-coverage expansion — 16 December 2026
+
+The leader database was expanded against the current Natural Earth map feature identifiers (ADM0_A3). This pass adds the 33 missing map keys: SAH, COD, SOM, KEN, TCD, LSO, ZWE, MLI, MRT, BEN, NER, TGO, CIV, GIN, LBR, SLE, BFA, CAF, GNQ, ZMB, MOZ, SWZ, AGO, BDI, GMB, DZA, ERI, LBY, ETH, DJI, RWA, SDS, and SOL.
+
+The entries store both head-of-state and head-of-government fields. The game UI currently displays the principal national leader. In presidential systems where one person holds both roles, the same person is recorded for both fields. Where the offices differ, the constitutional office titles are retained.
+
+Cross-check references consulted for this snapshot:
+- ECOWAS 70th Ordinary Session communiqué, 13 December 2026: https://www.ecowas.int/wp-content/uploads/2026/12/EN_Final-Communique_-ABUJA_VS.01.14.12.26%4000H50.pdf — current West African heads of state and official representatives, including Benin, The Gambia, Sierra Leone and Côte d’Ivoire.
+- East African Community leadership team: https://www.eac.int/leadership-team — regional heads of state including the DRC, Somalia, Kenya, Burundi, Rwanda and South Sudan.
+- PollsAfrica government directory: https://pollsafrica.com/countries — dated officeholder checks for African states (October 2026).
+- World leaders 2026 directory: https://nationsmap.com/leaders/ — cross-check of head-of-state and head-of-government names (updated 14 December 2026).
+
+Special map-entity treatment:
+- Western Sahara (SAH) is recorded using the Sahrawi Arab Democratic Republic's leadership for gameplay/map matching; this does not imply universal recognition of its sovereignty.
+- Somaliland (SOL) is recorded using its de facto presidency for gameplay/map matching; this does not imply international recognition as a sovereign state.
+- Libya (LBY) has divided political institutions. The snapshot records the Presidential Council chair and the head of the Government of National Unity; this is not a claim that either institution exercises uncontested authority throughout the country.
+
+After this expansion, all 51 Africa-tagged map features in the current Natural Earth dataset have corresponding leader database records. The database now contains 166 unique country/entity records. Coverage is distinct from a full source-by-source audit of every officeholder; transitional and disputed political arrangements should be rechecked before a later factual-refresh pass.
