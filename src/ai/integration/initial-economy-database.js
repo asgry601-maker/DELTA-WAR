@@ -23,12 +23,15 @@ function estimateCountry(feature, country, dataRecord) {
   var fiscal = economy.fiscal || {};
   var hasExistingFiscal = finite(Number(fiscal.gdpUsdBillions)) && Number(fiscal.gdpUsdBillions) > 0 &&
     finite(Number(fiscal.annualRevenueUsdBillions)) && finite(Number(fiscal.annualExpenditureUsdBillions));
-  var hasDatasetFiscal = finite(dataRecord.gdp) && dataRecord.gdp > 0 && finite(dataRecord.annualRevenue) && finite(dataRecord.annualExpenses);
+  var hasDatasetGDP = finite(dataRecord.gdp) && dataRecord.gdp > 0;
+  var hasDatasetRevenue = finite(dataRecord.annualRevenue);
+  var hasDatasetExpenses = finite(dataRecord.annualExpenses);
+  var hasDatasetFiscal = hasDatasetGDP && hasDatasetRevenue && hasDatasetExpenses;
   var hasFiscal = hasExistingFiscal || hasDatasetFiscal;
-  var gdp = hasExistingFiscal ? Number(fiscal.gdpUsdBillions) : hasDatasetFiscal ? Number(dataRecord.gdp) : (pop * profile.gdpPerCapita / 1000000000);
+  var gdp = hasExistingFiscal ? Number(fiscal.gdpUsdBillions) : hasDatasetGDP ? Number(dataRecord.gdp) : (pop * profile.gdpPerCapita / 1000000000);
   if (!(gdp > 0)) gdp = 0.05;
-  var revenue = hasExistingFiscal ? Number(fiscal.annualRevenueUsdBillions) : hasDatasetFiscal ? Number(dataRecord.annualRevenue) : gdp * profile.revenue;
-  var expense = hasExistingFiscal ? Number(fiscal.annualExpenditureUsdBillions) : hasDatasetFiscal ? Number(dataRecord.annualExpenses) : gdp * profile.expense;
+  var revenue = hasExistingFiscal ? Number(fiscal.annualRevenueUsdBillions) : hasDatasetRevenue ? Number(dataRecord.annualRevenue) : gdp * profile.revenue;
+  var expense = hasExistingFiscal ? Number(fiscal.annualExpenditureUsdBillions) : hasDatasetExpenses ? Number(dataRecord.annualExpenses) : gdp * profile.expense;
   var existingCash = economy.treasuryCashBalance;
   var existingDebt = economy.simulatedDebtBalance;
   var cash = existingCash !== null && existingCash !== undefined && finite(Number(existingCash)) ? Number(existingCash) : finite(dataRecord.treasuryCash) ? Number(dataRecord.treasuryCash) : expense * profile.cash;
@@ -41,8 +44,8 @@ function estimateCountry(feature, country, dataRecord) {
     treasuryCashUsdBillions: cash,
     governmentDebtUsdBillions: debt,
     referenceYear: hasExistingFiscal ? (fiscal.referenceYear || 2025) : dataRecord.referenceYear || 2025,
-    source: hasExistingFiscal ? (fiscal.source || "Existing fiscal dataset") : hasDatasetFiscal ? (dataRecord.source || "World Bank WDI") : "Offline regional baseline estimate",
-    basis: hasExistingFiscal ? "existing_fiscal_data_with_estimated_opening_balances" : hasDatasetFiscal ? "country_level_world_bank_indicators_with_estimated_opening_cash" : "population_and_regional_fiscal_ratios",
+    source: hasExistingFiscal ? (fiscal.source || "Existing fiscal dataset") : dataRecord.source || "Offline regional baseline estimate",
+    basis: hasExistingFiscal ? "existing_fiscal_data_with_estimated_opening_balances" : hasDatasetFiscal ? "country_level_world_bank_indicators_with_estimated_opening_cash" : hasDatasetGDP ? "world_bank_gdp_with_missing_fiscal_fields_estimated" : "population_and_regional_fiscal_ratios",
     dataCoverage: dataRecord.coverage || (hasExistingFiscal ? "existing_fiscal_source" : "estimated"),
     observationYears: dataRecord.observationYears || null,
     datasetVersion: VERSION,
@@ -81,7 +84,7 @@ function build(manager, features, dataset) {
         revenuePercentOfGdp: initial.gdpUsdBillions ? initial.annualRevenueUsdBillions / initial.gdpUsdBillions * 100 : 0,
         expenditurePercentOfGdp: initial.gdpUsdBillions ? initial.annualExpenditureUsdBillions / initial.gdpUsdBillions * 100 : 0,
         referenceYear: initial.referenceYear,
-        observationType: "initial_estimate",
+        observationType: initial.dataCoverage === "central_government" ? "static_world_bank_observation" : "initial_estimate",
         source: initial.source,
         units: "USD billions"
       },
