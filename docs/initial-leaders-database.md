@@ -128,3 +128,15 @@ Sources:
 - [Reuters, 14 December 2026 — transfer-of-power talks](https://www.reuters.com/world/spains-feijoo-demands-eu-budget-details-during-power-transfer-talks-with-pm-sanchez-2026-12-14/)
 
 Norway and Iceland are not added in this pass because this check did not establish sufficiently reliable official confirmation for their entries. They remain unlisted rather than guessed.
+
+
+## Nordic and remaining Balkan coverage — 15 December 2026
+
+- Norway — Jonas Gahr Støre (Prime Minister; principal executive political leader).
+- Iceland — Kristrún Frostadóttir (Prime Minister; principal executive political leader). Halla Tómasdóttir remains separately recorded as President.
+
+Official cross-checks:
+- [Norwegian Government — Changes in the Government, 11 September 2026](https://www.regjeringen.no/en/whats-new/changes-in-the-government/id3172378/), listing Jonas Gahr Støre as Prime Minister.
+- [Government of Iceland — Prime Minister](https://www.stjornarradid.is/raduneyti/forsaetisraduneytid/forsaetisradherra/), identifying Kristrún Frostadóttir as Prime Minister.
+
+The existing dataset already contains entries for Albania, Bosnia and Herzegovina, Bulgaria, Croatia, Montenegro, North Macedonia, Serbia and Slovenia. Kosovo is not added here because its representation and ISO-style country code need to be matched against the game map before creating a record. Norway and Iceland bring the database total to 109 unique country records.
