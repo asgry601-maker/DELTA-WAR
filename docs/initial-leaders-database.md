@@ -2,7 +2,7 @@
 
 - Snapshot date for the expanded regional pass: 15 December 2026.
 - Runtime behavior: static offline data; no live API is called during gameplay.
-- Current coverage: 132 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
+- Current coverage: 133 countries and country entities across several regions. The Middle East pass includes Iran, Iraq, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, Oman, Yemen, Jordan, Lebanon, Syria, Israel, Palestine, Egypt and Türkiye. The Caucasus pass adds Armenia, Azerbaijan and Georgia. Remaining map countries are explicitly unlisted until verified.
 - Historical baseline source for the earlier 61-country set: [United Nations Protocol and Liaison Services — Public List of Heads of State, Heads of Government and Ministers for Foreign Affairs (20 October 2026)](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf).
 - Regional cross-checks: [Middle East Forum country leadership index](https://readout.meforum.org/countries/), [Reuters report on Iran's Supreme Leader](https://www.reuters.com/world/middle-east/iran-names-khameneis-son-mojtaba-new-supreme-leader-state-media-report-2026-03-08/), [UK House of Commons Library briefing on Iraq](https://commonslibrary.parliament.uk/research-briefings/CBP-10829/), [Oman Ministry of Foreign Affairs](https://www.fm.gov.om/en/68337/), [Israel President's official website](https://www.president.gov.il/en/president/), and [Yemen Presidential Leadership Council](https://www.presidentalalimi.net/en/news2155.html).
 
@@ -211,3 +211,17 @@ The following five map-country records were added after checking official govern
 - The Bahamas (BHS) — Philip Davis, Prime Minister; Charles III is the constitutional head of state. https://opm.gov.bs/administration
 
 These entries extend regional coverage but do not complete Africa, Central America, the Caribbean, or Oceania. Unverified or uncertain records are intentionally left unlisted.
+
+
+## Asian map-coverage audit — 16 December 2026
+
+The Asian country/entity features in the game's Natural Earth 1:110m map dataset were compared against the leader database by the map's actual `ADM0_A3` identifiers. The audit found two gaps:
+
+- Palestine — the map uses `PSX` as `ADM0_A3` (while its `ISO_A3` value is `PSE`). The existing Palestine record was therefore remapped from `PSE` to `PSX` so it attaches to the correct in-game country ID. Mahmoud Abbas remains recorded as President and Mohammad Mustafa as Prime Minister.
+- Northern Cyprus (`CYN`) — added as a distinct map entity with Tufan Erhürman as President. This is included for map/gameplay coverage and does not imply a position on its international recognition or sovereignty status.
+
+Official/current cross-checks:
+- Palestine: [UN Protocol public list of heads of state and government](https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf) and [WAFA, 10 December 2026, reporting Prime Minister Mohammad Mustafa's official remarks](https://english.wafa.ps/Pages/Details/177725).
+- Northern Cyprus: [Presidency of the TRNC, current official news and President Tufan Erhürman](https://cb.gov.ct.tr/en/) and [official gazette, 8 December 2026](https://basimevi.gov.ct.tr/Portals/6/2026/237.pdf).
+
+After this correction, all 47 Asian map features in the current Natural Earth dataset have corresponding leader records in the game database. This is a map-data coverage result, not a claim that every political entity has universally recognized statehood. The overall database now contains 133 unique records. The Asia audit was limited to the map's actual Asia-tagged features; the next continent will not be started until the user approves moving on.
