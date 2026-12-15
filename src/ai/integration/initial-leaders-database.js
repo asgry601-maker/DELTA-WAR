@@ -110,7 +110,7 @@ var leaders = {
   LUX:{headOfGovernment:"Luc Frieden",headOfGovernmentTitle:"Prime Minister",leader:"Luc Frieden"},
   MLT:{headOfGovernment:"Robert Abela",headOfGovernmentTitle:"Prime Minister",leader:"Robert Abela"},
   PRT:{headOfGovernment:"Luís Montenegro",headOfGovernmentTitle:"Prime Minister",leader:"Luís Montenegro"},
-  ESP:{headOfGovernment:"Pedro Sánchez",headOfGovernmentTitle:"President of the Government",leader:"Pedro Sánchez"},
+  ESP:{headOfGovernment:"Pedro Sánchez",headOfGovernmentTitle:"Acting President of the Government",leader:"Pedro Sánchez"},
   SWE:{headOfGovernment:"Ulf Kristersson",headOfGovernmentTitle:"Prime Minister",leader:"Ulf Kristersson"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
