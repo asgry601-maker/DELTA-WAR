@@ -100,7 +100,7 @@ function build(manager, features, dataset) {
       source: initial.source,
       updatedAt: Date.now()
     };
-    var result = manager.updateCountryDomain(countryId, "economy", patch, "initial_economy_database");
+    var result = manager.updateCountryDomain(countryId, "economy", patch, "economy");
     if (result && result.success) updated += 1;
     else failed.push({ countryId: countryId, reason: result && result.reason || "update_failed" });
   });
