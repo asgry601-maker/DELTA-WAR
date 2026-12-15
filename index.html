@@ -29,7 +29,7 @@
     </header>
     <section id="map-viewport" aria-label="Interactive political world map">
       <canvas id="world-map" aria-label="World map. Click a country to select it."></canvas>
-      <div id="player-country-chip" class="player-country-chip" hidden><span id="player-country-flag" class="player-country-flag"></span><span class="player-country-copy"><small>PLAYING AS</small><strong id="player-country-name"></strong></span></div>
+      <div id="player-country-chip" class="player-country-chip" hidden><span id="player-country-flag" class="player-country-flag"></span><span class="player-country-copy"><small>PLAYING AS</small><strong id="player-country-name"></strong></span><button type="button" id="change-country" class="change-country-button">CHANGE COUNTRY</button></div>
       <div id="map-loading" class="map-loading"><span class="loading-pulse"></span> PREPARING WORLD MAP</div>
       <div class="map-controls" aria-label="Map controls">
         <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">＋</button>
@@ -69,12 +69,12 @@
       <div class="country-select-panel">
         <div class="selection-brand"><span>Δ</span><div><strong>DELTA WAR</strong><small>GLOBAL STRATEGY</small></div></div>
         <div class="eyebrow">NEW CAMPAIGN</div>
-        <h1>Choose your nation</h1>
-        <p class="selection-intro">Select the country you want to lead. Your campaign will begin with its national economy and position on the world map.</p>
+        <h1 id="campaign-title">Choose your nation</h1>
+        <p id="campaign-intro" class="selection-intro">Select the country you want to lead. Your campaign will begin with its national economy and position on the world map.</p>
         <label class="country-search-label" for="country-search">SEARCH COUNTRIES</label>
         <input id="country-search" class="country-search" type="search" placeholder="Type a country name..." autocomplete="off">
         <div id="country-options" class="country-options"><div class="selection-loading">Preparing country list…</div></div>
-        <div class="selection-footer"><div class="selection-preview"><span id="selection-preview-flag">—</span><div><small>SELECTED COUNTRY</small><strong id="selection-preview-name">No country selected</strong></div></div><button id="start-game" class="start-game" type="button" disabled>START CAMPAIGN <span>›</span></button></div>
+        <div class="selection-footer"><div class="selection-preview"><span id="selection-preview-flag">—</span><div><small>SELECTED COUNTRY</small><strong id="selection-preview-name">No country selected</strong></div></div><div class="campaign-actions"><button id="cancel-country-change" class="cancel-country-change" type="button" hidden>CANCEL</button><button id="start-game" class="start-game" type="button" disabled>START CAMPAIGN <span>›</span></button></div></div>
       </div>
     </section>
   </main>
