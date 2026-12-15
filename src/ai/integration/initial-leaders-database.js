@@ -81,7 +81,21 @@ var leaders = {
   EGY:{headOfState:"Abdel Fattah El-Sisi",headOfStateTitle:"President",headOfGovernment:"Mostafa Madbouly",headOfGovernmentTitle:"Prime Minister"},
   ARM:{headOfState:"Vahagn Khachaturyan",headOfStateTitle:"President",headOfGovernment:"Nikol Pashinyan",headOfGovernmentTitle:"Prime Minister"},
   AZE:{headOfState:"Ilham Aliyev",headOfStateTitle:"President",headOfGovernment:"Ali Asadov",headOfGovernmentTitle:"Prime Minister"},
-  GEO:{headOfState:"Mikheil Kavelashvili",headOfStateTitle:"President",headOfGovernment:"Irakli Kobakhidze",headOfGovernmentTitle:"Prime Minister"}
+  GEO:{headOfState:"Mikheil Kavelashvili",headOfStateTitle:"President",headOfGovernment:"Irakli Kobakhidze",headOfGovernmentTitle:"Prime Minister"},
+  ALB:{headOfState:"Bajram Begaj",headOfStateTitle:"President",headOfGovernment:"Edi Rama",headOfGovernmentTitle:"Prime Minister"},
+  BGR:{headOfState:"Iliana Iotova",headOfStateTitle:"President",headOfGovernment:"Rumen Radev",headOfGovernmentTitle:"Prime Minister"},
+  HRV:{headOfState:"Zoran Milanović",headOfStateTitle:"President",headOfGovernment:"Andrej Plenković",headOfGovernmentTitle:"Prime Minister"},
+  MKD:{headOfState:"Gordana Siljanovska-Davkova",headOfStateTitle:"President",headOfGovernment:"Hristijan Mickoski",headOfGovernmentTitle:"Prime Minister"},
+  BLR:{headOfState:"Aleksandr Lukashenko",headOfStateTitle:"President",headOfGovernment:"Aleksandr Turchin",headOfGovernmentTitle:"Prime Minister"},
+  MDA:{headOfState:"Maia Sandu",headOfStateTitle:"President",headOfGovernment:"Vasile Tofan",headOfGovernmentTitle:"Prime Minister"},
+  POL:{headOfState:"Karol Nawrocki",headOfStateTitle:"President",headOfGovernment:"Donald Tusk",headOfGovernmentTitle:"Prime Minister"},
+  ROU:{headOfState:"Nicușor Dan",headOfStateTitle:"President",headOfGovernment:"Ilie Bolojan",headOfGovernmentTitle:"Prime Minister"},
+  UKR:{headOfState:"Volodymyr Zelenskyy",headOfStateTitle:"President",headOfGovernment:"Yulia Svyrydenko",headOfGovernmentTitle:"Prime Minister"},
+  EST:{headOfState:"Ülle Madise",headOfStateTitle:"President",headOfGovernment:"Kristen Michal",headOfGovernmentTitle:"Prime Minister"},
+  LVA:{headOfState:"Edgars Rinkēvičs",headOfStateTitle:"President",headOfGovernment:"Andris Kulbergs",headOfGovernmentTitle:"Prime Minister"},
+  SVK:{headOfState:"Peter Pellegrini",headOfStateTitle:"President",headOfGovernment:"Robert Fico",headOfGovernmentTitle:"Prime Minister"},
+  SVN:{headOfState:"Nataša Pirc Musar",headOfStateTitle:"President",headOfGovernment:"Janez Janša",headOfGovernmentTitle:"Prime Minister"},
+  HUN:{headOfState:"András Baka",headOfStateTitle:"President",headOfGovernment:"Péter Magyar",headOfGovernmentTitle:"Prime Minister"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
 // Israel: the prime minister is the principal executive political leader for the game display.
@@ -89,6 +103,18 @@ leaders.ISR.leader="Gadi Eisenkot";
 // In parliamentary systems, display the principal executive political leader.
 leaders.ARM.leader="Nikol Pashinyan";
 leaders.GEO.leader="Irakli Kobakhidze";
+// Display the principal political/executive leader in parliamentary systems.
+leaders.ALB.leader="Edi Rama";
+leaders.BGR.leader="Rumen Radev";
+leaders.HRV.leader="Andrej Plenković";
+leaders.MKD.leader="Hristijan Mickoski";
+leaders.MDA.leader="Vasile Tofan";
+leaders.POL.leader="Donald Tusk";
+leaders.EST.leader="Kristen Michal";
+leaders.LVA.leader="Andris Kulbergs";
+leaders.SVK.leader="Robert Fico";
+leaders.SVN.leader="Janez Janša";
+leaders.HUN.leader="Péter Magyar";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
   coverage:"74 sovereign countries across several regions, including a verified Middle East pass; remaining map countries are explicitly unlisted until verified",
