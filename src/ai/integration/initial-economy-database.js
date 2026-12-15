@@ -73,7 +73,9 @@ function build(manager, features, dataset) {
       skipped += 1;
       return;
     }
-    var dataRecord = datasetCountries[iso] || {};\n    if (!dataRecord.generatedAt) dataRecord.generatedAt = dataset.generatedAt || null;\n    var initial = estimateCountry(feature, country, dataRecord);
+    var dataRecord = datasetCountries[iso] || {};
+    if (!dataRecord.generatedAt) dataRecord.generatedAt = dataset.generatedAt || null;
+    var initial = estimateCountry(feature, country, dataRecord);
     var patch = {
       initialEconomy: initial,
       fiscal: economy.fiscal || {
