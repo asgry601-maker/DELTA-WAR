@@ -81,6 +81,8 @@ var leaders = {
   EGY:{headOfState:"Abdel Fattah El-Sisi",headOfStateTitle:"President",headOfGovernment:"Mostafa Madbouly",headOfGovernmentTitle:"Prime Minister"}
 };
 Object.keys(leaders).forEach(function(code){leaders[code].leader=leaders[code].headOfState;});
+// Israel: the prime minister is the principal executive political leader for the game display.
+leaders.ISR.leader="Gadi Eisenkot";
 ns.InitialLeadersData = {
   snapshotDate:"2026-12-15",
   coverage:"74 sovereign countries across several regions, including a verified Middle East pass; remaining map countries are explicitly unlisted until verified",
