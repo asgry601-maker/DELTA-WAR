@@ -52,30 +52,10 @@ function pathRing(ring,b){if(!ring||!ring.length)return;var p=project(ring[0][0]
 function featurePolygons(feature){var g=feature.geometry;if(!g)return [];if(g.type==="Polygon")return [g.coordinates];if(g.type==="MultiPolygon")return g.coordinates;return [];}
 function drawFeature(feature,b,isSelected){var polys=featurePolygons(feature);ctx.beginPath();polys.forEach(function(rings){rings.forEach(function(ring){pathRing(ring,b);});});ctx.fillStyle=isSelected?"#0d6178":stableColor(countryName(feature));ctx.fill("evenodd");ctx.strokeStyle=isSelected?"#e1fbff":"rgba(91,218,242,.9)";ctx.lineWidth=isSelected?1.8:0.72;ctx.shadowColor=isSelected?"rgba(63,224,255,.95)":"rgba(0,171,221,.48)";ctx.shadowBlur=isSelected?10:2.8;ctx.stroke();ctx.shadowBlur=0;}
 function ringAreaBounds(ring){var minX=180,maxX=-180,minY=90,maxY=-90,sx=0,sy=0;ring.forEach(function(p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);sx+=p[0];sy+=p[1];});return {minX:minX,maxX:maxX,minY:minY,maxY:maxY,lon:sx/ring.length,lat:sy/ring.length,area:(maxX-minX)*(maxY-minY)};}
-function drawLabels(b){
- ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
- var labels=[];
- features.forEach(function(f){var polys=featurePolygons(f),best=null;polys.forEach(function(poly){if(!poly[0]||poly[0].length<4)return;var bb=ringAreaBounds(poly[0]);if(!best||bb.area>best.area)best=bb;});if(!best)return;
- var name=countryName(f).toUpperCase(),p=project(best.lon,best.lat,b);
- var size=zoom>2.5?8:zoom>1.5?7:6;
- labels.push({name:name,x:p[0],y:p[1],size:size,area:best.area});
- });
- labels.sort(function(a,b){return b.area-a.area;});var placed=[];
- labels.forEach(function(l){
-  var size=l.size,w;ctx.font="600 "+size+"px Arial";w=ctx.measureText(l.name).width;
-  var offsets=[0,7,-7,14,-14,21,-21],chosen=null;
-  for(var i=0;i<offsets.length;i++){var x=l.x,y=l.y+offsets[i],box={x:x-w/2-2,y:y-size/2-2,w:w+4,h:size+4},clear=true;
-   if(x<2||x+w/2>viewport.clientWidth-2||y<2||y>viewport.clientHeight-2)continue;
-   for(var j=0;j<placed.length;j++){var q=placed[j];if(!(box.x+box.w<q.x||q.x+q.w<box.x||box.y+box.h<q.y||q.y+q.h<box.y)){clear=false;break;}}
-   if(clear){chosen={x:x,y:y,box:box};break;}
-  }
-  if(!chosen){size=5;ctx.font="600 5px Arial";w=ctx.measureText(l.name).width;chosen={x:l.x,y:l.y,box:{x:l.x-w/2-1,y:l.y-3,w:w+2,h:6}};}
-  placed.push(chosen.box);ctx.font="600 "+size+"px Arial";ctx.fillStyle="rgba(226,248,255,.92)";ctx.shadowColor="rgba(23,193,241,.48)";ctx.shadowBlur=2;ctx.fillText(l.name,chosen.x,chosen.y);
- });
- ctx.restore();
-}
+function drawLabels(b){ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";features.forEach(function(f){var p=f.properties||{},lon=Number(p.LABEL_X),lat=Number(p.LABEL_Y);if(!isFinite(lon)||!isFinite(lat)){var g=f.geometry,ring=null;if(g&&g.type==="Polygon")ring=g.coordinates&&g.coordinates[0];else if(g&&g.type==="MultiPolygon"&&g.coordinates&&g.coordinates.length)ring=g.coordinates[0]&&g.coordinates[0][0];if(!ring||!ring.length)return;lon=ring[0][0];lat=ring[0][1];}var pt=project(lon,lat,b),size=zoom>2.5?8:zoom>1.5?7:6;if(pt[0]<0||pt[0]>viewport.clientWidth||pt[1]<0||pt[1]>viewport.clientHeight)return;ctx.font="600 "+size+"px Arial";ctx.fillStyle="rgba(226,248,255,.92)";ctx.shadowColor="rgba(23,193,241,.35)";ctx.shadowBlur=1;ctx.fillText(countryName(f).toUpperCase(),pt[0],pt[1]);});ctx.restore();}
 function drawOcean(b){var g=ctx.createLinearGradient(0,b.y,0,b.y+b.h);g.addColorStop(0,"#06345a");g.addColorStop(.5,"#052b4a");g.addColorStop(1,"#031a31");ctx.fillStyle=g;ctx.fillRect(0,0,viewport.clientWidth,viewport.clientHeight);ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();for(var i=0;i<55;i++){var x=b.x+(i*137%Math.max(1,b.w)),y=b.y+(i*79%Math.max(1,b.h));ctx.fillStyle="rgba(69,174,209,.025)";ctx.beginPath();ctx.ellipse(x,y,18+(i%7)*7,2+(i%3)*2,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
-function draw(){if(!ctx||!viewport.clientWidth)return;var selectionScreen=byId("country-select-screen");if(selectionScreen&&!selectionScreen.classList.contains("is-hidden"))return;var w=viewport.clientWidth,h=viewport.clientHeight;ctx.clearRect(0,0,w,h);mapBox=getMapBox();drawOcean(mapBox);if(features.length){features.forEach(function(f){drawFeature(f,mapBox,f===selected);});drawLabels(mapBox);}else{ctx.fillStyle="#a9d8e9";ctx.font="14px Arial";ctx.textAlign="center";ctx.fillText("World geography is loading…",w/2,h/2);} }
+var mapRenderToken=0;
+function draw(){if(!ctx||!viewport.clientWidth)return;var selectionScreen=byId("country-select-screen");if(selectionScreen&&!selectionScreen.classList.contains("is-hidden"))return;var token=++mapRenderToken,w=viewport.clientWidth,h=viewport.clientHeight;ctx.clearRect(0,0,w,h);mapBox=getMapBox();drawOcean(mapBox);if(!features.length){ctx.fillStyle="#a9d8e9";ctx.font="14px Arial";ctx.textAlign="center";ctx.fillText("World geography is loading…",w/2,h/2);return;}var b=mapBox,index=0,batchSize=5;function paintBatch(){if(token!==mapRenderToken)return;var stop=Math.min(index+batchSize,features.length);for(;index<stop;index++){drawFeature(features[index],b,features[index]===selected);}if(index<features.length){window.requestAnimationFrame(paintBatch);}else if(token===mapRenderToken){drawLabels(b);}}window.requestAnimationFrame(paintBatch);}
 function pointInRing(lon,lat,ring){var inside=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];var intersect=((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi+0.0000001)+xi);if(intersect)inside=!inside;}return inside;}
 function pointInFeature(lon,lat,feature){var polys=featurePolygons(feature);for(var p=0;p<polys.length;p++){var rings=polys[p];if(!rings.length||!pointInRing(lon,lat,rings[0]))continue;var inHole=false;for(var h=1;h<rings.length;h++){if(pointInRing(lon,lat,rings[h])){inHole=true;break;}}if(!inHole)return true;}return false;}
 function pickCountry(clientX,clientY){var r=canvas.getBoundingClientRect(),x=clientX-r.left,y=clientY-r.top,b=mapBox;if(!b||x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)return null;var lon=(x-b.x)/b.w*360-180,lat=90-(y-b.y)/b.h*180;for(var i=features.length-1;i>=0;i--){if(pointInFeature(lon,lat,features[i]))return features[i];}return null;}
