@@ -53,3 +53,7 @@ The map registry keeps Natural Earth `ADM0_A3` identifiers as stable in-game cou
 This bridge does not rename country IDs, leader keys, diplomacy references, or saved-game records. It is used only when looking up the matching World Bank row. The initializer remains idempotent: an existing save already initialized with the current version is not silently reseeded. New campaigns use the corrected lookup; existing campaign values are preserved.
 
 A static synthetic initializer check confirmed all three map IDs resolve to their intended dataset rows, with Palestine and Kosovo using their available World Bank GDP values and South Sudan retaining its population-only fallback. This is not a browser or in-game runtime test.
+
+
+## Alternate Natural Earth ISO fields
+The map, map-country synchronizer, and economy initializer now use the same validated code priority: `ADM0_A3`, `ISO_A3`, `ISO_A3_EH`, `SOV_A3`, then `GU_A3`. Invalid placeholders such as `-99` are ignored rather than treated as a final code. This matters when a map provider supplies an alternate ISO code in `ISO_A3_EH` (for example, France or Norway) while its primary ISO field is `-99`. The change preserves a valid `ADM0_A3` internal ID when one exists and only falls back when earlier fields are unusable.
