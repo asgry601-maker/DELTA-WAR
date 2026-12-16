@@ -568,3 +568,7 @@ The map should be changed to an explicit, reviewed country allowlist rather than
 
 ### Validation limits
 This was a static repository and data-key audit. It did not download and inspect the live map payload in a browser, and no local browser/game runtime test was performed.
+
+
+### Alternate-code fallback correction — 16 December 2026
+The audit also found that the map's display lookup, map registry sync, and economy initializer did not treat the `-99` placeholder consistently. The display and economy paths could stop at `ADM0_A3: -99` instead of reaching a valid alternate code, while the map synchronizer already skipped invalid values but did not check `ISO_A3_EH`. All three paths now share the same validated priority: `ADM0_A3`, `ISO_A3`, `ISO_A3_EH`, `SOV_A3`, `GU_A3`. Valid custom map IDs remain preferred, and `-99` is ignored. Static tests confirmed that a feature with placeholder primary codes and `ISO_A3_EH: FRA` resolves consistently to `FRA`.
