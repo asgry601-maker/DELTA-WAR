@@ -111,7 +111,7 @@ var leaders = {
   QAT:{headOfState:"Tamim bin Hamad Al Thani",headOfStateTitle:"Amir",headOfGovernment:"Mohammed bin Abdulrahman Al Thani",headOfGovernmentTitle:"Prime Minister"},
   KWT:{headOfState:"Mishal Al-Ahmad Al-Jaber Al-Sabah",headOfStateTitle:"Amir",headOfGovernment:"Ahmad Abdullah Al-Ahmad Al-Sabah",headOfGovernmentTitle:"Prime Minister"},
   BHR:{headOfState:"Hamad bin Isa Al Khalifa",headOfStateTitle:"King",headOfGovernment:"Salman bin Hamad Al Khalifa",headOfGovernmentTitle:"Prime Minister"},
-  OMN:{headOfState:"Haitham bin Tarik",headOfStateTitle:"Sultan",headOfGovernment:"Haitham bin Tarik",headOfGovernmentTitle:"Prime Minister"},
+  OMN:{headOfState:"Haitham bin Tarik",headOfStateTitle:"Sultan",headOfGovernment:"Haitham bin Tarik",headOfGovernmentTitle:"Sultan (chairs the Council of Ministers)"},
   YEM:{headOfState:"Rashad al-Alimi",headOfStateTitle:"Chairman of the Presidential Leadership Council",headOfGovernment:"Shaya Mohsen al-Zindani",headOfGovernmentTitle:"Prime Minister"},
   LBN:{headOfState:"Joseph Aoun",headOfStateTitle:"President",headOfGovernment:"Nawaf Salam",headOfGovernmentTitle:"Prime Minister"},
   SYR:{headOfState:"Ahmed al-Sharaa",headOfStateTitle:"President",headOfGovernment:"Ahmed al-Sharaa",headOfGovernmentTitle:"President (head of government; no separate Prime Minister)"},
