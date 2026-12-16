@@ -109,7 +109,7 @@ var leaders = {
   IRQ:{headOfState:"Nizar Amedi",headOfStateTitle:"President",headOfGovernment:"Ali al-Zaidi",headOfGovernmentTitle:"Prime Minister"},
   ARE:{headOfState:"Mohamed bin Zayed Al Nahyan",headOfStateTitle:"President",headOfGovernment:"Mohammed bin Rashid Al Maktoum",headOfGovernmentTitle:"Prime Minister"},
   QAT:{headOfState:"Tamim bin Hamad Al Thani",headOfStateTitle:"Amir",headOfGovernment:"Mohammed bin Abdulrahman Al Thani",headOfGovernmentTitle:"Prime Minister"},
-  KWT:{headOfState:"Mishal Al-Ahmad Al-Jaber Al-Sabah",headOfStateTitle:"Amir",headOfGovernment:"Sabah Khaled Al-Hamad Al-Sabah",headOfGovernmentTitle:"Prime Minister"},
+  KWT:{headOfState:"Mishal Al-Ahmad Al-Jaber Al-Sabah",headOfStateTitle:"Amir",headOfGovernment:"Ahmad Abdullah Al-Ahmad Al-Sabah",headOfGovernmentTitle:"Prime Minister"},
   BHR:{headOfState:"Hamad bin Isa Al Khalifa",headOfStateTitle:"King",headOfGovernment:"Salman bin Hamad Al Khalifa",headOfGovernmentTitle:"Prime Minister"},
   OMN:{headOfState:"Haitham bin Tarik",headOfStateTitle:"Sultan",headOfGovernment:"Haitham bin Tarik",headOfGovernmentTitle:"Prime Minister"},
   YEM:{headOfState:"Rashad al-Alimi",headOfStateTitle:"Chairman of the Presidential Leadership Council",headOfGovernment:"Shaya Mohsen al-Zindani",headOfGovernmentTitle:"Prime Minister"},
