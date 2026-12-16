@@ -549,3 +549,22 @@ Yemen (YEM) was also checked: the Presidential Leadership Council's official sit
 Iran (IRN) remains pending in this pass because a sufficiently clear current primary-source confirmation of both the Supreme Leader and President fields was not established. Its existing entry has not been changed.
 
 This is a targeted regional audit, not a complete revalidation of all Asian records. The game continues to use a dated static offline snapshot and does not refresh political officeholders during gameplay.
+
+
+## Country-code and map-coverage audit — 16 December 2026
+
+### Findings
+- The offline leader registry contains 187 unique three-letter keys; no duplicate keys were found in the registry object.
+- Six keys are not ISO 3166-1 alpha-3 codes: `SAH`, `SDS`, `SOL`, `KOS`, `PSX`, and `CYN`. These are map/internal identifiers or special-status entities, not a clean ISO-only namespace. In particular, South Sudan's ISO code is `SSD`, Palestine's is `PSE`, and Kosovo's World Bank dataset key is `XKX`; the economic initializer now bridges `SDS → SSD`, `PSX → PSE`, and `KOS → XKX` without changing the saved-game IDs.
+- The leader registry also contains records for map units or territories rather than only sovereign states, including Greenland (`GRL`), Puerto Rico (`PRI`), Falkland Islands (`FLK`), and New Caledonia (`NCL`). It also contains special-status entries such as Western Sahara (`SAH`), Somaliland (`SOL`), and Northern Cyprus (`CYN`). These records should not automatically determine which entities are selectable on the political map.
+- The map loader currently accepts every geometry feature from the Natural Earth Admin-0 Countries source (and its fallback source). The campaign selector likewise lists every loaded feature; there is no sovereign-state allowlist. Natural Earth describes this layer as 258 country/map-unit features, including Greenland separately, and notes that its default boundaries represent de facto control rather than every state's legal claims. See https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/.
+- The map's internal country key is selected from `ADM0_A3` first, then `ISO_A3`, `SOV_A3`, or `GU_A3`. The same priority is used by map synchronization and initial economy seeding. Consequently, the current `identity.iso3` property is not guaranteed to be a literal ISO alpha-3 code; it currently doubles as the stable map/game identifier. Replacing it globally with ISO codes without a migration would risk breaking leader lookup, economy records, diplomacy references, and saved games.
+
+### Safe correction completed
+The economic initializer now translates the three confirmed map-to-dataset aliases only at World Bank lookup time: `SDS → SSD`, `PSX → PSE`, and `KOS → XKX`. Existing map IDs and saved-game references remain unchanged. The current World Bank row for South Sudan contains population but no GDP or fiscal observations; Palestine and Kosovo have GDP observations, with missing fiscal values still estimated. A synthetic initializer check passed for all three aliases.
+
+### Remaining decision before map filtering
+The map should be changed to an explicit, reviewed country allowlist rather than a broad name-based filter. Before applying that allowlist, the intended treatment of special-status entities must be confirmed. In particular, Kosovo, Taiwan, and Palestine need an explicit inclusion policy; dependent territories such as Greenland, Puerto Rico, Falkland Islands, and New Caledonia should not be included as separate sovereign countries by default. No map features have been removed in this audit, so the existing campaign selection behavior remains unchanged until that policy is confirmed.
+
+### Validation limits
+This was a static repository and data-key audit. It did not download and inspect the live map payload in a browser, and no local browser/game runtime test was performed.
