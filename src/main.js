@@ -24,7 +24,7 @@ function flagForFeature(feature){
 function formatNumber(value){var n=Number(value);if(!isFinite(n)||n<=0)return "—";if(n>=1000000000)return (n/1000000000).toFixed(2)+"B";if(n>=1000000)return (n/1000000).toFixed(1)+"M";return Math.round(n).toLocaleString("en-US");}
 function formatBillions(value){var n=Number(value);return isFinite(n)?"$"+n.toFixed(3)+"B":"—";}
 function formatLiveBillions(value){var n=Number(value);if(!isFinite(n))return "—";var decimals=Math.abs(n)>=1000?3:5;return "$"+n.toFixed(decimals)+"B";}
-function countryIso(feature){var p=feature&&feature.properties||{},iso=String(p.ADM0_A3||p.ISO_A3||p.SOV_A3||p.GU_A3||"").toUpperCase();return /^[A-Z]{3}$/.test(iso)?iso:"";}
+function countryIso(feature){var p=feature&&feature.properties||{},keys=["ADM0_A3","ISO_A3","ISO_A3_EH","SOV_A3","GU_A3"],value,i;for(i=0;i<keys.length;i+=1){value=p[keys[i]];if(value===undefined||value===null)continue;value=String(value).trim().toUpperCase();if(/^[A-Z]{3}$/.test(value))return value;}return "";}
 function economyForFeature(feature){var iso=countryIso(feature),manager=window.DeltaWarAI&&window.DeltaWarAI.manager;return iso&&manager?manager.getCountry("country-"+iso.toLowerCase()):null;}
 function setPlayerCountry(feature){playerCountry=feature;var chip=byId("player-country-chip");byId("player-country-name").textContent=countryName(feature).toUpperCase();byId("player-country-flag").innerHTML=flagForFeature(feature);chip.hidden=false;updateCountry(feature);}
 function showToast(message){var t=byId("toast");t.textContent=message;t.classList.add("visible");if(lastToastTimer)clearTimeout(lastToastTimer);lastToastTimer=setTimeout(function(){t.classList.remove("visible");},1900);}
