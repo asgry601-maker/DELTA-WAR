@@ -15,6 +15,16 @@ var REGIONAL = {
 };
 function finite(value) { return typeof value === "number" && isFinite(value) && value >= 0; }
 function profileFor(continent) { return REGIONAL[continent] || REGIONAL.default; }
+function mapCountryCode(properties) {
+  var keys = ["ADM0_A3", "ISO_A3", "ISO_A3_EH", "SOV_A3", "GU_A3"], value, i;
+  for (i = 0; i < keys.length; i += 1) {
+    value = properties[keys[i]];
+    if (value === undefined || value === null) continue;
+    value = String(value).trim().toUpperCase();
+    if (/^[A-Z]{3}$/.test(value)) return value;
+  }
+  return "";
+}
 function estimateCountry(feature, country, dataRecord) {
   var props = feature && feature.properties || {};
   var economy = country.economy || {};
@@ -63,8 +73,8 @@ function build(manager, features, dataset) {
   var updated = 0, skipped = 0, failed = [], total = 0;
   (Array.isArray(features) ? features : []).forEach(function (feature) {
     var props = feature && feature.properties || {};
-    var iso = String(props.ADM0_A3 || props.ISO_A3 || props.SOV_A3 || props.GU_A3 || "").toUpperCase();
-    if (!/^[A-Z]{3}$/.test(iso)) return;
+    var iso = mapCountryCode(props);
+    if (!iso) return;
     var countryId = "country-" + iso.toLowerCase();
     var country = manager.getCountry(countryId);
     if (!country) { skipped += 1; return; }
