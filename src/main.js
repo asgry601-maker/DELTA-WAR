@@ -30,8 +30,8 @@ var EXTRA_MAP_ISO3=["PSE","VAT","TWN","KOS"];
 var FALLBACK_TO_GAME_CODE={SSD:"SDS",PSE:"PSX",XKX:"KOS"};
 function normalizeMapFeature(feature){
  var p=feature&&feature.properties||{},iso=String(p.ISO_A3_EH||p.ISO_A3||p["ISO3166-1-Alpha-3"]||"").trim().toUpperCase(),name=p.ADMIN||p.NAME||p.name||"";
- if(!p.ADM0_A3&&iso){p.ADM0_A3=FALLBACK_TO_GAME_CODE[iso]||iso;p.ISO_A3_EH=iso;p.ISO_A3=iso;p.ADMIN=name;p.NAME=name;p.ISO_A2_EH=String(p["ISO3166-1-Alpha-2"]||"").toUpperCase();if(iso==="TWN")p.ISO_A2_EH="TW";if(iso==="XKX")p.ISO_A2_EH="XK";}
- if(!p.ADM0_A3&&/^kosovo$/i.test(name)){p.ADM0_A3="KOS";p.ADMIN=name;p.ISO_A2_EH="XK";}
+ if(!p.ADM0_A3&&/^kosovo$/i.test(name)){p.ADM0_A3="KOS";p.ADMIN=name;p.NAME=name;p.ISO_A2_EH="XK";p.ISO_A3_EH="";}
+ else if(!p.ADM0_A3&&iso&&iso!=="-99"){p.ADM0_A3=FALLBACK_TO_GAME_CODE[iso]||iso;p.ISO_A3_EH=iso;p.ISO_A3=iso;p.ADMIN=name;p.NAME=name;p.ISO_A2_EH=String(p["ISO3166-1-Alpha-2"]||"").toUpperCase();if(iso==="TWN")p.ISO_A2_EH="TW";if(iso==="XKX")p.ISO_A2_EH="XK";}
  feature.properties=p;return feature;
 }
 function isSelectableCountry(feature){
