@@ -35,7 +35,7 @@ function collectBounds(geometry) {
 }
 function fromFeature(feature) {
   var properties = feature && feature.properties || {};
-  var iso3 = read(properties, ["ADM0_A3", "ISO_A3", "SOV_A3", "GU_A3"]);
+  var iso3 = read(properties, ["ADM0_A3", "ISO_A3", "ISO_A3_EH", "SOV_A3", "GU_A3"]);
   var name = read(properties, ["ADMIN", "NAME", "NAME_EN", "SOVEREIGNT"]);
   if (!iso3 || !/^[A-Za-z]{3}$/.test(iso3) || !name) return null;
   var iso2 = read(properties, ["ISO_A2_EH", "ISO_A2"]);
