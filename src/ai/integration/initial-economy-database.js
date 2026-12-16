@@ -2,6 +2,8 @@
 "use strict";
 var ns = root.DeltaWarAI = root.DeltaWarAI || {};
 var VERSION = "offline-initial-economy-v3";
+// Natural Earth map identifiers are retained as game IDs; these aliases only bridge them to World Bank ISO/WB keys.
+var DATASET_CODE_ALIASES = { SDS: "SSD", PSX: "PSE", KOS: "XKX" };
 var REGIONAL = {
   Africa: { gdpPerCapita: 5200, revenue: 0.19, expense: 0.23, debt: 0.48, cash: 0.08 },
   Asia: { gdpPerCapita: 14200, revenue: 0.22, expense: 0.25, debt: 0.62, cash: 0.07 },
@@ -73,7 +75,8 @@ function build(manager, features, dataset) {
       skipped += 1;
       return;
     }
-    var dataRecord = datasetCountries[iso] || {};
+    var dataRecordCode = DATASET_CODE_ALIASES[iso] || iso;
+    var dataRecord = datasetCountries[dataRecordCode] || {};
     if (!dataRecord.generatedAt) dataRecord.generatedAt = dataset.generatedAt || null;
     var initial = estimateCountry(feature, country, dataRecord);
     var patch = {
