@@ -476,3 +476,14 @@ This pass reviewed four additional existing country records. The checks below di
 - Afghanistan (AFG): the CIA World Leaders directory, last updated 3 September 2026, lists Hibatullah Akhundzada as the overall Taliban leader and Mohammad Hassan Akhund as Acting Prime Minister, while explicitly noting that the United States does not recognize the caretaker Taliban government. The existing game record represents Hibatullah Akhundzada as the principal de facto leader; it does not currently store the acting Prime Minister in a separate field. This is a description of de facto control, not a statement of international recognition: https://www.cia.gov/resources/world-leaders/foreign-governments/afghanistan/.
 
 These checks add useful status detail but do not complete the revalidation of all remaining country records. The dataset remains a dated offline snapshot, not a live political feed.
+
+
+## Further Asian and African officeholder verification — 16 December 2026 (continued)
+
+A further three-country batch was checked against official government records and current reference directories. Existing database values were retained; no code changes were needed:
+
+- Bhutan (BTN): the Royal Government's Prime Minister's Office lists Lyonchhen Dasho Tshering Tobgay as Prime Minister (2024–present). The CIA World Leaders directory, last updated 1 June 2026, lists Jigme Khesar Namgyel Wangchuck as King. The existing database stores only the principal leader for Bhutan, Tshering Tobgay, so its current display value is consistent with the game's principal-executive convention. Sources: https://pmo.gov.bt/ and https://www.cia.gov/resources/world-leaders/foreign-governments/bhutan/.
+- Djibouti (DJI): the official Journal Officiel decree n° 2026-092/PRE, published 31 May 2026, names Abdoulkader Kamil Mohamed as Prime Minister and is signed by President Ismaïl Omar Guelleh. The Australian Department of Foreign Affairs and Trade's current heads-of-government directory independently lists both officeholders. Sources: https://www.journalofficiel.dj/texte-juridique/n2026-092-pre-portant-nomination-des-membres-du-gouvernement/ and https://www.dfat.gov.au/geo/heads-of-government/djibouti.
+- Kyrgyzstan (KGZ): the CIA World Leaders directory, last updated 1 December 2026, lists Sadyr Japarov as President and Adylbek Kasymaliev as Chairman of the Cabinet of Ministers. The Australian DFAT directory independently lists the same two officeholders and identifies Kasymaliev as Head of Government. Sources: https://www.cia.gov/resources/world-leaders/foreign-governments/kyrgyzstan/ and https://www.dfat.gov.au/geo/heads-of-government/kyrgyzstan.
+
+This is a focused confirmation of these three records, not a complete revalidation of all remaining Asian and African entries. The database remains a dated offline snapshot and is not refreshed during gameplay.
