@@ -39,3 +39,17 @@ Each country receives `economy.initialEconomy` with GDP, annual revenue, annual 
 - Syntax checks passed for the generated static-data script, initializer, and updated main script.
 - Synthetic initializer tests verified use of country-level data, missing-field fallback, protection of countries with turns, repeat-run idempotency, and a single batch save.
 - No real browser/game runtime test has been performed; local user testing is still required.
+
+
+## Map-code to World Bank-code bridge — 16 December 2026
+The map registry keeps Natural Earth `ADM0_A3` identifiers as stable in-game country IDs. Those identifiers are not always the same as the ISO/World Bank country keys used by the offline economic dataset. The initializer therefore translates only the dataset lookup key while preserving the existing in-game ID:
+
+| In-game map ID | Economic dataset key | Note |
+| --- | --- | --- |
+| `SDS` | `SSD` | South Sudan; the current World Bank record contains population but no GDP or fiscal observations, so those values still use the regional fallback. |
+| `PSX` | `PSE` | Palestine; the dataset supplies GDP, while missing fiscal fields remain estimated. |
+| `KOS` | `XKX` | Kosovo; the dataset supplies GDP, while missing fiscal fields remain estimated. |
+
+This bridge does not rename country IDs, leader keys, diplomacy references, or saved-game records. It is used only when looking up the matching World Bank row. The initializer remains idempotent: an existing save already initialized with the current version is not silently reseeded. New campaigns use the corrected lookup; existing campaign values are preserved.
+
+A static synthetic initializer check confirmed all three map IDs resolve to their intended dataset rows, with Palestine and Kosovo using their available World Bank GDP values and South Sudan retaining its population-only fallback. This is not a browser or in-game runtime test.
