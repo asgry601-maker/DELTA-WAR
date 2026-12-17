@@ -25,6 +25,7 @@ function restore(manager, snapshot) {
     return { success: false, reason: "save_structure_invalid" };
   }
   manager.countries.countries = clone(snapshot.countries);
+  manager.playerCountryId = snapshot.playerCountryId || null;
   manager.relationships.records = clone(snapshot.relationships);
   manager.decisionHistory.records = clone(snapshot.decisions.records);
   manager.decisionHistory.order = snapshot.decisions.order.slice(0);
