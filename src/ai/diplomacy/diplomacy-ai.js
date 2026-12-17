@@ -28,6 +28,8 @@ function createRelationship(data) {
     status: data.status || "normal",
     conflictStatus: data.conflictStatus || "none",
     treaties: Array.isArray(data.treaties) ? data.treaties.slice(0) : [],
+    violatedTreaties: Array.isArray(data.violatedTreaties) ? data.violatedTreaties.slice(0) : [],
+    lastDiplomaticEvent: data.lastDiplomaticEvent || null,
     sanctions: Array.isArray(data.sanctions) ? data.sanctions.slice(0) : [],
     source: data.source || null,
     sourceDate: data.sourceDate || null,
