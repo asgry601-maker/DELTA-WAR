@@ -32,6 +32,12 @@ jobs:
       - name: Install pinned desktop dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Validate JavaScript syntax
+        run: npm run check:js
+
+      - name: Test diplomacy integration
+        run: npm run test:diplomacy
+
       - name: Build 64-bit Windows installer
         run: npm run dist:win
 
