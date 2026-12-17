@@ -61,6 +61,15 @@ var pending = (player.diplomacy.pendingProposals || []).filter(function (p) { re
 if (!cycle.success || pending.length !== 1 || pending[0].type !== "economic_pact") throw new Error("AI did not create the expected player proposal.");
 var response = manager.respondToDiplomaticProposal("country-player", pending[0].proposalId, true, "2026-12-14T12:05:00Z");
 if (!response.success || manager.getEconomicPactCount("country-player") !== 1 || manager.getEconomicPactGrowthBonus("country-player") !== 0.1) throw new Error("Economic pact acceptance or growth bonus failed.");
+var peace = ns.DiplomacySimulation.applyTreaty(manager, "country-player", "country-ai", "peace_pact", "2026-12-14T12:06:00Z");
+if (!peace.success) throw new Error("Peace pact setup failed.");
+var blockedBreak = manager.cancelDiplomaticTreaty("country-player", "country-ai", "peace_pact", "2026-12-14T12:07:00Z");
+if (blockedBreak.success || blockedBreak.reason !== "peace_pact_break_requires_relations_at_or_below_minus_30") throw new Error("Peace pact break threshold was not enforced.");
+var currentRelationship = manager.getRelationship("country-player", "country-ai");
+currentRelationship.relation = -30;
+manager.setRelationship(currentRelationship);
+var allowedBreak = manager.cancelDiplomaticTreaty("country-player", "country-ai", "peace_pact", "2026-12-14T12:08:00Z");
+if (!allowedBreak.success) throw new Error("Peace pact could not be broken at the allowed threshold.");
 var economy = manager.getCountry("country-player").economy;
 if (!economy || economy.economyTurnCount) { /* turn is checked after simulation */ }
 var advanced = manager.advanceEconomy(5, "2026-12-14T12:10:00Z");
@@ -71,4 +80,4 @@ manager.createEvent({ type: "treaty_violated", countries: ["country-player", "co
 var afterRelation = manager.getRelationship("country-player", "country-ai");
 if (!(afterRelation.relation < beforeRelation) || !(afterRelation.trust < 60) || afterRelation.violatedTreaties.indexOf("economic_pact") === -1) throw new Error("Immediate treaty-violation reaction failed.");
 if (!manager.listNews({ category: "diplomacy" }).length) throw new Error("Diplomacy news was not created.");
-console.log("Diplomacy integration tests passed: AI proposal, player response, economy bonus, immediate event reaction, news.");
+console.log("Diplomacy integration tests passed: AI proposal, player response, treaty break threshold, economy bonus, immediate event reaction, news.");
