@@ -49,7 +49,7 @@ function isSelectableCountry(feature){
 function economyForFeature(feature){var iso=countryIso(feature),manager=window.DeltaWarAI&&window.DeltaWarAI.manager;return iso&&manager?manager.getCountry("country-"+iso.toLowerCase()):null;}
 function setPlayerCountry(feature){playerCountry=feature;var chip=byId("player-country-chip");byId("player-country-name").textContent=countryName(feature).toUpperCase();byId("player-country-flag").innerHTML=flagForFeature(feature);chip.hidden=false;updateCountry(feature);}
 function showToast(message){var t=byId("toast");t.textContent=message;t.classList.add("visible");if(lastToastTimer)clearTimeout(lastToastTimer);lastToastTimer=setTimeout(function(){t.classList.remove("visible");},1900);}
-function resize(){var rect=viewport.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);mapCache=null;mapCacheKey="";draw();}
+function resize(){var rect=viewport.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
 function getMapBox(){var w=viewport.clientWidth,h=viewport.clientHeight,baseW=Math.min(w,h*2),baseH=baseW/2,baseX=(w-baseW)/2,baseY=(h-baseH)/2,originX=(w-w*zoom)/2+panX,originY=(h-h*zoom)/2+panY;return {x:originX+baseX*zoom,y:originY+baseY*zoom,w:baseW*zoom,h:baseH*zoom};}
 function project(lon,lat,b){return [b.x+(lon+180)/360*b.w,b.y+(90-lat)/180*b.h];}
 function pathRing(ring,b){if(!ring||!ring.length)return;var p=project(ring[0][0],ring[0][1],b);ctx.moveTo(p[0],p[1]);for(var i=1;i<ring.length;i++){p=project(ring[i][0],ring[i][1],b);ctx.lineTo(p[0],p[1]);}ctx.closePath();}
@@ -59,7 +59,7 @@ function ringAreaBounds(ring){var minX=180,maxX=-180,minY=90,maxY=-90,sx=0,sy=0;
 function drawLabels(b){
  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
  features.forEach(function(f){
-  var p=f.properties||{},lon=Number(p.LABEL_X),lat=Number(p.LABEL_Y);
+  var p=f.properties||{},lon=p.LABEL_X===undefined||p.LABEL_X===null?NaN:Number(p.LABEL_X),lat=p.LABEL_Y===undefined||p.LABEL_Y===null?NaN:Number(p.LABEL_Y);
   if(!isFinite(lon)||!isFinite(lat)){
    var polygons=featurePolygons(f),bestRing=null,bestArea=-1;
    polygons.forEach(function(poly){var ring=poly&&poly[0];if(!ring||!ring.length)return;var bounds=ringAreaBounds(ring);if(bounds.area>bestArea){bestArea=bounds.area;bestRing=ring;}});
