@@ -12,6 +12,11 @@ var templates = {
     title: "Diplomatic treaty signed",
     summary: "A bilateral diplomatic treaty has entered into force."
   },
+  treaty_cancelled: {
+    category: "diplomacy",
+    title: "Diplomatic treaty cancelled",
+    summary: "A bilateral treaty has been cancelled and country relations may have changed."
+  },
   treaty_violated: {
     category: "diplomacy",
     title: "Treaty violation reported",
