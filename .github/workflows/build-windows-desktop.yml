@@ -6,6 +6,7 @@ on:
     branches:
       - feature/offline-initial-economy
       - feature/vector-map-offline-flags
+      - feature/diplomacy-ai-integrated
     paths:
       - "electron-main.cjs"
       - "package.json"
