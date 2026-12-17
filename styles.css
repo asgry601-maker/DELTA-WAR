@@ -158,3 +158,9 @@ button{font:inherit}
 .diplomacy-members-list ul{max-height:230px;overflow:auto}
 .diplomacy-members-details[open]{position:relative;z-index:5;flex:1 1 100%;margin-left:0}.diplomacy-members-details[open] summary{margin-left:auto}.diplomacy-members-details[open] .diplomacy-members-list{width:100%;min-width:0}
 @media(max-width:760px){.diplomacy-members-details{min-width:82px}.diplomacy-members-details summary{font-size:8px;padding:5px}}
+
+/* Offline vector flags: SVG files are bundled with the desktop app. */
+.flag-icon-local{display:inline-block;width:1.55em;height:1.05em;line-height:1;vertical-align:middle;background-size:cover;background-position:center;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.country-flag .flag-icon-local{width:74px;height:48px;border-radius:3px}
+.player-country-flag .flag-icon-local{width:34px;height:23px}
+.country-option-flag .flag-icon-local{width:27px;height:18px}
