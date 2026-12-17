@@ -2,7 +2,7 @@
 "use strict";
 var ns = root.DeltaWarAI = root.DeltaWarAI || {};
 var proposalTypes = {
-  economic_pact: true, trade_agreement: true, non_aggression: true,
+  economic_pact: true, trade_agreement: true, non_aggression: true, peace_pact: true,
   diplomatic_cooperation: true, mutual_defense: true, aid_agreement: true
 };
 function clamp(value, min, max, fallback) {
