@@ -2,6 +2,21 @@
 "use strict";
 var ns = root.DeltaWarAI = root.DeltaWarAI || {};
 var templates = {
+  diplomatic_proposal_received: {
+    category: "diplomacy",
+    title: "Diplomatic proposal received",
+    summary: "A country has submitted a diplomatic proposal for review."
+  },
+  treaty_signed: {
+    category: "diplomacy",
+    title: "Diplomatic treaty signed",
+    summary: "A bilateral diplomatic treaty has entered into force."
+  },
+  treaty_violated: {
+    category: "diplomacy",
+    title: "Treaty violation reported",
+    summary: "A reported treaty violation has changed bilateral relations."
+  },
   economic_pact_signed: {
     category: "diplomacy",
     title: "Economic pact signed",
