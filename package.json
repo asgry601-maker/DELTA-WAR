@@ -25,13 +25,16 @@
       "electron-main.cjs",
       "package.json",
       "src/**/*",
-      "data/**/*"
+      "data/**/*",
+      "node_modules/flag-icons/**"
     ],
     "win": {
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "DELTA-WAR-Setup-${version}-${arch}.${ext}"
@@ -44,5 +47,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "DELTA WAR"
     }
+  },
+  "dependencies": {
+    "flag-icons": "7.2.3"
   }
 }
