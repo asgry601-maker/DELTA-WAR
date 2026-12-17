@@ -1,0 +1,42 @@
+name: Build DELTA WAR desktop app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/offline-initial-economy
+    paths:
+      - "electron-main.cjs"
+      - "package.json"
+      - "index.html"
+      - "styles.css"
+      - "src/**"
+      - "data/**"
+      - ".github/workflows/build-windows-desktop.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js for legacy Electron
+        uses: actions/setup-node@v4
+        with:
+          node-version: "16.20.2"
+
+      - name: Install pinned desktop dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build 64-bit Windows installer
+        run: npm run dist:win
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DELTA-WAR-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
