@@ -177,6 +177,49 @@ function countEconomicPacts(manager, countryId) {
   return count;
 }
 function growthBonus(manager, countryId) { return Math.min(0.5, countEconomicPacts(manager, countryId) * 0.1); }
+
+function immediateReaction(manager, event) {
+  if (!event || !Array.isArray(event.countries) || event.countries.length < 2) return { success: false, reason: "bilateral_event_required" };
+  var aId = event.countries[0], bId = event.countries[1];
+  if (!aId || !bId || aId === bId) return { success: false, reason: "distinct_countries_required" };
+  var record = manager.getRelationship(aId, bId) || ns.DiplomacyAI.createRelationship({ countryA: aId, countryB: bId });
+  var data = event.data || {}, type = event.type;
+  if (type === "treaty_violated") {
+    record.relation = clamp(Number(record.relation) - 15, -100, 100);
+    record.trust = clamp(Number(record.trust) - 12, 0, 100);
+    record.tension = clamp(Number(record.tension) + 18, 0, 100);
+    if (data.treatyType && record.violatedTreaties.indexOf(data.treatyType) === -1) record.violatedTreaties.push(data.treatyType);
+    record.status = "strained";
+    record.lastDiplomaticEvent = "treaty_violated";
+  } else if (type === "war_declared") {
+    record.relation = -100; record.trust = 0; record.tension = 100;
+    record.conflictStatus = "active_war"; record.status = "hostile";
+    record.treaties = (record.treaties || []).filter(function (x) { return x !== "non_aggression" && x !== "peace_pact"; });
+    record.sharedTreaties = (record.sharedTreaties || []).filter(function (x) { return x !== "non_aggression" && x !== "peace_pact"; });
+    record.lastDiplomaticEvent = "war_declared";
+  } else if (type === "war_ended") {
+    record.conflictStatus = "none";
+    record.tension = clamp(Number(record.tension) - 25, 0, 100);
+    record.relation = clamp(Math.max(-30, Number(record.relation)), -100, 100);
+    record.lastDiplomaticEvent = "war_ended";
+  } else if (type === "relationship_changed" && isFinite(Number(data.delta))) {
+    record.relation = clamp(Number(record.relation) + Number(data.delta), -100, 100);
+    record.lastDiplomaticEvent = "relationship_changed";
+  } else {
+    return { success: false, reason: "event_does_not_change_bilateral_diplomacy" };
+  }
+  record.updatedAt = Date.now();
+  manager.setRelationship(record);
+  if (type === "relationship_changed") {
+    [aId, bId].forEach(function (id) {
+      var country = manager.getCountry(id);
+      if (country && id !== manager.playerCountryId) runRoutine(manager, country, event.gameTime);
+    });
+  }
+  manager.saveAI();
+  return { success: true, type: type, relationship: manager.getRelationship(aId, bId) };
+}
+
 function attach() {
   var proto = ns.AIManager && ns.AIManager.prototype;
   if (!proto || proto.runDiplomacyCycle) return;
@@ -184,6 +227,15 @@ function attach() {
   proto.respondToDiplomaticProposal = function (playerId, proposalId, accept, gameTime) { return respond(this, playerId, proposalId, accept, gameTime); };
   proto.getEconomicPactCount = function (countryId) { return countEconomicPacts(this, countryId); };
   proto.getEconomicPactGrowthBonus = function (countryId) { return growthBonus(this, countryId); };
+  proto.reactToDiplomacyEvent = function (event) { return immediateReaction(this, event); };
+  var originalCreateEvent = proto.createEvent;
+  proto.createEvent = function (data) {
+    var result = originalCreateEvent.call(this, data);
+    if (result && result.success && data && ["treaty_violated","war_declared","war_ended","relationship_changed"].indexOf(data.type) !== -1) {
+      result.diplomacyReaction = immediateReaction(this, result.event);
+    }
+    return result;
+  };
 }
 ns.DiplomacySimulation = { runCycle: runCycle, respond: respond, countEconomicPacts: countEconomicPacts, growthBonus: growthBonus, applyTreaty: applyTreaty };
 attach();
