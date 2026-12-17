@@ -16,6 +16,7 @@ function capture(manager) {
     schemaVersion: VERSION,
     savedAt: Date.now(),
     mode: manager.mode,
+    playerCountryId: manager.playerCountryId || null,
     batchSize: manager.batchSize,
     performance: clone(manager.performance),
     countries: clone(manager.countries.countries),
