@@ -47,7 +47,7 @@ function isSelectableCountry(feature){
  return false;
 }
 function economyForFeature(feature){var iso=countryIso(feature),manager=window.DeltaWarAI&&window.DeltaWarAI.manager;return iso&&manager?manager.getCountry("country-"+iso.toLowerCase()):null;}
-function setPlayerCountry(feature){playerCountry=feature;var playerRecord=economyForFeature(feature),manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(manager&&playerRecord)manager.playerCountryId=playerRecord.countryId;var chip=byId("player-country-chip");byId("player-country-name").textContent=countryName(feature).toUpperCase();byId("player-country-flag").innerHTML=flagForFeature(feature);chip.hidden=false;updateCountry(feature);}
+function setPlayerCountry(feature){playerCountry=feature;var playerRecord=economyForFeature(feature),manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(manager){manager.playerCountryId="country-"+countryIso(feature).toLowerCase();manager.saveAI();}var chip=byId("player-country-chip");byId("player-country-name").textContent=countryName(feature).toUpperCase();byId("player-country-flag").innerHTML=flagForFeature(feature);chip.hidden=false;updateCountry(feature);}
 function showToast(message){var t=byId("toast");t.textContent=message;t.classList.add("visible");if(lastToastTimer)clearTimeout(lastToastTimer);lastToastTimer=setTimeout(function(){t.classList.remove("visible");},1900);}
 function resize(){var rect=viewport.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
 function getMapBox(){var w=viewport.clientWidth,h=viewport.clientHeight,baseW=Math.min(w,h*2),baseH=baseW/2,baseX=(w-baseW)/2,baseY=(h-baseH)/2,originX=(w-w*zoom)/2+panX,originY=(h-h*zoom)/2+panY;return {x:originX+baseX*zoom,y:originY+baseY*zoom,w:baseW*zoom,h:baseH*zoom};}
@@ -349,7 +349,7 @@ function showModule(section){
   if(section==="Economy")key="Economy:"+(countryIso(selected||playerCountry)||"none");
   else if(section==="Diplomacy")key="Diplomacy:"+(countryIso(playerCountry)||"none");
   if(activeModuleViewKey===key&&card.childNodes.length&&section!=="Diplomacy"&&section!=="Intelligence")return;
-  if(Object.prototype.hasOwnProperty.call(moduleViewCache,key)){card.innerHTML=moduleViewCache[key];activeModuleViewKey=key;return;}
+  if(section!=="Diplomacy"&&section!=="Intelligence"&&Object.prototype.hasOwnProperty.call(moduleViewCache,key)){card.innerHTML=moduleViewCache[key];activeModuleViewKey=key;return;}
   if(section==="Economy")renderEconomyModule(card);
   else if(section==="Diplomacy")renderIntegratedDiplomacyModule(card);
   else if(section==="Intelligence")renderNewsModule(card);
