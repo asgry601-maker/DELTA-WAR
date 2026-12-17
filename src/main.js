@@ -308,7 +308,7 @@ function renderIntegratedDiplomacyModule(card){
   if(activeDiplomacyView==="treaties"){
     var treatySection=section("ACTIVE BILATERAL TREATIES");
     if(!active.length)row(treatySection,"No active bilateral treaties","—","Accepted agreements will be listed here.");
-    active.forEach(function(r){var otherId=r.countryA===player.countryId?r.countryB:r.countryA,other=manager.getCountry(otherId);(r.treaties||[]).forEach(function(t){row(treatySection,other&&other.identity.name||otherId,t.replace(/_/g," ").toUpperCase(),"Relations "+r.relation+" · Trust "+r.trust+"/100");});});
+    active.forEach(function(r){var otherId=r.countryA===player.countryId?r.countryB:r.countryA,other=manager.getCountry(otherId);(r.treaties||[]).forEach(function(t){var item=row(treatySection,other&&other.identity.name||otherId,t.replace(/_/g," ").toUpperCase(),"Relations "+r.relation+" · Trust "+r.trust+"/100");var cancel=document.createElement("button");cancel.type="button";cancel.className="diplomacy-reject";cancel.textContent="CANCEL";if(t==="peace_pact"&&Number(r.relation)>-30){cancel.disabled=true;cancel.title="A peace pact can only be broken at relations of -30 or lower.";}cancel.addEventListener("click",function(){var result=manager.cancelDiplomaticTreaty(player.countryId,otherId,t,byId("game-date").textContent+"T"+byId("game-time").textContent+":00Z");if(result.success){activeModuleViewKey=null;renderIntegratedDiplomacyModule(card);showToast("Treaty cancelled");}else showToast("Treaty cannot be cancelled: "+result.reason);});item.appendChild(cancel);});});
   }
   if(activeDiplomacyView==="relations"){
     var relationSection=section("BILATERAL RELATIONS");
