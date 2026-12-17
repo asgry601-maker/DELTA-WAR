@@ -268,6 +268,7 @@ function renderDiplomacyModule(card){
 }
 
 // Diplomacy and news panels render from the same persisted campaign state.
+// Economic treaty changes invalidate the displayed pact-growth summary.
 function renderIntegratedDiplomacyModule(card){
   card.innerHTML="";
   var manager=window.DeltaWarAI&&window.DeltaWarAI.manager,player=playerCountry?economyForFeature(playerCountry):null;updateNotificationIndicator();
