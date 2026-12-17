@@ -16,7 +16,6 @@ function flagForFeature(feature){
  if(name.indexOf("somaliland")!==-1)return '<span class="custom-flag somaliland"><i></i><i></i><i></i></span>';
  if(name.indexOf("northern cyprus")!==-1||name.indexOf("north cyprus")!==-1)return '<span class="custom-flag north-cyprus"><i>☾ ★</i></span>';
  var code=String(p.ISO_A2_EH||p.ISO_A2||p["ISO3166-1-Alpha-2"]||"").toLowerCase();
- var special={xk:"xk","-99":"",};
  if(p.ADM0_A3==="KOS"||p.ADM0_A3==="XKX")code="xk";
  if(p.ADM0_A3==="PSX"||p.ADM0_A3==="PSE")code="ps";
  if(p.ADM0_A3==="SDS"||p.ADM0_A3==="SSD")code="ss";
