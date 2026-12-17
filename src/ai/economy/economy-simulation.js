@@ -38,7 +38,11 @@ function advance(manager, hours, gameTime) {
       var cashBefore = economy.treasuryCashBalance === null || economy.treasuryCashBalance === undefined
         ? 0 : Math.max(0, num(economy.treasuryCashBalance));
       var debtBefore = Math.max(0, num(economy.simulatedDebtBalance));
-      var net = turnRevenue - turnExpenses;
+      var baseNet = turnRevenue - turnExpenses;
+      var pactCount = manager.getEconomicPactCount ? manager.getEconomicPactCount(countryId) : 0;
+      var pactBonusRate = manager.getEconomicPactGrowthBonus ? manager.getEconomicPactGrowthBonus(countryId) : 0;
+      var diplomaticGrowthBonus = baseNet > 0 ? baseNet * pactBonusRate : 0;
+      var net = baseNet + diplomaticGrowthBonus;
       var cashAfter = cashBefore, debtAfter = debtBefore;
       if (net < 0) {
         var shortfall = -net;
@@ -57,9 +61,13 @@ function advance(manager, hours, gameTime) {
         treasuryBaseline: economy.treasuryBaseline || "zero_balance_at_game_start",
         debtBaseline: economy.debtBaseline || "simulation_accumulated_since_game_start",
         lastTurnHours: hours,
-        lastTurnIncome: round(turnRevenue),
+        lastTurnIncome: round(turnRevenue + diplomaticGrowthBonus),
         lastTurnExpenses: round(turnExpenses),
         lastTurnNet: round(net),
+        lastTurnBaseNet: round(baseNet),
+        lastTurnDiplomaticGrowthBonus: round(diplomaticGrowthBonus),
+        economicPactCount: pactCount,
+        economicPactGrowthBonus: pactBonusRate,
         lastTurnGameTime: gameTime || null,
         economyTurnCount: Math.max(0, Math.floor(num(economy.economyTurnCount))) + 1,
         cumulativeSimulatedRevenue: round(num(economy.cumulativeSimulatedRevenue) + turnRevenue),
