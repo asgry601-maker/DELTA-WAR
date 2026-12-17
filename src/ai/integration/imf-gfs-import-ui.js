@@ -75,7 +75,7 @@ function installPanel() {
     '<input id="imf-gfs-cash-file" type="file" accept=".csv,.txt,.tsv">' +
     '<button type="button" id="imf-gfs-import-button">Import GFS opening balances</button>' +
     '<p id="imf-gfs-import-status">Only same-year General Government values in USD, or % GDP with matching WEO GDP, can initialize the simulation. Local-currency and coverage-mismatched values remain reported-only.</p>' +
-    '<p class="gfs-source-links">Official datasets: <a href="https://data.imf.org/en/Datasets/GFS_BS" target="_blank" rel="noopener noreferrer">GFS Balance Sheet</a> · <a href="https://data.imf.org/en/Datasets/QGFS" target="_blank" rel="noopener noreferrer">QGFS</a></p>';
+    '<p class="gfs-source-links">Dataset references: IMF GFS Balance Sheet · IMF Quarterly GFS (QGFS). These references are informational only; the game does not contact IMF servers.</p>';
   target.appendChild(panel);
   byId("imf-gfs-import-button").addEventListener("click", function () {
     var status = byId("imf-gfs-import-status");
