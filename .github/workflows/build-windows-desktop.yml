@@ -4,7 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feature/offline-initial-economy\n      - feature/vector-map-offline-flags
+      - feature/offline-initial-economy
+      - feature/vector-map-offline-flags
     paths:
       - "electron-main.cjs"
       - "package.json"
