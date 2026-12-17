@@ -6,7 +6,9 @@
   "main": "electron-main.cjs",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --x64 --publish never"
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "check:js": "node scripts/check-js.js",
+    "test:diplomacy": "node tests/diplomacy-simulation.test.js"
   },
   "devDependencies": {
     "electron": "22.3.27",
