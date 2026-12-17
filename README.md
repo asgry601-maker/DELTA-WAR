@@ -1,42 +1,45 @@
 # DELTA WAR
 
-A clean rebuild of the DELTA WAR global strategy game.
+A lightweight, fully offline-first global strategy game prototype.
 
-## Current foundation — Executable visual prototype
+## Offline game data
 
-The current milestone is a fresh, lightweight 2D world-map interface.
+The game bundles its world geography and starting datasets inside the repository:
 
-- Dark navy ocean and interface with cyan cartographic accents.
-- Equirectangular world map using Natural Earth country boundaries.
-- Distinct country fills and illuminated national borders.
-- Country selection by clicking the map.
-- Country intelligence panel with four tabs: General, Economy, Diplomacy, and Military.
-- Country flags are generated from ISO alpha-2 country codes where available.
-- Country labels are drawn for all map features, with size adapting to zoom (dense labels may overlap at world scale).
-- Main navigation switches between dedicated section panels instead of showing a placeholder toast.
-- Header with date, time, and resource indicators.
-- Bottom navigation for Map, Diplomacy, Economy, Military, Intelligence, and Settings.
-- Next Turn advances the prototype calendar by five hours.
+- `data/world-map.js` — simplified world-country geometry used by the map renderer.
+- `src/ai/integration/initial-economy-data.js` and `data/initial-economy-database.json` — static starting economy data.
+- `src/ai/integration/initial-diplomacy-database.js` — static starting diplomacy snapshot.
+- `src/ai/integration/initial-leaders-database.js` — static leader snapshot.
+- All interface styles, scripts, and game logic are loaded from local project files.
 
-## Important prototype limits
+The game does not download the world map at startup. The map is loaded from `data/world-map.js` before the main game script runs. No live map provider or remote API is required to start a campaign.
 
-This is an executable visual/UI milestone, not the complete strategy simulation. Economy, diplomacy, military, AI, wars, units, infrastructure, trade, and music systems are not yet connected to game logic. Their panels currently communicate that those systems are planned; displayed placeholder values are not live simulation data. Country boundary data is still fetched from Natural Earth at runtime and requires internet access.
-- Mouse drag pans the map; wheel and on-screen controls zoom.
-- No hex grid, ship models, maritime route planner, globe renderer, or previous HUD panels are loaded.
+## Current foundation
 
-## Run on Windows
+- Dark navy interface with cyan cartographic accents.
+- Lightweight 2D canvas world map with country selection, pan, and zoom.
+- Country intelligence panel and campaign country selector.
+- Economy and diplomacy starting snapshots stored locally.
+- Local AI and simulation modules; no live AI service is required for startup.
+- Main navigation for Map, Diplomacy, Economy, Military, Intelligence, and Settings.
 
-1. Download the repository ZIP and extract it.
-2. Make sure Python 3 is installed.
+Some systems remain prototypes or placeholders and are not yet fully connected to gameplay. Static country and leader data represents a starting snapshot, not a live feed.
+
+## Run on Windows without internet
+
+1. Download the repository ZIP while you have access to GitHub, then extract the entire folder.
+2. Make sure Python 3 is installed (only used as a local web server; it does not connect to the internet).
 3. Double-click `START.bat`.
 4. Keep the local server window open while playing.
 
-The map downloads Natural Earth country GeoJSON at runtime, so an internet connection is required for the first map load.
+The local server listens only on `127.0.0.1` on your own computer. After the ZIP has been downloaded, DELTA WAR's game files do not need an internet connection.
 
-## Technical constraints
+Do not open only `index.html` from inside the ZIP preview. Extract the complete folder first so that all local data and scripts are present.
 
-The project is being rebuilt as a lightweight 2D canvas map first. Keep rendering inexpensive and compatible with older Windows PCs and WebGL1-era hardware; avoid adding a 3D graphics dependency unless a later approved feature truly requires it.
+## Performance and compatibility
+
+The game uses a 2D canvas renderer and simplified bundled geography to reduce startup and rendering cost on older PCs. No 3D globe or WebGL dependency is used.
 
 ## Data attribution
 
-Country boundary data is loaded from Natural Earth Vector's 1:110m Admin 0 Countries GeoJSON. Natural Earth data is public domain.
+World geography is derived from the public-domain Natural Earth / geo-countries dataset and bundled locally in simplified form. The bundled copy is used at runtime; the original hosting site is not contacted.
