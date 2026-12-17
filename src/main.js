@@ -63,11 +63,7 @@ function drawLabels(b){
   var p=f.properties||{},lon=Number(p.LABEL_X),lat=Number(p.LABEL_Y);
   if(!isFinite(lon)||!isFinite(lat)){
    var polygons=featurePolygons(f),bestRing=null,bestArea=-1;
-   polygons.forEach(function(poly){
-    var ring=poly&&poly[0];if(!ring||!ring.length)return;
-    var bounds=ringAreaBounds(ring),area=bounds.area;
-    if(area>bestArea){bestArea=area;bestRing=ring;}
-   });
+   polygons.forEach(function(poly){var ring=poly&&poly[0];if(!ring||!ring.length)return;var bounds=ringAreaBounds(ring);if(bounds.area>bestArea){bestArea=bounds.area;bestRing=ring;}});
    if(!bestRing)return;
    var minLon=180,maxLon=-180,minLat=90,maxLat=-90;
    bestRing.forEach(function(point){minLon=Math.min(minLon,point[0]);maxLon=Math.max(maxLon,point[0]);minLat=Math.min(minLat,point[1]);maxLat=Math.max(maxLat,point[1]);});
@@ -78,6 +74,25 @@ function drawLabels(b){
   ctx.font="600 "+size+"px Arial";ctx.lineWidth=2.2;ctx.strokeStyle="rgba(1,13,24,.88)";ctx.strokeText(countryName(f).toUpperCase(),pt[0],pt[1]);
   ctx.fillStyle="rgba(236,250,255,.96)";ctx.shadowColor="rgba(23,193,241,.35)";ctx.shadowBlur=1;ctx.fillText(countryName(f).toUpperCase(),pt[0],pt[1]);
  });ctx.restore();
+}
+function drawOcean(b){
+ var g=ctx.createLinearGradient(0,0,0,viewport.clientHeight);g.addColorStop(0,"#06345a");g.addColorStop(.5,"#052b4a");g.addColorStop(1,"#031a31");
+ ctx.fillStyle=g;ctx.fillRect(0,0,viewport.clientWidth,viewport.clientHeight);
+ ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();
+ for(var i=0;i<55;i++){var x=b.x+(i*137%Math.max(1,b.w)),y=b.y+(i*79%Math.max(1,b.h));ctx.fillStyle="rgba(69,174,209,.025)";ctx.beginPath();ctx.ellipse(x,y,18+(i%7)*7,2+(i%3)*2,0,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+function draw(){
+ if(!ctx||!viewport.clientWidth)return;
+ var selectionScreen=byId("country-select-screen");
+ if(selectionScreen&&!selectionScreen.classList.contains("is-hidden"))return;
+ var w=viewport.clientWidth,h=viewport.clientHeight;
+ mapBox=getMapBox();var b=mapBox;
+ ctx.clearRect(0,0,w,h);drawOcean(b);
+ if(!features.length){ctx.fillStyle="#a9d8e9";ctx.font="14px Arial";ctx.textAlign="center";ctx.fillText("World geography is loading…",w/2,h/2);return;}
+ for(var i=0;i<features.length;i++)drawFeature(features[i],b,false);
+ drawLabels(b);
+ if(selected)drawFeature(selected,b,true);
 }
 function pointInRing(lon,lat,ring){var inside=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];var intersect=((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi+0.0000001)+xi);if(intersect)inside=!inside;}return inside;}
 function pointInFeature(lon,lat,feature){var polys=featurePolygons(feature);for(var p=0;p<polys.length;p++){var rings=polys[p];if(!rings.length||!pointInRing(lon,lat,rings[0]))continue;var inHole=false;for(var h=1;h<rings.length;h++){if(pointInRing(lon,lat,rings[h])){inHole=true;break;}}if(!inHole)return true;}return false;}
