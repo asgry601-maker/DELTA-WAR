@@ -370,6 +370,7 @@ function loadMap(){
      var diplomacyResult=window.DeltaWarAI.InitialDiplomacyDatabase.build(window.DeltaWarAI.manager);
      if(!diplomacyResult.success)window.DeltaWarAI.manager.log("warning","initial_diplomacy_partial","Some initial diplomacy records could not be built.",{module:"diplomacy"});
     }
+    if(window.DeltaWarAI.manager.playerCountryId&&!playerCountry){var savedIso=String(window.DeltaWarAI.manager.playerCountryId).replace(/^country-/,"").toUpperCase(),savedFeature=features.find(function(feature){return countryIso(feature)===savedIso;});if(savedFeature){setPlayerCountry(savedFeature);byId("country-select-screen").classList.add("is-hidden");}}
    }
   }catch(aiError){
    try{if(window.DeltaWarAI&&window.DeltaWarAI.manager)window.DeltaWarAI.manager.log("error","initial_world_sync_failed","Initial country data could not be fully synchronized.",{module:"world",message:String(aiError&&aiError.message||aiError)});}catch(logError){}
