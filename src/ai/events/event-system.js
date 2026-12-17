@@ -3,6 +3,9 @@
 var ns = root.DeltaWarAI = root.DeltaWarAI || {};
 var routes = {
   economic_pact_signed: ["economy", "diplomacy"],
+  diplomatic_proposal_received: ["diplomacy"],
+  treaty_signed: ["diplomacy"],
+  treaty_violated: ["diplomacy"],
   trade_agreement_signed: ["economy", "diplomacy"],
   war_declared: ["diplomacy", "military"],
   war_ended: ["diplomacy", "military", "economy"],
