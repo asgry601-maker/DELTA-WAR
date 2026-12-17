@@ -9,28 +9,14 @@ function read(properties, keys) {
   return null;
 }
 function collectBounds(geometry) {
-  var bounds = { minLon: 180, maxLon: -180, minLat: 90, maxLat: -90, count: 0 };
-  function visit(value) {
-    if (!Array.isArray(value)) return;
-    if (value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number") {
-      bounds.minLon = Math.min(bounds.minLon, value[0]);
-      bounds.maxLon = Math.max(bounds.maxLon, value[0]);
-      bounds.minLat = Math.min(bounds.minLat, value[1]);
-      bounds.maxLat = Math.max(bounds.maxLat, value[1]);
-      bounds.count += 1;
-      return;
-    }
-    value.forEach(visit);
-  }
-  if (geometry && geometry.coordinates) visit(geometry.coordinates);
-  if (!bounds.count) return null;
+  var bbox = geometry && geometry.bbox;
+  if (!Array.isArray(bbox) || bbox.length < 4) return null;
+  var minLon = Number(bbox[0]), minLat = Number(bbox[1]);
+  var maxLon = Number(bbox[2]), maxLat = Number(bbox[3]);
+  if (![minLon,minLat,maxLon,maxLat].every(isFinite)) return null;
   return {
-    minLon: bounds.minLon, maxLon: bounds.maxLon,
-    minLat: bounds.minLat, maxLat: bounds.maxLat,
-    center: {
-      longitude: (bounds.minLon + bounds.maxLon) / 2,
-      latitude: (bounds.minLat + bounds.maxLat) / 2
-    }
+    minLon:minLon,maxLon:maxLon,minLat:minLat,maxLat:maxLat,
+    center:{longitude:(minLon+maxLon)/2,latitude:(minLat+maxLat)/2}
   };
 }
 function fromFeature(feature) {
