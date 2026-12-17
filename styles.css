@@ -172,3 +172,6 @@ button{font:inherit}
 .diplomacy-accept,.diplomacy-reject{border:1px solid rgba(40,190,225,.55);border-radius:4px;padding:6px 10px;background:#06476a;color:#e8faff;font-size:10px;font-weight:700;cursor:pointer}
 .diplomacy-reject{border-color:rgba(224,112,112,.55);background:#512b36}
 .diplomacy-accept:hover,.diplomacy-reject:hover{filter:brightness(1.25)}
+
+.icon-button.has-unread{position:relative}
+.icon-button.has-unread::after{content:"";position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 8px rgba(255,77,94,.85);border:1px solid #ffd4d8}
