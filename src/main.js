@@ -267,6 +267,7 @@ function renderDiplomacyModule(card){
   var note=document.createElement("div");note.className="module-placeholder";note.textContent="This is a researched static starting snapshot, not a live feed. Membership in the same organization does not automatically mean two countries have identical bilateral relations. A complete country-to-country friendship and trade-agreement matrix is still being expanded; unverified pairs are not assigned invented scores.";card.appendChild(note);
 }
 
+// Diplomacy and news panels render from the same persisted campaign state.
 function renderIntegratedDiplomacyModule(card){
   card.innerHTML="";
   var manager=window.DeltaWarAI&&window.DeltaWarAI.manager,player=playerCountry?economyForFeature(playerCountry):null;updateNotificationIndicator();
