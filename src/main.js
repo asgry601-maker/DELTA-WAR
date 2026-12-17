@@ -242,7 +242,6 @@ function showModule(section){
   moduleViewCache[key]=card.innerHTML;activeModuleViewKey=key;
 }
 function loadMap(){
- var urls=["https://raw.githubusercontent.com/datasets/geo-countries/main/data/countries.geojson","https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson"];
  function syncWorldData(){
   try{
    if(window.DeltaWarAI&&window.DeltaWarAI.manager&&window.DeltaWarAI.MapCountrySync){
@@ -261,27 +260,30 @@ function loadMap(){
    try{if(window.DeltaWarAI&&window.DeltaWarAI.manager)window.DeltaWarAI.manager.log("error","initial_world_sync_failed","Initial country data could not be fully synchronized.",{module:"world",message:String(aiError&&aiError.message||aiError)});}catch(logError){}
   }
  }
- function tryUrl(i){
-  if(i>=urls.length){loading.textContent="WORLD MAP DATA COULD NOT BE LOADED · CHECK INTERNET";return;}
-  fetch(urls[i]).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){
-   if(!data||!Array.isArray(data.features))throw new Error("Invalid GeoJSON response");
-   features=data.features.filter(function(f){return f.geometry&&f.geometry.coordinates;}).map(normalizeMapFeature).filter(isSelectableCountry);
-   if(!features.length)throw new Error("No selectable country features found");
-   countryNameByIso={};
-   features.forEach(function(feature){var iso=countryIso(feature);if(iso)countryNameByIso[iso]=countryName(feature);});
-   loading.style.display="none";
-   var nextCampaign=null;
-   try{nextCampaign=window.sessionStorage.getItem("delta-war-next-campaign");if(nextCampaign)window.sessionStorage.removeItem("delta-war-next-campaign");}catch(storageError){}
-   if(nextCampaign){
-    var nextFeature=features.find(function(f){return countryIso(f)===nextCampaign;});
-    if(nextFeature){pendingCountry=nextFeature;setPlayerCountry(nextFeature);byId("country-select-screen").classList.add("is-hidden");showModule("Map");}
-    else{renderCountryOptions(byId("country-search").value);showToast("Saved country selection was not found. Choose a country again.");}
-   }else{renderCountryOptions(byId("country-search").value);}
-   draw();
-   window.setTimeout(syncWorldData,0);
-  }).catch(function(){tryUrl(i+1);});
+ var data=window.DeltaWarWorldMap;
+ if(!data||!Array.isArray(data.features)){
+  loading.textContent="OFFLINE WORLD MAP FILE IS MISSING · REINSTALL GAME DATA";
+  return;
  }
- tryUrl(0);
+ try{
+  features=data.features.filter(function(f){return f.geometry&&f.geometry.coordinates;}).map(normalizeMapFeature).filter(isSelectableCountry);
+  if(!features.length)throw new Error("No selectable country features found");
+  countryNameByIso={};
+  features.forEach(function(feature){var iso=countryIso(feature);if(iso)countryNameByIso[iso]=countryName(feature);});
+  loading.style.display="none";
+  var nextCampaign=null;
+  try{nextCampaign=window.sessionStorage.getItem("delta-war-next-campaign");if(nextCampaign)window.sessionStorage.removeItem("delta-war-next-campaign");}catch(storageError){}
+  if(nextCampaign){
+   var nextFeature=features.find(function(f){return countryIso(f)===nextCampaign;});
+   if(nextFeature){pendingCountry=nextFeature;setPlayerCountry(nextFeature);byId("country-select-screen").classList.add("is-hidden");showModule("Map");}
+   else{renderCountryOptions(byId("country-search").value);showToast("Saved country selection was not found. Choose a country again.");}
+  }else{renderCountryOptions(byId("country-search").value);}
+  draw();
+  window.setTimeout(syncWorldData,0);
+ }catch(mapError){
+  loading.textContent="OFFLINE WORLD MAP DATA IS INVALID · REINSTALL GAME DATA";
+  if(window.console&&console.error)console.error("offline_map_load_failed",mapError);
+ }
 }
 function changeZoom(factor){var old=zoom;zoom=Math.max(1,Math.min(5,zoom*factor));var ratio=zoom/old;panX*=ratio;panY*=ratio;draw();}
 canvas.addEventListener("pointerdown",function(e){if(e.button!==0)return;dragging=true;dragMoved=false;dragStart={x:e.clientX,y:e.clientY,panX:panX,panY:panY};canvas.setPointerCapture(e.pointerId);});
