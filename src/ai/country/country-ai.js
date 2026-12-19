@@ -30,7 +30,8 @@ CountryRegistry.prototype.updateDomain = function (countryId, domain, patch, act
   if (!this._canWrite(domain, actorModule)) return { success: false, reason: "module_not_authorized_for_domain" };
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) return { success: false, reason: "invalid_patch" };
   for (key in patch) if (Object.prototype.hasOwnProperty.call(patch, key)) country[domain][key] = ns.CountryProfile.clone(patch[key]);
-  country.updatedAt = Date.now();
+  if (ns.CountryProfile.touch) ns.CountryProfile.touch(country, domain, actorModule || "system");
+  else country.updatedAt = Date.now();
   return { success: true, country: ns.CountryProfile.clone(country) };
 };
 CountryRegistry.prototype._canWrite = function (domain, actor) {
