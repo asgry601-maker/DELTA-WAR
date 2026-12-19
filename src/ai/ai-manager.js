@@ -62,9 +62,6 @@ AIManager.prototype.syncMapCountries = function (mapCountries) {
 
 AIManager.prototype.updateCountryDomain = function (countryId, domain, patch, actorModule) {
   var result = this.countries.updateDomain(countryId, domain, patch, actorModule);
-  if (result.success && ns.CountryProfile && typeof ns.CountryProfile.touch === "function") {
-    ns.CountryProfile.touch(this.countries.get(countryId), domain, actorModule || "system");
-  }
   if (result.success && domain === "economy" && patch && patch.budget !== undefined) {
     this.core.resources.setBalance(countryId, Math.max(0, Number(patch.budget) || 0));
   }
