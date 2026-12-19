@@ -8,7 +8,8 @@
     "start": "electron .",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
     "check:js": "node scripts/check-js.js",
-    "test:diplomacy": "node tests/diplomacy-simulation.test.js"
+    "test:diplomacy": "node tests/diplomacy-simulation.test.js",
+    "test:country-data": "node tests/country-data-model.test.js"
   },
   "devDependencies": {
     "electron": "22.3.27",
