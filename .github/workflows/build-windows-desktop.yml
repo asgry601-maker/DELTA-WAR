@@ -7,6 +7,7 @@ on:
       - feature/offline-initial-economy
       - feature/vector-map-offline-flags
       - feature/diplomacy-ai-integrated
+      - feature/world-news-country-data
     paths:
       - "electron-main.cjs"
       - "package.json"
@@ -39,6 +40,9 @@ jobs:
 
       - name: Test diplomacy integration
         run: npm run test:diplomacy
+
+      - name: Test country data model and news
+        run: npm run test:country-data
 
       - name: Build 64-bit Windows installer
         run: npm run dist:win
