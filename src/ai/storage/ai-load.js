@@ -25,6 +25,13 @@ function restore(manager, snapshot) {
     return { success: false, reason: "save_structure_invalid" };
   }
   manager.countries.countries = clone(snapshot.countries);
+  Object.keys(manager.countries.countries).forEach(function (countryId) {
+    var country = manager.countries.countries[countryId];
+    if (ns.CountryProfile && typeof ns.CountryProfile.migrate === "function") {
+      var migrated = ns.CountryProfile.migrate(country);
+      if (migrated) manager.countries.countries[countryId] = migrated;
+    }
+  });
   manager.playerCountryId = snapshot.playerCountryId || null;
   manager.relationships.records = clone(snapshot.relationships);
   manager.decisionHistory.records = clone(snapshot.decisions.records);
