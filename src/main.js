@@ -279,7 +279,7 @@ function renderIntegratedDiplomacyModule(card){
   if(!manager||!player){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="Start a campaign to activate diplomatic decision-making.";card.appendChild(empty);return;}
   function button(label,view){var b=document.createElement("button");b.type="button";b.className="diplomacy-view-tab"+(activeDiplomacyView===view?" active":"");b.textContent=label;b.addEventListener("click",function(){activeDiplomacyView=view;delete moduleViewCache["Diplomacy:"+countryIso(playerCountry)];activeModuleViewKey=null;renderIntegratedDiplomacyModule(card);});return b;}
   var tabs=document.createElement("div");tabs.className="diplomacy-view-tabs";
-  tabs.appendChild(button("OVERVIEW","overview"));tabs.appendChild(button("PROPOSALS","proposals"));tabs.appendChild(button("TREATIES","treaties"));tabs.appendChild(button("RELATIONS","relations"));tabs.appendChild(button("ORGANIZATIONS","organizations"));tabs.appendChild(button("NEWS","news"));card.appendChild(tabs);
+  tabs.appendChild(button("OVERVIEW","overview"));tabs.appendChild(button("PROPOSALS","proposals"));tabs.appendChild(button("TREATIES","treaties"));tabs.appendChild(button("RELATIONS","relations"));tabs.appendChild(button("ORGANIZATIONS","organizations"));card.appendChild(tabs);
   function section(label){var wrap=document.createElement("section");wrap.className="diplomacy-section";var h=document.createElement("h3");h.textContent=label;wrap.appendChild(h);card.appendChild(wrap);return wrap;}
   function row(parent,left,right,detail){var item=document.createElement("div");item.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";var strong=document.createElement("strong");strong.textContent=left;copy.appendChild(strong);if(detail){var small=document.createElement("small");small.textContent=detail;copy.appendChild(small);}var status=document.createElement("span");status.className="diplomacy-status";status.textContent=right;item.appendChild(copy);item.appendChild(status);parent.appendChild(item);return item;}
   var proposals=player.diplomacy&&player.diplomacy.pendingProposals||[];
@@ -322,16 +322,11 @@ function renderIntegratedDiplomacyModule(card){
     memberships.forEach(function(m){var org=(data&&data.organizations||[]).filter(function(x){return x.id===m.organizationId;})[0];row(orgSection,m.organizationId,m.status.replace(/_/g," ").toUpperCase(),org&&org.obligation||m.category||"International organization");});
     var conflicts=section("RECORDED INTERNATIONAL CONFLICTS");(data&&data.conflicts||[]).forEach(function(c){row(conflicts,(countryNameByIso[c.a]||c.a)+" — "+(countryNameByIso[c.b]||c.b),c.conflictStatus.replace(/_/g," "),c.summary);});
   }
-  if(activeDiplomacyView==="news"){
-    var newsSection=section("DIPLOMATIC NEWS");
-    manager.listNews({category:"diplomacy"}).slice(0,40).forEach(function(n){var item=row(newsSection,n.title,n.read?"READ":"UNREAD",n.summary);if(!n.read){var b=document.createElement("button");b.type="button";b.className="diplomacy-accept";b.textContent="MARK READ";b.addEventListener("click",function(){manager.markNewsRead(n.newsId);renderIntegratedDiplomacyModule(card);});item.appendChild(b);}});
-    if(!manager.listNews({category:"diplomacy"}).length)row(newsSection,"No diplomatic news","—","AI decisions and treaty events will be recorded here.");
-  }
 }
 function renderNewsModule(card){
   card.innerHTML="";
   var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;updateNotificationIndicator();
-  var title=document.createElement("div");title.className="eyebrow";title.textContent="DELTA WAR / INTELLIGENCE";
+  var title=document.createElement("div");title.className="eyebrow";title.textContent="DELTA WAR / WORLD NEWS";
   var heading=document.createElement("h2");heading.textContent="WORLD NEWS";
   var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent="Campaign events · diplomacy · economy · war";
   card.appendChild(title);card.appendChild(heading);card.appendChild(subtitle);
@@ -342,7 +337,26 @@ function renderNewsModule(card){
   var items=manager.listNews({category:activeNewsCategory});
   items.slice(0,60).forEach(function(n){var row=document.createElement("div");row.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";var strong=document.createElement("strong");strong.textContent=n.title;copy.appendChild(strong);var small=document.createElement("small");small.textContent=n.summary;copy.appendChild(small);row.appendChild(copy);var status=document.createElement("span");status.className="diplomacy-status";status.textContent=n.read?"READ":"NEW";row.appendChild(status);if(!n.read){var b=document.createElement("button");b.type="button";b.className="diplomacy-accept";b.textContent="MARK READ";b.addEventListener("click",function(){manager.markNewsRead(n.newsId);renderNewsModule(card);});row.appendChild(b);}list.appendChild(row);});
   if(!items.length){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="No news in this category yet.";list.appendChild(empty);}
-  var markAll=document.createElement("button");markAll.type="button";markAll.className="diplomacy-accept";markAll.textContent="MARK ALL AS READ";markAll.addEventListener("click",function(){manager.markAllRead(activeNewsCategory);renderNewsModule(card);});list.appendChild(markAll);
+  var markAll=document.createElement("button");markAll.type="button";markAll.className="diplomacy-accept";markAll.textContent="MARK ALL AS READ";markAll.addEventListener("click",function(){manager.markAllNewsRead(activeNewsCategory);renderNewsModule(card);});list.appendChild(markAll);
+}
+
+
+function renderIntelligenceModule(card){
+  card.innerHTML="";
+  var title=document.createElement("div");title.className="eyebrow";title.textContent="DELTA WAR / INTELLIGENCE";
+  var heading=document.createElement("h2");heading.textContent="NATIONAL INTELLIGENCE";
+  var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent="Country information and intelligence services";
+  card.appendChild(title);card.appendChild(heading);card.appendChild(subtitle);
+  var section=document.createElement("section");section.className="diplomacy-section";
+  var h=document.createElement("h3");h.textContent="INTELLIGENCE NETWORK";section.appendChild(h);
+  [["Espionage reports","Country information gathered through campaign actions."],["Counterintelligence","Protection level and suspicious activity reports."],["Known information","Previously discovered economy, military and technology summaries."]].forEach(function(item){
+    var row=document.createElement("div");row.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";
+    var strong=document.createElement("strong");strong.textContent=item[0];copy.appendChild(strong);
+    var small=document.createElement("small");small.textContent=item[1];copy.appendChild(small);row.appendChild(copy);
+    var status=document.createElement("span");status.className="diplomacy-status";status.textContent="PLANNED";row.appendChild(status);section.appendChild(row);
+  });
+  card.appendChild(section);
+  var note=document.createElement("div");note.className="module-placeholder";note.textContent="Intelligence gameplay is being developed separately. World events and campaign headlines are now available in the dedicated World News tab.";card.appendChild(note);
 }
 
 function showModule(section){
@@ -351,11 +365,13 @@ function showModule(section){
   country.style.display="none";card.style.display="block";
   if(section==="Economy")key="Economy:"+(countryIso(selected||playerCountry)||"none");
   else if(section==="Diplomacy")key="Diplomacy:"+(countryIso(playerCountry)||"none");
-  if(activeModuleViewKey===key&&card.childNodes.length&&section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence")return;
+  else if(section==="News")key="News";
+  if(activeModuleViewKey===key&&card.childNodes.length&&section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&section!=="News")return;
   if(section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&Object.prototype.hasOwnProperty.call(moduleViewCache,key)){card.innerHTML=moduleViewCache[key];activeModuleViewKey=key;return;}
   if(section==="Economy")renderEconomyModule(card);
   else if(section==="Diplomacy")renderIntegratedDiplomacyModule(card);
-  else if(section==="Intelligence")renderNewsModule(card);
+  else if(section==="News")renderNewsModule(card);
+  else if(section==="Intelligence")renderIntelligenceModule(card);
   else{var data={Military:["MILITARY","Forces, bases, production and upgrades","Military management interface is prepared; unit simulation is not yet implemented."],Settings:["SETTINGS","Game preferences, audio and display","Settings controls will be connected in a later milestone."]}[section];card.innerHTML='<div class="eyebrow">DELTA WAR / '+section.toUpperCase()+'</div><h2>'+data[0]+'</h2><p class="module-subtitle">'+data[1]+'</p><div class="module-placeholder">'+data[2]+'</div>';}
   moduleViewCache[key]=card.innerHTML;activeModuleViewKey=key;
 }
@@ -414,8 +430,8 @@ byId("zoom-in").addEventListener("click",function(){changeZoom(1.2);});
 byId("zoom-out").addEventListener("click",function(){changeZoom(1/1.2);});
 byId("map-reset").addEventListener("click",function(){zoom=1;panX=0;panY=0;draw();});
 document.querySelectorAll(".nav-item").forEach(function(button){button.addEventListener("click",function(){document.querySelectorAll(".nav-item").forEach(function(b){b.classList.remove("active");});button.classList.add("active");var section=button.getAttribute("data-section");showModule(section);});});
-byId("next-turn").addEventListener("click",function(){var d=byId("game-date"),t=byId("game-time"),parts=d.textContent.split("-"),date=new Date(Date.UTC(+parts[0],+parts[1]-1,+parts[2]));var hm=t.textContent.split(":"),mins=(+hm[0])*60+(+hm[1])+300;date.setUTCDate(date.getUTCDate()+Math.floor(mins/1440));mins%=1440;d.textContent=date.toISOString().slice(0,10);t.textContent=String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");var manager=window.DeltaWarAI&&window.DeltaWarAI.manager,gameTime=d.textContent+"T"+t.textContent+":00Z";var simulation=manager?manager.advanceEconomy(5,gameTime):null;var diplomacyCycle=manager&&manager.runDiplomacyCycle?manager.runDiplomacyCycle(gameTime):null;updateNotificationIndicator();var activeNav=document.querySelector(".nav-item.active"),activeSection=activeNav&&activeNav.getAttribute("data-section");if(activeSection==="Economy"&&byId("module-card").style.display!=="none"){var economyKey="Economy:"+(countryIso(selected||playerCountry)||"none");delete moduleViewCache[economyKey];activeModuleViewKey=null;showModule("Economy");}else if(activeSection==="Map"&&(activeCountryTab===1||activeCountryTab===2)){showCountryTab(activeCountryTab);}else if(activeSection==="Diplomacy"||activeSection==="Intelligence"){activeModuleViewKey=null;showModule(activeSection);}if(diplomacyCycle&&diplomacyCycle.actions&&diplomacyCycle.actions.length){showToast("Time +5h · "+diplomacyCycle.actions.length+" diplomatic AI action(s)");}else if(simulation&&simulation.success){showToast("Time +5h · Economy updated for "+simulation.processed+" countries");}else if(simulation){showToast("Time +5h · Economy update skipped for "+simulation.skipped+" countries");}else{showToast("Game time advanced by 5 hours");}});
-document.querySelectorAll(".icon-button").forEach(function(b){b.addEventListener("click",function(){var label=b.getAttribute("aria-label");if(label==="Notifications"){var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(manager){var counts=manager.getUnreadNewsCounts();showModule("Intelligence");document.querySelectorAll(".nav-item").forEach(function(n){n.classList.toggle("active",n.getAttribute("data-section")==="Intelligence");});showToast("Unread news: "+counts.total+" · Diplomacy "+counts.diplomacy+" · Economy "+counts.economy+" · War "+counts.war);}else showToast("No campaign news yet.");}else showToast(label+" will be configured in a later phase.");});});
+byId("next-turn").addEventListener("click",function(){var d=byId("game-date"),t=byId("game-time"),parts=d.textContent.split("-"),date=new Date(Date.UTC(+parts[0],+parts[1]-1,+parts[2]));var hm=t.textContent.split(":"),mins=(+hm[0])*60+(+hm[1])+300;date.setUTCDate(date.getUTCDate()+Math.floor(mins/1440));mins%=1440;d.textContent=date.toISOString().slice(0,10);t.textContent=String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");var manager=window.DeltaWarAI&&window.DeltaWarAI.manager,gameTime=d.textContent+"T"+t.textContent+":00Z";var simulation=manager?manager.advanceEconomy(5,gameTime):null;var diplomacyCycle=manager&&manager.runDiplomacyCycle?manager.runDiplomacyCycle(gameTime):null;updateNotificationIndicator();var activeNav=document.querySelector(".nav-item.active"),activeSection=activeNav&&activeNav.getAttribute("data-section");if(activeSection==="Economy"&&byId("module-card").style.display!=="none"){var economyKey="Economy:"+(countryIso(selected||playerCountry)||"none");delete moduleViewCache[economyKey];activeModuleViewKey=null;showModule("Economy");}else if(activeSection==="Map"&&(activeCountryTab===1||activeCountryTab===2)){showCountryTab(activeCountryTab);}else if(activeSection==="Diplomacy"||activeSection==="News"){activeModuleViewKey=null;showModule(activeSection);}if(diplomacyCycle&&diplomacyCycle.actions&&diplomacyCycle.actions.length){showToast("Time +5h · "+diplomacyCycle.actions.length+" diplomatic AI action(s)");}else if(simulation&&simulation.success){showToast("Time +5h · Economy updated for "+simulation.processed+" countries");}else if(simulation){showToast("Time +5h · Economy update skipped for "+simulation.skipped+" countries");}else{showToast("Game time advanced by 5 hours");}});
+document.querySelectorAll(".icon-button").forEach(function(b){b.addEventListener("click",function(){var label=b.getAttribute("aria-label");if(label==="Notifications"){var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(manager){var counts=manager.getUnreadNewsCounts();showModule("News");document.querySelectorAll(".nav-item").forEach(function(n){n.classList.toggle("active",n.getAttribute("data-section")==="News");});showToast("Unread news: "+counts.total+" · Diplomacy "+counts.diplomacy+" · Economy "+counts.economy+" · War "+counts.war);}else showToast("No campaign news yet.");}else showToast(label+" will be configured in a later phase.");});});
 window.addEventListener("resize",resize);
 setupInterface();setupCountrySelection();resize();loadMap();
 window.DeltaWar={getSelectedCountry:function(){return selected?{name:countryName(selected),properties:selected.properties}:null;},getPlayerCountry:function(){return playerCountry?{name:countryName(playerCountry),properties:playerCountry.properties}:null;},selectCountryByName:function(name){var f=features.find(function(x){return countryName(x).toLowerCase()===String(name).toLowerCase();});if(f){updateCountry(f);showModule("Map");var polys=featurePolygons(f);if(polys.length&&polys[0][0]&&polys[0][0][0]){var c=ringAreaBounds(polys[0][0]);zoom=Math.max(zoom,1.7);var w=viewport.clientWidth,h=viewport.clientHeight,baseW=Math.min(w,h*2),baseH=baseW/2,baseX=(w-baseW)/2,baseY=(h-baseH)/2;panX=w/2-(w-w*zoom)/2-baseX*zoom-(c.lon+180)/360*baseW*zoom;panY=h/2-(h-h*zoom)/2-baseY*zoom-(90-c.lat)/180*baseH*zoom;draw();}}return !!f;}};
