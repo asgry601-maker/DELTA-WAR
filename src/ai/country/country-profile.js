@@ -85,7 +85,7 @@ function validateCountry(country) {
   return { valid: errors.length === 0, errors: errors };
 }
 function mergeDomain(country, domain, patch, actorModule) {
-  if (!country || !allowedDomains[domain]) return { success: false, reason: "invalid_country_or_domain" };
+  if (!country || !allowedDomains[domain] || domain === "identity") return { success: false, reason: "invalid_country_or_domain" };
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) return { success: false, reason: "invalid_domain_patch" };
   var current = country[domain] && typeof country[domain] === "object" ? country[domain] : {};
   Object.keys(patch).forEach(function (key) { current[key] = copy(patch[key]); });
