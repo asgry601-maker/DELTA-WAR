@@ -367,7 +367,7 @@ function showModule(section){
   else if(section==="Diplomacy")key="Diplomacy:"+(countryIso(playerCountry)||"none");
   else if(section==="News")key="News";
   if(activeModuleViewKey===key&&card.childNodes.length&&section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&section!=="News")return;
-  if(section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&Object.prototype.hasOwnProperty.call(moduleViewCache,key)){card.innerHTML=moduleViewCache[key];activeModuleViewKey=key;return;}
+  if(section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&section!=="News"&&Object.prototype.hasOwnProperty.call(moduleViewCache,key)){card.innerHTML=moduleViewCache[key];activeModuleViewKey=key;return;}
   if(section==="Economy")renderEconomyModule(card);
   else if(section==="Diplomacy")renderIntegratedDiplomacyModule(card);
   else if(section==="News")renderNewsModule(card);
