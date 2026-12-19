@@ -23,7 +23,7 @@ var templates = {
     summary: "A reported treaty violation has changed bilateral relations."
   },
   economic_pact_signed: {
-    category: "diplomacy",
+    category: "economy",
     title: "Economic pact signed",
     summary: "A new economic pact has been signed between the participating countries."
   },
