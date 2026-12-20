@@ -10,7 +10,8 @@
     "check:js": "node scripts/check-js.js",
     "test:diplomacy": "node tests/diplomacy-simulation.test.js",
     "test:country-data": "node tests/country-data-model.test.js",
-    "test:economy-ai": "node tests/economy-autonomy.test.js"
+    "test:economy-ai": "node tests/economy-autonomy.test.js",
+    "test:military-ai": "node tests/military-autonomy.test.js"
   },
   "devDependencies": {
     "electron": "22.3.27",
