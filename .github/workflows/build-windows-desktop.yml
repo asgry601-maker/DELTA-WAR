@@ -8,6 +8,7 @@ on:
       - feature/vector-map-offline-flags
       - feature/diplomacy-ai-integrated
       - feature/world-news-country-data
+      - feature/ai-economy-autonomy
     paths:
       - "electron-main.cjs"
       - "package.json"
@@ -43,6 +44,9 @@ jobs:
 
       - name: Test country data model and news
         run: npm run test:country-data
+
+      - name: Test autonomous economy AI
+        run: npm run test:economy-ai
 
       - name: Build 64-bit Windows installer
         run: npm run dist:win
