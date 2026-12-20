@@ -89,6 +89,8 @@ var war = manager.declareDiplomaticWar("country-player", "country-ai", "2026-12-
 if (!war.success || manager.getRelationship("country-player", "country-ai").conflictStatus !== "active_war") throw new Error("War declaration action failed.");
 var ceasefire = manager.requestCeasefire("country-player", "country-ai", "2026-12-14T12:18:00Z");
 if (!ceasefire.success || manager.getRelationship("country-player", "country-ai").conflictStatus !== "none") throw new Error("Ceasefire action failed.");
+var cancelledEconomic = manager.cancelDiplomaticTreaty("country-player", "country-ai", "economic_pact", "2026-12-14T12:18:30Z");
+if (!cancelledEconomic.success) throw new Error("Economic pact reset for player-offer test failed.");
 var offerRecord = manager.getRelationship("country-player", "country-ai");
 offerRecord.relation = 50;
 offerRecord.trust = 70;
