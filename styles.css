@@ -191,3 +191,7 @@ button{font:inherit}
 .intel-meter-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#08749a,#31d7f0);box-shadow:0 0 9px rgba(49,215,240,.3)}
 .diplomacy-actions{flex-wrap:wrap}
 .diplomacy-actions button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.7)}
+
+.turn-step-label{align-self:center;color:#75aabd;font-size:9px;font-weight:700;letter-spacing:1px}
+.turn-step-select{align-self:center;min-width:68px;padding:8px 7px;border:1px solid rgba(37,167,205,.42);border-radius:5px;background:#06233a;color:#d9f6ff;font-size:11px;font-weight:700}
+@media(max-width:760px){.turn-step-label{display:none}.turn-step-select{min-width:54px;padding:6px 3px;font-size:9px}}
