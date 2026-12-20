@@ -51,6 +51,9 @@ jobs:
       - name: Test autonomous military AI
         run: npm run test:military-ai
 
+      - name: Test integrated campaign AI turn and persistence
+        run: node tests/campaign-ai-integration.test.js
+
       - name: Build 64-bit Windows installer
         run: npm run dist:win
 
