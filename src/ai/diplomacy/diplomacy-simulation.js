@@ -269,8 +269,8 @@ function proposeTreaty(manager, fromId, toId, type, gameTime) {
   if (activeTreaty(record, type)) return { success: false, reason: "treaty_already_active" };
   manager.setRelationship(record);
   var evaluation = ns.DiplomacyAI.assessProposal(to, record, {
-    type: type, mutualBenefit: 65, nationalBenefit: 65, policyAlignment: 60,
-    obligationCost: type === "mutual_defense" ? 45 : 20, strategicRisk: type === "mutual_defense" ? 35 : 15
+    type: type, mutualBenefit: 85, nationalBenefit: 85, policyAlignment: 80,
+    obligationCost: type === "mutual_defense" ? 35 : 10, strategicRisk: type === "mutual_defense" ? 25 : 10
   });
   if (evaluation.status === "recommended_accept") {
     var applied = applyTreaty(manager, fromId, toId, type, gameTime, "player_offer_accepted_by_ai");
