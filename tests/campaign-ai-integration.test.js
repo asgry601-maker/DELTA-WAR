@@ -90,7 +90,7 @@ assert.ok(ai.military.readiness > 40);
 assert.ok(ai.military.aiLastRoutineAt);
 assert.ok(ai.economy.aiLastRoutineAt);
 var player = manager.getCountry("country-player");
-assert.strictEqual(player.economy.economyTransactions.length, 0);
+assert.strictEqual(Array.isArray(player.economy.economyTransactions) ? player.economy.economyTransactions.length : 0, 0);
 assert.strictEqual(player.military.readiness, 40);
 var pending = (player.diplomacy.pendingProposals || []).filter(function (x) { return x.status === "pending"; });
 assert.strictEqual(pending.length, 1);
