@@ -59,7 +59,7 @@ function runCycle(manager, gameTime) {
 
       var current = manager.getCountry(countryId);
       var currentMilitary = current && current.military || military;
-      var progress = spent > 0 ? spent / Math.max(cashBefore, 1) * 50 : 0;
+      var progress = spent > 0 ? Math.max(2, Math.min(4, spent / Math.max(cashBefore, 1) * 400)) : 0;
       var allocation = plan.allocation || {};
       var militaryPatch = {
         equipmentCondition: round(clamp(currentMilitary.equipmentCondition) + progress * 0.35),
