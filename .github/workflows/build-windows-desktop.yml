@@ -48,6 +48,9 @@ jobs:
       - name: Test autonomous economy AI
         run: npm run test:economy-ai
 
+      - name: Test autonomous military AI
+        run: npm run test:military-ai
+
       - name: Build 64-bit Windows installer
         run: npm run dist:win
 
