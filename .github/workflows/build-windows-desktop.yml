@@ -20,6 +20,10 @@ on:
       - "tests/**"
       - ".github/workflows/build-windows-desktop.yml"
 
+concurrency:
+  group: "delta-war-${{ github.ref }}"
+  cancel-in-progress: true
+
 jobs:
   build-windows:
     runs-on: windows-2022
