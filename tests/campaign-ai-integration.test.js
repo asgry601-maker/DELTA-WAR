@@ -1,0 +1,107 @@
+"use strict";
+var assert = require("assert");
+var fs = require("fs");
+var path = require("path");
+var vm = require("vm");
+var root = path.resolve(__dirname, "..");
+var storageData = {};
+var storage = {
+  getItem: function (key) { return Object.prototype.hasOwnProperty.call(storageData, key) ? storageData[key] : null; },
+  setItem: function (key, value) { storageData[key] = String(value); }
+};
+var context = {
+  console: console, Date: Date, Math: Math, JSON: JSON, Object: Object,
+  Array: Array, String: String, Number: Number, Boolean: Boolean,
+  RegExp: RegExp, Error: Error, isFinite: isFinite, parseInt: parseInt,
+  setTimeout: setTimeout, clearTimeout: clearTimeout, localStorage: storage
+};
+context.window = context;
+vm.createContext(context);
+[
+  "src/ai/communication/message-format.js",
+  "src/ai/communication/request-validator.js",
+  "src/ai/core/priority-manager.js",
+  "src/ai/core/dependency-manager.js",
+  "src/ai/core/resource-manager.js",
+  "src/ai/core/decision-engine.js",
+  "src/ai/core/ai-core.js",
+  "src/ai/country/personality.js",
+  "src/ai/economy/economy-ai.js",
+  "src/ai/economy/economy-simulation.js",
+  "src/ai/diplomacy/diplomacy-ai.js",
+  "src/ai/military/military-ai.js",
+  "src/ai/events/event-system.js",
+  "src/ai/news/news-engine.js",
+  "src/ai/country/goals.js",
+  "src/ai/country/memory.js",
+  "src/ai/country/country-profile.js",
+  "src/ai/country/country-ai.js",
+  "src/ai/storage/decision-history.js",
+  "src/ai/storage/ai-save.js",
+  "src/ai/storage/ai-load.js",
+  "src/ai/monitor/ai-logger.js",
+  "src/ai/monitor/ai-monitor.js",
+  "src/ai/ai-manager.js",
+  "src/ai/economy/economy-autonomy.js",
+  "src/ai/military/military-autonomy.js",
+  "src/ai/diplomacy/diplomacy-simulation.js"
+].forEach(function (file) {
+  vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+});
+var ns = context.DeltaWarAI;
+var manager = new ns.AIManager({ autoLoad: false });
+function addCountry(id, iso, name, cash) {
+  manager.registerCountry({
+    countryId: id,
+    identity: { iso3: iso, name: name },
+    economy: {
+      dataStatus: "available", source: "integration-test",
+      budget: cash, income: 365, expenses: 0, investment: 0,
+      treasuryCashBalance: cash, simulatedDebtBalance: 0,
+      fiscal: { referenceYear: 2025, annualRevenueUsdBillions: 365, annualExpenditureUsdBillions: 0 }
+    },
+    military: {
+      strength: 55, readiness: 40, equipmentCondition: 55,
+      training: 45, logisticsCapacity: 50, technology: 30
+    },
+    diplomacy: { organizations: [{ organizationId: "TEST_ORG", status: "member" }] }
+  });
+}
+addCountry("country-player", "PLY", "Playerland", 10);
+addCountry("country-ai", "AIL", "Ailand", 10);
+manager.playerCountryId = "country-player";
+manager.setRelationship({
+  countryA: "country-player", countryB: "country-ai",
+  relation: 45, trust: 65, tension: 5
+});
+var gameTime = "2026-12-20T12:00:00.000Z";
+var economyAdvance = manager.advanceEconomy(5, gameTime);
+assert.strictEqual(economyAdvance.success, true);
+var economyCycle = manager.runEconomyCycle(gameTime);
+var militaryCycle = manager.runMilitaryCycle(gameTime);
+var diplomacyCycle = manager.runDiplomacyCycle(gameTime);
+assert.strictEqual(economyCycle.success, true);
+assert.strictEqual(militaryCycle.success, true);
+assert.strictEqual(diplomacyCycle.success, true);
+var ai = manager.getCountry("country-ai");
+assert.ok(ai.economy.economyTransactions.some(function (x) { return x.category === "investment"; }));
+assert.ok(ai.economy.economyTransactions.some(function (x) { return x.category === "defense"; }));
+assert.ok(ai.military.readiness > 40);
+assert.ok(ai.military.aiLastRoutineAt);
+assert.ok(ai.economy.aiLastRoutineAt);
+var player = manager.getCountry("country-player");
+assert.strictEqual(player.economy.economyTransactions.length, 0);
+assert.strictEqual(player.military.readiness, 40);
+var pending = (player.diplomacy.pendingProposals || []).filter(function (x) { return x.status === "pending"; });
+assert.strictEqual(pending.length, 1);
+assert.strictEqual(pending[0].type, "economic_pact");
+assert.ok(manager.listNews({ category: "diplomacy" }).length > 0);
+assert.ok(manager.getCountryDecisionHistory("country-ai").some(function (x) { return x.module === "economy"; }));
+assert.ok(manager.getCountryDecisionHistory("country-ai").some(function (x) { return x.module === "military"; }));
+assert.strictEqual(manager.saveAI().success, true);
+var restored = new ns.AIManager();
+assert.strictEqual(restored.lastLoadResult.success, true);
+assert.strictEqual(restored.playerCountryId, "country-player");
+assert.strictEqual(restored.getCountry("country-ai").economy.economyTransactions.length, 2);
+assert.strictEqual(restored.getCountry("country-player").diplomacy.pendingProposals[0].status, "pending");
+console.log("Campaign AI integration tests passed: economy, military, diplomacy, player exclusion, news, decisions and save/load persistence.");
