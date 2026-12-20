@@ -4,7 +4,7 @@ var canvas=document.getElementById("world-map");
 var viewport=document.getElementById("map-viewport");
 var ctx=canvas.getContext("2d");
 var loading=document.getElementById("map-loading");
-var selected=null,playerCountry=null,pendingCountry=null,features=[],countryNameByIso={},moduleViewCache={},activeModuleViewKey=null,mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false,activeDiplomacyView="overview",activeNewsCategory="diplomacy",activeEconomyView="overview",activeMilitaryView="overview",activeIntelligenceView="espionage",activeSettingsView="audio",activeRelationAction=null;
+var selected=null,playerCountry=null,pendingCountry=null,features=[],countryNameByIso={},moduleViewCache={},activeModuleViewKey=null,mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false,activeDiplomacyView="overview",activeNewsCategory="diplomacy",activeEconomyView="overview",activeMilitaryView="overview",activeIntelligenceView="espionage",activeSettingsView="audio",activeRelationAction=null,activeDiplomacyTargetId=null;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
 var palette=["#153f4d","#214b65","#34546a","#365b58","#475a72","#5c4d6c","#5a5945","#315e69","#4e596d","#4e6251","#6a514b","#38516b"];
 function byId(id){return document.getElementById(id);}
@@ -350,7 +350,7 @@ function renderIntegratedDiplomacyModule(card){
     var actionSection=section("DIPLOMATIC ACTION CENTER");
     var label=document.createElement("label");label.className="intel-control-label";label.textContent="COUNTRY";actionSection.appendChild(label);
     var target=document.createElement("select");target.className="intel-select";target.id="diplomacy-target";
-    manager.listCountryIds().filter(function(id){return id!==player.countryId;}).sort().forEach(function(id){var c=manager.getCountry(id),o=document.createElement("option");o.value=id;o.textContent=c&&c.identity.name||id;target.appendChild(o);});actionSection.appendChild(target);
+    manager.listCountryIds().filter(function(id){return id!==player.countryId;}).sort().forEach(function(id){var c=manager.getCountry(id),o=document.createElement("option");o.value=id;o.textContent=c&&c.identity.name||id;target.appendChild(o);});if(activeRelationAction)activeDiplomacyTargetId=activeRelationAction.targetId;if(activeDiplomacyTargetId&&manager.getCountry(activeDiplomacyTargetId))target.value=activeDiplomacyTargetId;actionSection.appendChild(target);
     var treatyLabel=document.createElement("label");treatyLabel.className="intel-control-label";treatyLabel.textContent="TREATY TYPE";actionSection.appendChild(treatyLabel);
     var treaty=document.createElement("select");treaty.className="intel-select";
     [["economic_pact","Economic pact"],["mutual_defense","Military pact"],["peace_pact","Peace pact"],["non_aggression","Non-aggression"],["diplomatic_cooperation","Diplomatic cooperation"],["trade_agreement","Trade agreement"],["aid_agreement","Aid agreement"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];treaty.appendChild(o);});actionSection.appendChild(treaty);
@@ -362,7 +362,7 @@ function renderIntegratedDiplomacyModule(card){
     var war=document.createElement("button");war.type="button";war.className="diplomacy-reject";war.textContent="DECLARE WAR";war.disabled=!(relation&&Number(relation.relation)<-30&&!(relation.treaties||[]).includes("peace_pact")&&relation.conflictStatus!=="active_war");war.title=war.disabled?"Requires relations below -30, no peace pact and no existing war.":"";war.onclick=function(){var result=manager.declareDiplomaticWar(player.countryId,target.value,byId("game-date").textContent+"T"+byId("game-time").textContent+":00Z");if(result.success){activeRelationAction=null;showToast("War status recorded");redraw();}else showToast("Action unavailable: "+result.reason);};controls.appendChild(war);
     var ceasefire=document.createElement("button");ceasefire.type="button";ceasefire.className="diplomacy-accept";ceasefire.textContent="REQUEST CEASEFIRE";ceasefire.disabled=!(relation&&relation.conflictStatus==="active_war");ceasefire.onclick=function(){var result=manager.requestCeasefire(player.countryId,target.value,byId("game-date").textContent+"T"+byId("game-time").textContent+":00Z");if(result.success){showToast("Ceasefire recorded");redraw();}else showToast("Action unavailable: "+result.reason);};controls.appendChild(ceasefire);
     row(actionSection,"Current relations",relation?String(relation.relation)+"/100":"No baseline",activeRelationAction&&activeRelationAction.targetId===target.value?"Automatic relation action active":"");
-    target.onchange=function(){activeModuleViewKey=null;renderIntegratedDiplomacyModule(card);};
+    if(activeRelationAction){var stop=document.createElement("button");stop.type="button";stop.className="diplomacy-reject";stop.textContent="STOP RELATION ACTION";stop.onclick=function(){activeRelationAction=null;redraw();};controls.appendChild(stop);}target.onchange=function(){activeDiplomacyTargetId=target.value;activeModuleViewKey=null;renderIntegratedDiplomacyModule(card);};
   }
   if(activeDiplomacyView==="organizations"){
     var orgSection=section("YOUR INTERNATIONAL MEMBERSHIPS"),memberships=player.diplomacy&&player.diplomacy.organizations||[],data=window.DeltaWarAI&&window.DeltaWarAI.InitialDiplomacyData;
