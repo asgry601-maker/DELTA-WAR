@@ -86,5 +86,7 @@ assert.strictEqual(manager.getCountry("country-ai").economy.treasuryCashBalance,
 
 var nextDay = manager.runEconomyCycle("2026-12-21T12:00:00.000Z");
 assert.strictEqual(nextDay.processed, 2);
-assert.strictEqual(manager.getCountry("country-ai").economy.treasuryCashBalance, 9.8);
+assert.strictEqual(nextDay.actions.filter(function (x) { return x.countryId === "country-ai"; })[0].investment, 0.099);
+assert.strictEqual(manager.getCountry("country-ai").economy.treasuryCashBalance, 9.801);
+assert.strictEqual(manager.getCountry("country-ai").economy.cumulativeInvestment, 0.199);
 console.log("Economy autonomy tests passed: daily AI investment, deficit protection, player exclusion, decision history and 24-hour cadence.");
