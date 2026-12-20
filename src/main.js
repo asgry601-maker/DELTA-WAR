@@ -372,21 +372,40 @@ function renderNewsModule(card){
 
 
 function renderIntelligenceModule(card){
-  card.innerHTML="";
-  var title=document.createElement("div");title.className="eyebrow";title.textContent="DELTA WAR / INTELLIGENCE";
-  var heading=document.createElement("h2");heading.textContent="NATIONAL INTELLIGENCE";
-  var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent="Country information and intelligence services";
-  card.appendChild(title);card.appendChild(heading);card.appendChild(subtitle);
-  var section=document.createElement("section");section.className="diplomacy-section";
-  var h=document.createElement("h3");h.textContent="INTELLIGENCE NETWORK";section.appendChild(h);
-  [["Espionage reports","Country information gathered through campaign actions."],["Counterintelligence","Protection level and suspicious activity reports."],["Known information","Previously discovered economy, military and technology summaries."]].forEach(function(item){
-    var row=document.createElement("div");row.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";
-    var strong=document.createElement("strong");strong.textContent=item[0];copy.appendChild(strong);
-    var small=document.createElement("small");small.textContent=item[1];copy.appendChild(small);row.appendChild(copy);
-    var status=document.createElement("span");status.className="diplomacy-status";status.textContent="PLANNED";row.appendChild(status);section.appendChild(row);
-  });
-  card.appendChild(section);
-  var note=document.createElement("div");note.className="module-placeholder";note.textContent="Intelligence gameplay is being developed separately. World events and campaign headlines are now available in the dedicated World News tab.";card.appendChild(note);
+ card.innerHTML="";var m=window.DeltaWarAI&&window.DeltaWarAI.manager,p=playerCountry?economyForFeature(playerCountry):null;
+ var h=document.createElement("div");h.className="eyebrow";h.textContent="DELTA WAR / INTELLIGENCE";card.appendChild(h);var t=document.createElement("h2");t.textContent="NATIONAL INTELLIGENCE";card.appendChild(t);
+ var sub=document.createElement("p");sub.className="module-subtitle";sub.textContent="Espionage operations · counterintelligence · classified reports";card.appendChild(sub);
+ if(!m||!p){var e=document.createElement("div");e.className="module-placeholder";e.textContent="Start a campaign to activate intelligence services.";card.appendChild(e);return;}
+ var intel=p.intelligence||{};
+ function tab(label,view){var b=document.createElement("button");b.type="button";b.className="diplomacy-view-tab"+(activeIntelligenceView===view?" active":"");b.textContent=label;b.onclick=function(){activeIntelligenceView=view;renderIntelligenceModule(card);};return b;}
+ var tabs=document.createElement("div");tabs.className="diplomacy-view-tabs";[["ESPIONAGE","espionage"],["COUNTERINTEL","counter"],["REPORTS","reports"],["KNOWN DATA","known"]].forEach(function(x){tabs.appendChild(tab(x[0],x[1]));});card.appendChild(tabs);
+ function section(label){var x=document.createElement("section");x.className="diplomacy-section";var h=document.createElement("h3");h.textContent=label;x.appendChild(h);card.appendChild(x);return x;}
+ function row(parent,k,v,detail){var x=document.createElement("div");x.className="diplomacy-row";var a=document.createElement("div");a.className="diplomacy-row-copy";var b=document.createElement("strong");b.textContent=k;a.appendChild(b);if(detail){var q=document.createElement("small");q.textContent=detail;a.appendChild(q);}var z=document.createElement("span");z.className="diplomacy-status";z.textContent=v;x.appendChild(a);x.appendChild(z);parent.appendChild(x);}
+ function button(parent,label,fn,cls){var b=document.createElement("button");b.type="button";b.className=cls||"diplomacy-accept";b.textContent=label;b.onclick=fn;parent.appendChild(b);}
+ function meter(parent,label,value){var x=document.createElement("div");x.className="intel-meter";var h=document.createElement("div");h.className="intel-meter-head";var a=document.createElement("strong");a.textContent=label;var b=document.createElement("span");b.textContent=Number(value||0)+"/100";h.appendChild(a);h.appendChild(b);var track=document.createElement("div");track.className="intel-meter-track";var fill=document.createElement("span");fill.style.width=Math.max(0,Math.min(100,Number(value)||0))+"%";track.appendChild(fill);x.appendChild(h);x.appendChild(track);parent.appendChild(x);}
+ var date=byId("game-date").textContent,usage=intel.dailyOperations||{},used=usage.day===date?Number(usage.count)||0:0;
+ if(activeIntelligenceView==="espionage"){
+  var status=section("SPY NETWORK");meter(status,"Spy network",intel.spyNetwork===undefined?50:intel.spyNetwork);row(status,"Daily operations remaining",String(Math.max(0,2-used))+"/2","Two target operations per in-game day.");
+  var form=section("NEW INTELLIGENCE OPERATION");var label=document.createElement("label");label.className="intel-control-label";label.textContent="TARGET COUNTRY";form.appendChild(label);var target=document.createElement("select");target.className="intel-select";target.id="intel-target";
+  m.listCountryIds().filter(function(id){return id!==p.countryId;}).sort().forEach(function(id){var c=m.getCountry(id),o=document.createElement("option");o.value=id;o.textContent=c&&c.identity.name||id;target.appendChild(o);});form.appendChild(target);
+  var typeLabel=document.createElement("label");typeLabel.className="intel-control-label";typeLabel.textContent="INFORMATION TYPE";form.appendChild(typeLabel);var type=document.createElement("select");type.className="intel-select";[["economy","ECONOMY"],["military","MILITARY"],["technology","TECHNOLOGY"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];type.appendChild(o);});form.appendChild(type);
+  button(form,"GATHER INTELLIGENCE",function(){var result=m.gatherIntelligence(p.countryId,target.value,type.value,date+"T"+byId("game-time").textContent+":00Z");if(result.success){showToast(result.report.success?"Intelligence report acquired":"Operation failed · no report acquired");renderIntelligenceModule(card);}else showToast("Operation unavailable: "+result.reason);});
+  button(form,"UPGRADE SPY NETWORK +3",function(){var result=m.upgradeIntelligence(p.countryId,"spyNetwork");if(result.success){showToast("Spy network upgraded to "+result.level);renderIntelligenceModule(card);}else showToast("Upgrade unavailable: "+result.reason);},"diplomacy-view-tab");
+ }
+ if(activeIntelligenceView==="counter"){var sec=section("COUNTERINTELLIGENCE");meter(sec,"National protection",intel.counterintelligence===undefined?30:intel.counterintelligence);row(sec,"Security threshold","50+","Higher values reduce foreign operation success.");button(sec,"UPGRADE COUNTERINTELLIGENCE +3",function(){var result=m.upgradeIntelligence(p.countryId,"counterintelligence");if(result.success){showToast("Counterintelligence upgraded to "+result.level);renderIntelligenceModule(card);}else showToast("Upgrade unavailable: "+result.reason);});}
+ if(activeIntelligenceView==="reports"){var rep=section("RECENT REPORTS"),items=intel.reports||[];if(!items.length)row(rep,"No reports acquired","—");items.slice(0,30).forEach(function(x){row(rep,x.targetCountryName||x.targetCountryId,x.success?"ACQUIRED":"FAILED",x.type.toUpperCase()+" · chance "+x.chance+"% · "+x.gameTime);});}
+ if(activeIntelligenceView==="known"){var known=section("KNOWN INFORMATION"),records=intel.knownInformation||{},ids=Object.keys(records);if(!ids.length)row(known,"No intelligence stored","—");ids.forEach(function(id){var c=m.getCountry(id);Object.keys(records[id]||{}).forEach(function(type){row(known,c&&c.identity.name||id,type.toUpperCase(),"Acquired "+records[id][type].acquiredAt);});});}
+ var note=document.createElement("div");note.className="module-placeholder";note.textContent="Each mission reveals one information category. Maximum two operations per in-game day. Upgrades increase the selected intelligence level by 3 points.";card.appendChild(note);
+}
+function renderSettingsModule(card){
+ card.innerHTML="";var h=document.createElement("div");h.className="eyebrow";h.textContent="DELTA WAR / SETTINGS";card.appendChild(h);var t=document.createElement("h2");t.textContent="GAME SETTINGS";card.appendChild(t);
+ var sub=document.createElement("p");sub.className="module-subtitle";sub.textContent="Campaign preferences and interface configuration";card.appendChild(sub);
+ var tabs=document.createElement("div");tabs.className="diplomacy-view-tabs";[["AUDIO","audio"],["DISPLAY","display"],["GAMEPLAY","gameplay"],["SAVE","save"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.className="diplomacy-view-tab"+(activeSettingsView===x[1]?" active":"");b.textContent=x[0];b.onclick=function(){activeSettingsView=x[1];renderSettingsModule(card);};tabs.appendChild(b);});card.appendChild(tabs);
+ function row(k,v,d){var x=document.createElement("div");x.className="diplomacy-row";var a=document.createElement("div");a.className="diplomacy-row-copy";var b=document.createElement("strong");b.textContent=k;a.appendChild(b);if(d){var q=document.createElement("small");q.textContent=d;a.appendChild(q);}var z=document.createElement("span");z.className="diplomacy-status";z.textContent=v;x.appendChild(a);x.appendChild(z);card.appendChild(x);}
+ if(activeSettingsView==="audio"){row("Music library","Loaded","Bundled and user-added soundtrack");row("Volume / mute","Audio player controls","The player exposes its own volume and mute controls.");}
+ if(activeSettingsView==="display"){row("Map renderer","2D vector","Optimized for legacy graphics hardware");row("Zoom","Active","Mouse wheel and map controls");row("Effects","Default","Graphics options will be connected in a later visual pass.");}
+ if(activeSettingsView==="gameplay"){row("Turn length","5 in-game hours","Current Next Turn setting");row("AI countries","Autonomous","The player country is excluded from autonomous decisions.");row("Difficulty","Campaign default","Difficulty tuning will be connected to campaign setup.");}
+ if(activeSettingsView==="save"){row("Campaign state","Auto-save","Country, economy, diplomacy and intelligence data are persisted.");row("Exit","Save before close","The Exit control saves the current campaign.");}
 }
 
 function showModule(section){
