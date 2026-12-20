@@ -422,7 +422,7 @@ function renderSettingsModule(card){
  function row(k,v,d){var x=document.createElement("div");x.className="diplomacy-row";var a=document.createElement("div");a.className="diplomacy-row-copy";var b=document.createElement("strong");b.textContent=k;a.appendChild(b);if(d){var q=document.createElement("small");q.textContent=d;a.appendChild(q);}var z=document.createElement("span");z.className="diplomacy-status";z.textContent=v;x.appendChild(a);x.appendChild(z);card.appendChild(x);}
  if(activeSettingsView==="audio"){row("Music library","Loaded","Bundled and user-added soundtrack");row("Volume / mute","Audio player controls","The player exposes its own volume and mute controls.");}
  if(activeSettingsView==="display"){row("Map renderer","2D vector","Optimized for legacy graphics hardware");row("Zoom","Active","Mouse wheel and map controls");row("Effects","Default","Graphics options will be connected in a later visual pass.");}
- if(activeSettingsView==="gameplay"){row("Turn length","5 in-game hours","Current Next Turn setting");row("AI countries","Autonomous","The player country is excluded from autonomous decisions.");row("Difficulty","Campaign default","Difficulty tuning will be connected to campaign setup.");}
+ if(activeSettingsView==="gameplay"){row("Turn length","5 / 10 / 24 hours","Selectable campaign time step");row("AI countries","Autonomous","The player country is excluded from autonomous decisions.");row("Difficulty","Campaign default","Difficulty tuning will be connected to campaign setup.");}
  if(activeSettingsView==="save"){row("Campaign state","Auto-save","Country, economy, diplomacy and intelligence data are persisted.");row("Exit","Save before close","The Exit control saves the current campaign.");}
 }
 
