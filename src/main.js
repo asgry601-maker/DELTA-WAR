@@ -152,7 +152,7 @@ function setupInterface(){
   heading.parentNode.insertBefore(tabs,document.querySelector(".country-stats"));
   var content=document.createElement("div");content.id="country-tab-content";content.className="country-tab-content";
   document.querySelector(".country-stats").style.display="none";document.querySelector(".relations-row").style.display="none";document.querySelector(".mini-map").style.display="none";card.appendChild(content);showCountryTab(0);
-  var module=document.createElement("aside");module.id="module-card";module.className="module-card";module.style.display="none";module.addEventListener("click",function(event){var target=event.target;while(target&&target!==module&&target.getAttribute("data-action")!=="show-player-country")target=target.parentNode;if(target&&target!==module&&playerCountry){updateCountry(playerCountry);showModule("Economy");}});byId("map-viewport").appendChild(module);
+  var module=document.createElement("aside");module.id="module-card";module.className="module-card";module.style.display="none";module.addEventListener("click",function(event){var target=event.target;while(target&&target!==module&&target.getAttribute("data-action")!=="show-player-country")target=target.parentNode;if(target&&target!==module&&playerCountry){updateCountry(playerCountry);var active=document.querySelector(".nav-item.active"),section=active?active.getAttribute("data-section"):"Economy";showModule(section);}});byId("map-viewport").appendChild(module);
 }
 function showCountryTab(index){
   activeCountryTab=index;
@@ -202,10 +202,34 @@ function showCountryTab(index){
     row("Sanctions regimes",sanctions.length?sanctions.map(function(item){return item.issuer+" · "+item.scope.replace(/_/g," ");}).join(" · "):"No recorded EU country regime");
     row("Snapshot date",diplomacy.snapshotDate||"2026-12-13");
   }
-  if(index===3){row("Military upgrade","0 / 100");row("Technology","— / 100");row("Ground forces","0");row("Aircraft groups","0");row("Naval vessels","0");row("Military facilities","0");row("Air defense","0");}
+  if(index===3){var militaryCountry=economyForFeature(f),military=militaryCountry&&militaryCountry.military||{},militaryReport=window.DeltaWarAI&&window.DeltaWarAI.MilitaryAI?window.DeltaWarAI.MilitaryAI.analyze(military):null;row("National strength",String(Number(military.strength)||0)+"/100");row("Overall capacity",militaryReport?militaryReport.overallCapacity+"/100":"—");row("Readiness",String(Number(military.readiness)||0)+"/100");row("Equipment condition",String(Number(military.equipmentCondition)||0)+"/100");row("Training",String(Number(military.training)||0)+"/100");row("Logistics capacity",String(Number(military.logisticsCapacity)||0)+"/100");row("Technology",String(Number(military.technology)||0)+"/100");row("AI defense status",military.aiMilitaryStatus?military.aiMilitaryStatus.replace(/_/g," "):"No AI decision yet");row("Last AI defense spending",formatLiveBillions(military.lastAIMilitarySpending||0));}
   box.innerHTML=rows.join("");
 }
 function renderEconomyModule(card){var feature=selected||playerCountry,country=economyForFeature(feature),economy=country&&country.economy||{},data=economy.initialEconomy||economy.fiscal||{};card.innerHTML="";var title=document.createElement("div");title.className="eyebrow";title.textContent="DELTA WAR / ECONOMY";var heading=document.createElement("h2");heading.textContent="NATIONAL ECONOMY";var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent=feature?"Economic overview · "+countryName(feature):"Choose a country to view its economy.";card.appendChild(title);card.appendChild(heading);var ownButton=document.createElement("button");ownButton.type="button";ownButton.className="show-player-country";ownButton.setAttribute("data-action","show-player-country");ownButton.textContent="MY COUNTRY";card.appendChild(ownButton);card.appendChild(subtitle);if(!feature||!country||!data.gdpUsdBillions){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="Country economy data is not available yet. Check that the world map and offline economy database loaded successfully.";card.appendChild(empty);return;}var grid=document.createElement("div");grid.className="economy-metrics";var metrics=[["GDP",data.gdpUsdBillions,false],["Annual revenue",data.annualRevenueUsdBillions,false],["Annual expenditure",data.annualExpenditureUsdBillions,false],["Annual balance",data.annualBalanceUsdBillions,false],["Treasury cash",economy.treasuryCashBalance!==undefined?economy.treasuryCashBalance:data.treasuryCashUsdBillions,true],["Government debt",economy.simulatedDebtBalance!==undefined?economy.simulatedDebtBalance:data.governmentDebtUsdBillions,true]];metrics.forEach(function(item){var tile=document.createElement("div");tile.className="economy-metric";var label=document.createElement("small");label.textContent=item[0];var value=document.createElement("strong");value.textContent=item[2]?formatLiveBillions(item[1]):formatBillions(item[1]);tile.appendChild(label);tile.appendChild(value);grid.appendChild(tile);});card.appendChild(grid);var note=document.createElement("div");note.className="module-placeholder";note.textContent="Opening national budget baseline · Reference year "+(data.referenceYear||"—")+" · "+(data.source||economy.source||"Offline database")+". The figures are stored locally; no live data connection is used during gameplay.";card.appendChild(note);var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(manager&&country){var pactCount=manager.getEconomicPactCount?manager.getEconomicPactCount(country.countryId):0;var bonus=manager.getEconomicPactGrowthBonus?manager.getEconomicPactGrowthBonus(country.countryId):0;var pactNote=document.createElement("div");pactNote.className="module-placeholder";pactNote.textContent="Active economic pacts: "+pactCount+" · Budget growth bonus: +"+Math.round(bonus*100)+"% (maximum +50%).";card.appendChild(pactNote);}}
+function renderMilitaryModule(card){
+  var feature=selected||playerCountry,country=economyForFeature(feature),military=country&&country.military||{};
+  card.innerHTML="";
+  var title=document.createElement("div");title.className="eyebrow";title.textContent="DELTA WAR / MILITARY";
+  var heading=document.createElement("h2");heading.textContent="NATIONAL DEFENSE CAPACITY";
+  var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent=feature?"Abstract military overview · "+countryName(feature):"Choose a country to view its military capacity.";
+  card.appendChild(title);card.appendChild(heading);
+  var ownButton=document.createElement("button");ownButton.type="button";ownButton.className="show-player-country";ownButton.setAttribute("data-action","show-player-country");ownButton.textContent="MY COUNTRY";card.appendChild(ownButton);
+  card.appendChild(subtitle);
+  if(!feature||!country){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="Select a country to view its military profile.";card.appendChild(empty);return;}
+  var report=window.DeltaWarAI&&window.DeltaWarAI.MilitaryAI?window.DeltaWarAI.MilitaryAI.analyze(military):null;
+  var grid=document.createElement("div");grid.className="economy-metrics";
+  var metrics=[["National strength",military.strength],["Overall capacity",report&&report.overallCapacity],["Readiness",military.readiness],["Equipment condition",military.equipmentCondition],["Training",military.training],["Logistics capacity",military.logisticsCapacity],["Technology",military.technology]];
+  metrics.forEach(function(item){var tile=document.createElement("div");tile.className="economy-metric";var label=document.createElement("small");label.textContent=item[0];var value=document.createElement("strong");value.textContent=(isFinite(Number(item[1]))?Math.round(Number(item[1])):0)+"/100";tile.appendChild(label);tile.appendChild(value);grid.appendChild(tile);});
+  card.appendChild(grid);
+  var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;
+  var status=document.createElement("div");status.className="module-placeholder";
+  status.textContent="AI defense policy: "+(military.aiMilitaryStatus?military.aiMilitaryStatus.replace(/_/g," "):"awaiting first daily review")+" · Last abstract defense spending: "+formatLiveBillions(military.lastAIMilitarySpending||0);
+  card.appendChild(status);
+  var plan=military.aiMilitaryBudgetPlan;
+  if(plan){var detail=document.createElement("div");detail.className="module-placeholder";detail.textContent="Latest AI allocation · maintenance "+formatLiveBillions(plan.plannedMaintenance)+" · readiness "+formatLiveBillions(plan.plannedReadiness)+" · training "+formatLiveBillions(plan.plannedTraining)+" · capability development "+formatLiveBillions(plan.plannedCapabilityDevelopment)+". Actual spending: "+formatLiveBillions(plan.actualSpending)+".";
+  card.appendChild(detail);}
+  var note=document.createElement("div");note.className="module-placeholder";note.textContent="AI decisions update abstract national capacity statistics and the real campaign treasury. Individual unit, battle and production simulation is a later milestone.";card.appendChild(note);
+}
 function renderDiplomacyModule(card){
   card.innerHTML="";
   var data=window.DeltaWarAI&&window.DeltaWarAI.InitialDiplomacyData,manager=window.DeltaWarAI&&window.DeltaWarAI.manager,player=playerCountry?economyForFeature(playerCountry):null;
@@ -366,11 +390,13 @@ function showModule(section){
   if(section==="Economy")key="Economy:"+(countryIso(selected||playerCountry)||"none");
   else if(section==="Diplomacy")key="Diplomacy:"+(countryIso(playerCountry)||"none");
   else if(section==="News")key="News";
-  if(activeModuleViewKey===key&&card.childNodes.length&&section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&section!=="News")return;
-  if(section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&section!=="News"&&Object.prototype.hasOwnProperty.call(moduleViewCache,key)){card.innerHTML=moduleViewCache[key];activeModuleViewKey=key;return;}
+  else if(section==="Military")key="Military:"+(countryIso(selected||playerCountry)||"none");
+  if(activeModuleViewKey===key&&card.childNodes.length&&section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&section!=="News"&&section!=="Military")return;
+  if(section!=="Economy"&&section!=="Diplomacy"&&section!=="Intelligence"&&section!=="News"&&section!=="Military"&&Object.prototype.hasOwnProperty.call(moduleViewCache,key)){card.innerHTML=moduleViewCache[key];activeModuleViewKey=key;return;}
   if(section==="Economy")renderEconomyModule(card);
   else if(section==="Diplomacy")renderIntegratedDiplomacyModule(card);
   else if(section==="News")renderNewsModule(card);
+  else if(section==="Military")renderMilitaryModule(card);
   else if(section==="Intelligence")renderIntelligenceModule(card);
   else{var data={Military:["MILITARY","Forces, bases, production and upgrades","Military management interface is prepared; unit simulation is not yet implemented."],Settings:["SETTINGS","Game preferences, audio and display","Settings controls will be connected in a later milestone."]}[section];card.innerHTML='<div class="eyebrow">DELTA WAR / '+section.toUpperCase()+'</div><h2>'+data[0]+'</h2><p class="module-subtitle">'+data[1]+'</p><div class="module-placeholder">'+data[2]+'</div>';}
   moduleViewCache[key]=card.innerHTML;activeModuleViewKey=key;
