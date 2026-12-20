@@ -244,6 +244,70 @@ function immediateReaction(manager, event) {
   return { success: true, type: type, relationship: manager.getRelationship(aId, bId) };
 }
 
+function changeRelations(manager, aId, bId, delta, gameTime) {
+  if (!manager || !manager.getCountry(aId) || !manager.getCountry(bId) || aId === bId) return { success: false, reason: "distinct_countries_required" };
+  delta = Number(delta);
+  if (delta !== 1 && delta !== -1) return { success: false, reason: "relation_change_must_be_plus_or_minus_one" };
+  var a = manager.getCountry(aId), b = manager.getCountry(bId);
+  var event = manager.createEvent({
+    type: "relationship_changed", gameTime: gameTime || null, countries: [aId, bId], importance: "normal",
+    data: { delta: delta, countryNames: [a.identity.name, b.identity.name],
+      newsTitle: delta > 0 ? "Relations improved" : "Relations deteriorated",
+      newsSummary: "Bilateral relations between " + a.identity.name + " and " + b.identity.name + " changed by " + (delta > 0 ? "+1" : "-1") + "." }
+  });
+  return event && event.success ? { success: true, relationship: manager.getRelationship(aId, bId), event: event.event } : { success: false, reason: event && event.reason || "relationship_event_failed" };
+}
+function proposeTreaty(manager, fromId, toId, type, gameTime) {
+  var supported = ["economic_pact", "mutual_defense", "peace_pact", "non_aggression", "diplomatic_cooperation", "trade_agreement", "aid_agreement"];
+  if (!manager || !manager.getCountry(fromId) || !manager.getCountry(toId) || fromId === toId) return { success: false, reason: "distinct_countries_required" };
+  if (supported.indexOf(type) === -1) return { success: false, reason: "unsupported_treaty_type" };
+  var from = manager.getCountry(fromId), to = manager.getCountry(toId);
+  var record = manager.getRelationship(fromId, toId) || ns.DiplomacyAI.createRelationship({ countryA: fromId, countryB: toId });
+  if ((type === "economic_pact" || type === "mutual_defense" || type === "peace_pact") && Number(record.relation) <= 30) return { success: false, reason: "relations_must_exceed_30" };
+  if (type === "peace_pact" && record.conflictStatus === "active_war") return { success: false, reason: "peace_pact_unavailable_during_war" };
+  if (type === "non_aggression" && record.conflictStatus === "active_war") return { success: false, reason: "non_aggression_unavailable_during_war" };
+  if (activeTreaty(record, type)) return { success: false, reason: "treaty_already_active" };
+  manager.setRelationship(record);
+  var evaluation = ns.DiplomacyAI.assessProposal(to, record, {
+    type: type, mutualBenefit: 65, nationalBenefit: 65, policyAlignment: 60,
+    obligationCost: type === "mutual_defense" ? 45 : 20, strategicRisk: type === "mutual_defense" ? 35 : 15
+  });
+  if (evaluation.status === "recommended_accept") {
+    var applied = applyTreaty(manager, fromId, toId, type, gameTime, "player_offer_accepted_by_ai");
+    return applied.success ? { success: true, accepted: true, evaluation: evaluation, treatyResult: applied } : applied;
+  }
+  var event = manager.createEvent({
+    type: "diplomatic_proposal_rejected", gameTime: gameTime || null, countries: [fromId, toId], importance: "normal",
+    data: { countryNames: [from.identity.name, to.identity.name], treatyType: type,
+      newsTitle: "Diplomatic offer declined", newsSummary: to.identity.name + " declined the " + type.replace(/_/g, " ") + " proposed by " + from.identity.name + "." }
+  });
+  return { success: true, accepted: false, evaluation: evaluation, event: event && event.event || null, reason: "ai_declined_proposal" };
+}
+function declareWar(manager, fromId, toId, gameTime) {
+  if (!manager || !manager.getCountry(fromId) || !manager.getCountry(toId) || fromId === toId) return { success: false, reason: "distinct_countries_required" };
+  var record = manager.getRelationship(fromId, toId) || ns.DiplomacyAI.createRelationship({ countryA: fromId, countryB: toId });
+  if (Number(record.relation) >= -30) return { success: false, reason: "relations_must_be_below_minus_30" };
+  if (activeTreaty(record, "peace_pact")) return { success: false, reason: "active_peace_pact_blocks_war" };
+  if (record.conflictStatus === "active_war") return { success: false, reason: "war_already_active" };
+  var from = manager.getCountry(fromId), to = manager.getCountry(toId);
+  var event = manager.createEvent({
+    type: "war_declared", gameTime: gameTime || null, countries: [fromId, toId], importance: "critical",
+    data: { countryNames: [from.identity.name, to.identity.name],
+      newsTitle: "War declared", newsSummary: from.identity.name + " has declared war on " + to.identity.name + "." }
+  });
+  return event && event.success ? { success: true, event: event.event, relationship: manager.getRelationship(fromId, toId) } : { success: false, reason: event && event.reason || "war_declaration_failed" };
+}
+function endWar(manager, aId, bId, gameTime) {
+  var record = manager && manager.getRelationship(aId, bId);
+  if (!record || record.conflictStatus !== "active_war") return { success: false, reason: "active_war_not_found" };
+  var a = manager.getCountry(aId), b = manager.getCountry(bId);
+  var event = manager.createEvent({
+    type: "war_ended", gameTime: gameTime || null, countries: [aId, bId], importance: "high",
+    data: { countryNames: [a && a.identity.name, b && b.identity.name],
+      newsTitle: "Ceasefire reached", newsSummary: "Hostilities between " + (a && a.identity.name || aId) + " and " + (b && b.identity.name || bId) + " have ended in a ceasefire." }
+  });
+  return event && event.success ? { success: true, relationship: manager.getRelationship(aId, bId), event: event.event } : { success: false, reason: event && event.reason || "ceasefire_failed" };
+}
 function attach() {
   var proto = ns.AIManager && ns.AIManager.prototype;
   if (!proto || proto.runDiplomacyCycle) return;
@@ -253,6 +317,10 @@ function attach() {
   proto.cancelDiplomaticTreaty = function (aId, bId, type, gameTime) { return cancelTreaty(this, aId, bId, type, gameTime); };
   proto.getEconomicPactGrowthBonus = function (countryId) { return growthBonus(this, countryId); };
   proto.reactToDiplomacyEvent = function (event) { return immediateReaction(this, event); };
+  proto.changeDiplomaticRelations = function (aId, bId, delta, gameTime) { return changeRelations(this, aId, bId, delta, gameTime); };
+  proto.proposeDiplomaticTreaty = function (fromId, toId, type, gameTime) { return proposeTreaty(this, fromId, toId, type, gameTime); };
+  proto.declareDiplomaticWar = function (fromId, toId, gameTime) { return declareWar(this, fromId, toId, gameTime); };
+  proto.requestCeasefire = function (aId, bId, gameTime) { return endWar(this, aId, bId, gameTime); };
   var originalCreateEvent = proto.createEvent;
   proto.createEvent = function (data) {
     var result = originalCreateEvent.call(this, data);
@@ -262,6 +330,6 @@ function attach() {
     return result;
   };
 }
-ns.DiplomacySimulation = { runCycle: runCycle, respond: respond, cancelTreaty: cancelTreaty, countEconomicPacts: countEconomicPacts, growthBonus: growthBonus, applyTreaty: applyTreaty };
+ns.DiplomacySimulation = { runCycle: runCycle, respond: respond, cancelTreaty: cancelTreaty, countEconomicPacts: countEconomicPacts, growthBonus: growthBonus, applyTreaty: applyTreaty, changeRelations: changeRelations, proposeTreaty: proposeTreaty, declareWar: declareWar, endWar: endWar };
 attach();
 }(typeof window !== "undefined" ? window : this));
