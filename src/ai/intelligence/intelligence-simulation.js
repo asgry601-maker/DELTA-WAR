@@ -42,6 +42,8 @@ function gather(manager, sourceId, targetId, type, gameTime) {
   var sourceIntel = source.intelligence || {}, targetIntel = target.intelligence || {};
   var today = dayKey(gameTime), usage = sourceIntel.dailyOperations || {};
   var count = usage.day === today ? Number(usage.count) || 0 : 0;
+  var usedTargets = usage.day === today && Array.isArray(usage.targets) ? usage.targets.slice() : [];
+  if (usedTargets.indexOf(targetId) !== -1) return { success: false, reason: "target_already_selected_today", remaining: Math.max(0, 2 - count) };
   if (count >= 2) return { success: false, reason: "daily_operation_limit_reached", remaining: 0 };
   var spyLevel = clamp(sourceIntel.spyNetwork, 0, 100);
   if (sourceIntel.spyNetwork === undefined) spyLevel = 50;
@@ -71,7 +73,7 @@ function gather(manager, sourceId, targetId, type, gameTime) {
   var update = manager.updateCountryDomain(sourceId, "intelligence", {
     reports: reports,
     knownInformation: known,
-    dailyOperations: { day: today, count: count + 1 },
+    dailyOperations: { day: today, count: count + 1, targets: usedTargets.concat([targetId]) },
     lastOperationAt: report.gameTime
   }, "intelligence");
   if (!update || !update.success) return { success: false, reason: update && update.reason || "intelligence_state_update_failed" };
