@@ -300,7 +300,8 @@ function drawLabels(b){
    bestRing.forEach(function(point){minLon=Math.min(minLon,point[0]);maxLon=Math.max(maxLon,point[0]);minLat=Math.min(minLat,point[1]);maxLat=Math.max(maxLat,point[1]);});
    lon=(minLon+maxLon)/2;lat=(minLat+maxLat)/2;
   }
-  if(zoom>3.2)return;\n  var pt=project(lon,lat,b),size=zoom>2?6.5:6.5;
+  if(zoom>3.2)return;
+  var pt=project(lon,lat,b),size=6.5;
   if(pt[0]<0||pt[0]>viewport.clientWidth||pt[1]<0||pt[1]>viewport.clientHeight)return;
   ctx.font="600 "+size+"px Arial";ctx.lineWidth=2.2;ctx.strokeStyle="rgba(1,13,24,.88)";ctx.strokeText(countryName(f).toUpperCase(),pt[0],pt[1]);
   ctx.fillStyle="rgba(236,250,255,.96)";ctx.shadowColor="rgba(23,193,241,.35)";ctx.shadowBlur=1;ctx.fillText(countryName(f).toUpperCase(),pt[0],pt[1]);
