@@ -43,6 +43,9 @@ jobs:
       - name: Validate JavaScript syntax
         run: npm run check:js
 
+      - name: Test continuous map camera and cursor anchoring
+        run: npm run test:map-camera
+
       - name: Test diplomacy integration
         run: npm run test:diplomacy
 
