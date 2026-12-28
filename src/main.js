@@ -899,14 +899,10 @@ function loadMap(){
 }
 var cameraAnimation=null;
 function changeZoom(factor,anchorX,anchorY){
- var old=zoom,next=Math.max(1,Math.min(5,zoom*factor));if(Math.abs(next-old)<.001)return;
  var w=viewport.clientWidth,h=viewport.clientHeight,cx=anchorX===undefined?w/2:anchorX,cy=anchorY===undefined?h/2:anchorY;
- /* Preserve the exact geographic point beneath the cursor, including map letterboxing. */
- var oldBox=getMapBox(),u=(cx-oldBox.x)/Math.max(1,oldBox.w),v=(cy-oldBox.y)/Math.max(1,oldBox.h);
- var savedZoom=zoom;zoom=next;var nextBox=getMapBox();zoom=savedZoom;
- var targetPanX=panX+(cx-(nextBox.x+u*nextBox.w));
- var targetPanY=panY+(cy-(nextBox.y+v*nextBox.h));
- animateCamera(next,targetPanX,targetPanY);
+ var target=window.DeltaWarMapCamera.zoomAroundPoint({zoom:zoom,panX:panX,panY:panY},w,h,factor,cx,cy,1,256);
+ if(Math.abs(target.zoom-zoom)<.0001)return;
+ animateCamera(target.zoom,target.panX,target.panY);
 }
 function animateCamera(targetZoom,targetX,targetY){
  if(cameraAnimation)cancelAnimationFrame(cameraAnimation);
