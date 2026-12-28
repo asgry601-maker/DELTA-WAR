@@ -3,6 +3,9 @@
 var canvas=document.getElementById("world-map");
 var viewport=document.getElementById("map-viewport");
 var ctx=canvas.getContext("2d");
+var militaryOverlay=document.getElementById("military-overlay");
+var militaryCtx=militaryOverlay?militaryOverlay.getContext("2d"):null;
+var militaryAnimationFrame=null;
 var loading=document.getElementById("map-loading");
 var selected=null,playerCountry=null,pendingCountry=null,features=[],countryNameByIso={},moduleViewCache={},activeModuleViewKey=null,mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false,activeDiplomacyView="overview",activeNewsCategory="diplomacy",activeEconomyView="overview",activeMilitaryView="overview",activeIntelligenceView="espionage",activeSettingsView="audio",activeRelationAction=null,activeDiplomacyTargetId=null;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
@@ -50,7 +53,7 @@ function economyForFeature(feature){var iso=countryIso(feature),manager=window.D
 function setPlayerCountry(feature){playerCountry=feature;var playerRecord=economyForFeature(feature),manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(manager){manager.playerCountryId="country-"+countryIso(feature).toLowerCase();manager.saveAI();}updateNotificationIndicator();var chip=byId("player-country-chip");byId("player-country-name").textContent=countryName(feature).toUpperCase();byId("player-country-flag").innerHTML=flagForFeature(feature);chip.hidden=false;updateCountry(feature);}
 function updateNotificationIndicator(){var button=document.querySelector('.icon-button[aria-label="Notifications"]'),newsNav=document.querySelector('.nav-item[data-section="News"]'),manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(!manager)return;var counts=manager.getUnreadNewsCounts();if(button){button.classList.toggle("has-unread",counts.total>0);button.title=counts.total?"Notifications · "+counts.total+" unread":"Notifications";}if(newsNav){newsNav.classList.toggle("has-unread",counts.total>0);newsNav.setAttribute("data-unread-count",String(counts.total));}}
 function showToast(message){var t=byId("toast");t.textContent=message;t.classList.add("visible");if(lastToastTimer)clearTimeout(lastToastTimer);lastToastTimer=setTimeout(function(){t.classList.remove("visible");},1900);}
-function resize(){var rect=viewport.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+function resize(){var rect=viewport.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";ctx.setTransform(dpr,0,0,dpr,0,0);if(militaryOverlay&&militaryCtx){militaryOverlay.width=Math.max(1,Math.floor(rect.width*dpr));militaryOverlay.height=Math.max(1,Math.floor(rect.height*dpr));militaryOverlay.style.width=rect.width+"px";militaryOverlay.style.height=rect.height+"px";militaryCtx.setTransform(dpr,0,0,dpr,0,0);}draw();}
 function getMapBox(){var w=viewport.clientWidth,h=viewport.clientHeight,baseW=Math.min(w,h*2),baseH=baseW/2,baseX=(w-baseW)/2,baseY=(h-baseH)/2,originX=(w-w*zoom)/2+panX,originY=(h-h*zoom)/2+panY;return {x:originX+baseX*zoom,y:originY+baseY*zoom,w:baseW*zoom,h:baseH*zoom};}
 function project(lon,lat,b){return [b.x+(lon+180)/360*b.w,b.y+(90-lat)/180*b.h];}
 function pathRing(ring,b){if(!ring||!ring.length)return;var p=project(ring[0][0],ring[0][1],b);ctx.moveTo(p[0],p[1]);for(var i=1;i<ring.length;i++){p=project(ring[i][0],ring[i][1],b);ctx.lineTo(p[0],p[1]);}ctx.closePath();}
@@ -136,6 +139,129 @@ function draw(){
  for(var i=0;i<features.length;i++)drawFeature(features[i],b,false);
  drawLabels(b);
  if(selected)drawFeature(selected,b,true);
+ drawMilitaryOverlay();
+}
+
+function militaryFeaturePoint(feature,b){
+ var p=feature.properties||{},lon=p.LABEL_X===undefined||p.LABEL_X===null?NaN:Number(p.LABEL_X),lat=p.LABEL_Y===undefined||p.LABEL_Y===null?NaN:Number(p.LABEL_Y);
+ if(!isFinite(lon)||!isFinite(lat)){
+  var polys=featurePolygons(feature),best=null,bestArea=-1;
+  polys.forEach(function(poly){if(!poly||!poly[0]||!poly[0].length)return;var bounds=ringAreaBounds(poly[0]);if(bounds.area>bestArea){bestArea=bounds.area;best=bounds;}});
+  if(!best)return null;lon=(best.minX+best.maxX)/2;lat=(best.minY+best.maxY)/2;
+ }
+ return project(lon,lat,b);
+}
+function militarySpriteType(name,domain){
+ var n=String(name||"").toLowerCase().replace(/[_-]+/g," ");
+ if(/carrier/.test(n))return "carrier";
+ if(/battleship|destroyer|frigate|warship|naval/.test(n))return "battleship";
+ if(/missile|rocket|launcher/.test(n))return "launcher";
+ if(/helicopter|heli/.test(n))return "helicopter";
+ if(/bomber/.test(n))return "bomber";
+ if(/transport|cargo aircraft/.test(n))return "transport";
+ if(/fighter|jet/.test(n))return "fighter";
+ if(/tank|armou?r|mbt|tracked/.test(n))return "tank";
+ if(domain==="land")return "tank";
+ if(domain==="air")return "fighter";
+ if(domain==="naval")return "battleship";
+ return null;
+}
+function militaryCount(value){
+ if(value&&typeof value==="object")value=value.count!==undefined?value.count:(value.quantity!==undefined?value.quantity:value.amount);
+ var n=Number(value);return isFinite(n)&&n>0?n:0;
+}
+function collectMilitaryMarkers(){
+ var manager=window.DeltaWarAI&&window.DeltaWarAI.manager,markers=[],index=0;
+ if(!manager||!manager.getCountry)return markers;
+ features.forEach(function(feature){
+  var iso=countryIso(feature),country=iso?manager.getCountry("country-"+iso.toLowerCase()):null;
+  if(!country)return;
+  var point=militaryFeaturePoint(feature,mapBox);if(!point)return;
+  var military=country.military||{},forces=military.forces||{},groups=["land","air","naval"],counts={};
+  groups.forEach(function(domain){
+   var group=forces[domain]||military[domain]||{};
+   function add(name,value){
+    var type=militarySpriteType(name,domain),count=militaryCount(value);
+    if(!type||!count)return;
+    counts[type]=(counts[type]||0)+count;
+   }
+   if(Array.isArray(group))group.forEach(function(item){if(typeof item==="string")add(item,1);else if(item&&typeof item==="object")add(item.name||item.type||item.unitType||item.id||domain,item);});
+   else if(group&&typeof group==="object")Object.keys(group).forEach(function(key){var value=group[key];if(value&&typeof value==="object")add(value.name||value.type||value.unitType||key,value);else add(key,value);});
+  });
+  Object.keys(counts).forEach(function(type){var slot=index++,col=slot%3,row=Math.floor(slot/3);markers.push({type:type,x:point[0]+(col-1)*17,y:point[1]+row*16,count:counts[type],seed:index*1.7});});
+  var facilities=Array.isArray(military.facilities)?military.facilities:[];
+  var infra=country.infrastructure||{};
+  function addFacility(item,kind){
+   var name=typeof item==="string"?item:(item&&(item.name||item.type||item.kind||item.id))||kind;
+   var n=String(name).toLowerCase(),type=/airport|air base|airfield/.test(n)?"airfield":/port|shipyard|dock/.test(n)?"naval-base":"base";
+   var slot=index++,col=slot%3,row=Math.floor(slot/3);
+   markers.push({type:type,x:point[0]+(col-1)*17,y:point[1]+row*16,count:0,seed:index*1.7});
+  }
+  facilities.forEach(function(item){addFacility(item,"base");});
+  (Array.isArray(infra.airports)?infra.airports:[]).forEach(function(item){addFacility(item,"airfield");});
+  (Array.isArray(infra.ports)?infra.ports:[]).forEach(function(item){addFacility(item,"naval base");});
+  (Array.isArray(infra.factories)?infra.factories:[]).forEach(function(item){addFacility(item,"factory");});
+ });
+ return markers;
+}
+function drawMilitarySprite(marker,time){
+ var x=marker.x,y=marker.y,phase=time*.0015+(marker.seed||0),bob=Math.sin(phase)*.7,type=marker.type;
+ if(type==="fighter"||type==="bomber"||type==="transport")x+=Math.sin(phase*.7)*1.15;
+ if(type==="helicopter")y+=bob;
+ var scale=type==="carrier"||type==="battleship"?1.12:1;
+ militaryCtx.save();militaryCtx.translate(x,y+bob);militaryCtx.scale(scale,scale);
+ militaryCtx.lineJoin="round";militaryCtx.lineCap="round";militaryCtx.lineWidth=1;
+ militaryCtx.shadowColor="rgba(0,0,0,.7)";militaryCtx.shadowBlur=4;militaryCtx.shadowOffsetY=2;
+ var body="#9eb4bf",edge="#e0edf1",dark="#263b49",accent="#55c9e8";
+ function path(points,fill,stroke){militaryCtx.beginPath();militaryCtx.moveTo(points[0][0],points[0][1]);for(var i=1;i<points.length;i++)militaryCtx.lineTo(points[i][0],points[i][1]);militaryCtx.closePath();militaryCtx.fillStyle=fill;militaryCtx.fill();militaryCtx.strokeStyle=stroke||edge;militaryCtx.stroke();}
+ function rect(x0,y0,w,h,fill,stroke){militaryCtx.fillStyle=fill;militaryCtx.fillRect(x0,y0,w,h);militaryCtx.strokeStyle=stroke||edge;militaryCtx.strokeRect(x0,y0,w,h);}
+ function circle(cx,cy,r,fill){militaryCtx.beginPath();militaryCtx.arc(cx,cy,r,0,Math.PI*2);militaryCtx.fillStyle=fill;militaryCtx.fill();militaryCtx.strokeStyle=edge;militaryCtx.stroke();}
+ if(type==="tank"){
+  rect(-9,-5,18,3,dark);rect(-9,2,18,3,dark);rect(-6,-4,12,8,body);circle(0,0,3.2,dark);militaryCtx.beginPath();militaryCtx.moveTo(0,-1);militaryCtx.lineTo(0,-9);militaryCtx.strokeStyle=edge;militaryCtx.lineWidth=2;militaryCtx.stroke();rect(-1.5,-4,3,3,accent,edge);
+ }else if(type==="fighter"||type==="bomber"||type==="transport"){
+  var wing=type==="fighter"?8:type==="bomber"?10:11,bodyHalf=type==="transport"?3.2:2.1,tail=type==="fighter"?5:type==="bomber"?4:4;
+  path([[0,-10],[-2,-3],[-wing,-1],[-wing+1,2],[-2,1],[-3,7],[-tail,9],[0,8],[tail,9],[3,7],[2,1],[wing-1,2],[wing,-1],[2,-3]],body,edge);
+  militaryCtx.beginPath();militaryCtx.moveTo(0,-8);militaryCtx.lineTo(0,7);militaryCtx.strokeStyle=accent;militaryCtx.lineWidth=1;militaryCtx.stroke();
+  if(type==="transport"){rect(-4,-2,8,2,dark,edge);rect(-3,3,6,2,dark,edge);}
+  if(type==="bomber"){militaryCtx.beginPath();militaryCtx.moveTo(-7,-1);militaryCtx.lineTo(7,-1);militaryCtx.strokeStyle=dark;militaryCtx.stroke();}
+ }else if(type==="helicopter"){
+  militaryCtx.save();militaryCtx.rotate(phase*1.8);militaryCtx.beginPath();militaryCtx.moveTo(-10,0);militaryCtx.lineTo(10,0);militaryCtx.moveTo(0,-8);militaryCtx.lineTo(0,8);militaryCtx.strokeStyle=accent;militaryCtx.lineWidth=1.5;militaryCtx.stroke();militaryCtx.restore();
+  militaryCtx.beginPath();militaryCtx.ellipse(0,0,4.5,2.7,0,0,Math.PI*2);militaryCtx.fillStyle=body;militaryCtx.fill();militaryCtx.strokeStyle=edge;militaryCtx.stroke();
+  militaryCtx.beginPath();militaryCtx.moveTo(3,0);militaryCtx.lineTo(9,0);militaryCtx.strokeStyle=edge;militaryCtx.stroke();circle(9,0,1.2,accent);
+ }else if(type==="battleship"||type==="carrier"){
+  path([[0,-12],[5,-7],[6,8],[3,12],[-3,12],[-6,8],[-5,-7]],dark,edge);
+  if(type==="carrier"){rect(-3,-8,6,16,body,edge);rect(-1.8,-6,3.6,12,"#617b8a",edge);rect(2,-5,3,4,accent,edge);militaryCtx.beginPath();militaryCtx.moveTo(0,-8);militaryCtx.lineTo(0,9);militaryCtx.strokeStyle="#f1d58a";militaryCtx.stroke();}
+  else{rect(-3,-5,6,8,body,edge);circle(0,-5,2.1,accent);circle(0,4,2.1,accent);militaryCtx.beginPath();militaryCtx.moveTo(0,-6);militaryCtx.lineTo(0,-10);militaryCtx.moveTo(0,5);militaryCtx.lineTo(0,9);militaryCtx.strokeStyle=edge;militaryCtx.stroke();}
+  militaryCtx.save();militaryCtx.globalAlpha=.45;militaryCtx.strokeStyle=accent;militaryCtx.beginPath();militaryCtx.moveTo(-8,13);militaryCtx.lineTo(0,15+Math.sin(phase)*1.2);militaryCtx.lineTo(8,13);militaryCtx.stroke();militaryCtx.restore();
+ }else if(type==="launcher"){
+  rect(-9,-4,18,3,dark);rect(-7,0,14,4,body);militaryCtx.save();militaryCtx.rotate(-.55);rect(-2,-9,4,10,accent,edge);rect(3,-9,3,10,body,edge);militaryCtx.restore();circle(-5,5,1.2,dark);circle(5,5,1.2,dark);
+ }else if(type==="airfield"){
+  militaryCtx.save();militaryCtx.rotate(-.18);rect(-3,-11,6,22,"#344b58",edge);militaryCtx.setLineDash([2,2]);militaryCtx.strokeStyle="#f3d88e";militaryCtx.beginPath();militaryCtx.moveTo(0,-9);militaryCtx.lineTo(0,9);militaryCtx.stroke();militaryCtx.restore();circle(0,0,2,accent);
+ }else if(type==="naval-base"){
+  path([[-10,-5],[6,-5],[10,0],[6,5],[-10,5]],dark,edge);rect(-6,-3,8,6,body,edge);rect(3,-2,3,4,accent,edge);
+ }else{
+  path([[-8,-7],[5,-7],[9,-2],[9,7],[-8,7]],dark,edge);rect(-5,-4,5,5,body,edge);rect(2,-4,4,8,accent,edge);
+ }
+ militaryCtx.restore();
+ if(marker.count>0){
+  militaryCtx.save();militaryCtx.font="bold 8px Arial";militaryCtx.textAlign="center";militaryCtx.textBaseline="middle";
+  var label=marker.count>999?"999+":String(Math.round(marker.count));
+  var bx=marker.x+10,by=marker.y-9;
+  militaryCtx.fillStyle="rgba(3,16,29,.94)";militaryCtx.strokeStyle="rgba(103,218,244,.9)";militaryCtx.lineWidth=.8;
+  militaryCtx.beginPath();militaryCtx.arc(bx,by,7,0,Math.PI*2);militaryCtx.fill();militaryCtx.stroke();
+  militaryCtx.fillStyle="#effbff";militaryCtx.fillText(label,bx,by+.3);militaryCtx.restore();
+ }
+}
+function drawMilitaryOverlay(){
+ if(!militaryCtx||!militaryOverlay)return;
+ var w=viewport.clientWidth,h=viewport.clientHeight;
+ militaryCtx.clearRect(0,0,w,h);
+ if(!mapBox||!features.length)return;
+ var markers=collectMilitaryMarkers(),time=Date.now();
+ for(var i=0;i<markers.length;i++)drawMilitarySprite(markers[i],time);
+ if(markers.length){
+  if(!militaryAnimationFrame)militaryAnimationFrame=requestAnimationFrame(function tick(){militaryAnimationFrame=null;drawMilitaryOverlay();});
+ }else if(militaryAnimationFrame){cancelAnimationFrame(militaryAnimationFrame);militaryAnimationFrame=null;}
 }
 function pointInRing(lon,lat,ring){var inside=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];var intersect=((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi+0.0000001)+xi);if(intersect)inside=!inside;}return inside;}
 function pointInFeature(lon,lat,feature){var polys=featurePolygons(feature);for(var p=0;p<polys.length;p++){var rings=polys[p];if(!rings.length||!pointInRing(lon,lat,rings[0]))continue;var inHole=false;for(var h=1;h<rings.length;h++){if(pointInRing(lon,lat,rings[h])){inHole=true;break;}}if(!inHole)return true;}return false;}
@@ -538,7 +664,7 @@ function changeZoom(factor,anchorX,anchorY){
  var old=zoom,next=Math.max(1,Math.min(5,zoom*factor));if(Math.abs(next-old)<.001)return;
  var w=viewport.clientWidth,h=viewport.clientHeight,cx=anchorX===undefined?w/2:anchorX,cy=anchorY===undefined?h/2:anchorY;
  var targetPanX=panX,targetPanY=panY,ratio=next/old;
- targetPanX=cx-(cx-panX)*ratio;targetPanY=cy-(cy-panY)*ratio;
+ targetPanX=cx-w/2-(cx-w/2-panX)*ratio;targetPanY=cy-h/2-(cy-h/2-panY)*ratio;
  animateCamera(next,targetPanX,targetPanY);
 }
 function animateCamera(targetZoom,targetX,targetY){
