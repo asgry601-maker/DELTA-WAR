@@ -663,8 +663,11 @@ var cameraAnimation=null;
 function changeZoom(factor,anchorX,anchorY){
  var old=zoom,next=Math.max(1,Math.min(5,zoom*factor));if(Math.abs(next-old)<.001)return;
  var w=viewport.clientWidth,h=viewport.clientHeight,cx=anchorX===undefined?w/2:anchorX,cy=anchorY===undefined?h/2:anchorY;
- var targetPanX=panX,targetPanY=panY,ratio=next/old;
- targetPanX=cx-w/2-(cx-w/2-panX)*ratio;targetPanY=cy-h/2-(cy-h/2-panY)*ratio;
+ /* Preserve the exact geographic point beneath the cursor, including map letterboxing. */
+ var oldBox=getMapBox(),u=(cx-oldBox.x)/Math.max(1,oldBox.w),v=(cy-oldBox.y)/Math.max(1,oldBox.h);
+ var savedZoom=zoom;zoom=next;var nextBox=getMapBox();zoom=savedZoom;
+ var targetPanX=panX+(cx-(nextBox.x+u*nextBox.w));
+ var targetPanY=panY+(cy-(nextBox.y+v*nextBox.h));
  animateCamera(next,targetPanX,targetPanY);
 }
 function animateCamera(targetZoom,targetX,targetY){
