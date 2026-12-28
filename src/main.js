@@ -26,6 +26,24 @@ function battlefieldPointByIso(iso){
  var f=features.find(function(item){return countryIso(item)===String(iso||"").toUpperCase();});
  return f&&mapBox?militaryFeaturePoint(f,mapBox):null;
 }
+function drawMissileGameSprite(x,y,angle,alpha){
+ militaryCtx.save();militaryCtx.translate(x,y);militaryCtx.rotate(angle);militaryCtx.globalAlpha=alpha;
+ militaryCtx.shadowColor="rgba(255,132,52,.8)";militaryCtx.shadowBlur=7;
+ var flame=militaryCtx.createLinearGradient(-19,0,-29,0);flame.addColorStop(0,"rgba(255,239,177,.95)");flame.addColorStop(.45,"rgba(255,139,55,.8)");flame.addColorStop(1,"rgba(255,82,28,0)");
+ militaryCtx.fillStyle=flame;militaryCtx.beginPath();militaryCtx.moveTo(-17,-2);militaryCtx.lineTo(-29,0);militaryCtx.lineTo(-17,2);militaryCtx.closePath();militaryCtx.fill();
+ militaryCtx.shadowBlur=2;militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
+ var shell=militaryCtx.createLinearGradient(0,-5,0,5);shell.addColorStop(0,"#e0e8e8");shell.addColorStop(.32,"#83959a");shell.addColorStop(.68,"#45565d");shell.addColorStop(1,"#1d3039");
+ militaryCtx.fillStyle="#263942";militaryCtx.strokeStyle="#d3e0df";militaryCtx.lineWidth=.8;
+ militaryCtx.beginPath();militaryCtx.moveTo(-17,-2.8);militaryCtx.lineTo(9,-2.8);militaryCtx.lineTo(16,0);militaryCtx.lineTo(9,2.8);militaryCtx.lineTo(-17,2.8);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle=shell;militaryCtx.beginPath();militaryCtx.moveTo(-15,-2.1);militaryCtx.lineTo(8,-2.1);militaryCtx.lineTo(14,0);militaryCtx.lineTo(8,2.1);militaryCtx.lineTo(-15,2.1);militaryCtx.closePath();militaryCtx.fill();
+ militaryCtx.strokeStyle="rgba(238,247,241,.58)";militaryCtx.lineWidth=.65;militaryCtx.beginPath();militaryCtx.moveTo(-12,-1.2);militaryCtx.lineTo(7,-1.2);militaryCtx.stroke();
+ militaryCtx.strokeStyle="rgba(25,39,45,.85)";militaryCtx.lineWidth=1;militaryCtx.beginPath();militaryCtx.moveTo(-7,-2);militaryCtx.lineTo(-7,2);militaryCtx.moveTo(3,-2);militaryCtx.lineTo(3,2);militaryCtx.stroke();
+ militaryCtx.fillStyle="#bdc9c4";militaryCtx.strokeStyle="#263941";militaryCtx.lineWidth=.7;
+ militaryCtx.beginPath();militaryCtx.moveTo(-12,-2);militaryCtx.lineTo(-17,-6);militaryCtx.lineTo(-8,-3);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.beginPath();militaryCtx.moveTo(-12,2);militaryCtx.lineTo(-17,6);militaryCtx.lineTo(-8,3);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#ffcc78";militaryCtx.beginPath();militaryCtx.arc(-16,0,1.15,0,Math.PI*2);militaryCtx.fill();
+ militaryCtx.restore();
+}
 function drawBattlefieldEffects(time){
  if(!militaryCtx)return;
  var now=time||Date.now(),remaining=[],spawned=[];
@@ -39,7 +57,10 @@ function drawBattlefieldEffects(time){
    militaryCtx.strokeStyle=e.type==="missile"?"rgba(255,174,79,"+(1-p)*.95+")":(e.type==="aircraft"||e.type==="takeoff"||e.type==="landing")?"rgba(108,220,255,"+(1-p)*.55+")":e.type==="tank-move"?"rgba(194,177,139,"+(1-p)*.55+")":"rgba(115,210,231,"+(1-p)*.65+")";
    militaryCtx.lineWidth=e.type==="missile"?2.5:1.6;militaryCtx.stroke();
    if(e.type==="missile"){
-    militaryCtx.translate(x,y);militaryCtx.rotate(Math.atan2(e.ty-e.y,e.tx-e.x));militaryCtx.fillStyle="#fff0c7";militaryCtx.shadowColor="#ff8b38";militaryCtx.shadowBlur=8;militaryCtx.beginPath();militaryCtx.moveTo(7,0);militaryCtx.lineTo(-4,-2.5);militaryCtx.lineTo(-4,2.5);militaryCtx.closePath();militaryCtx.fill();militaryCtx.restore();
+    var controlX=(e.x+e.tx)/2,controlY=(e.y+e.ty)/2+bend;
+    var tangentX=2*(1-p)*(controlX-e.x)+2*p*(e.tx-controlX);
+    var tangentY=2*(1-p)*(controlY-e.y)+2*p*(e.ty-controlY);
+    drawMissileGameSprite(x,y,Math.atan2(tangentY,tangentX),Math.max(.35,1-p*.45));militaryCtx.restore();
     if(p>=1&&!e.impactSpawned){e.impactSpawned=true;spawned.push({type:"explosion",x:e.tx,y:e.ty,start:now,duration:950},{type:"smoke",x:e.tx,y:e.ty,start:now,duration:1900},{type:"fire",x:e.tx,y:e.ty,start:now,duration:1100});}
    }else if(e.type==="aircraft"||e.type==="takeoff"||e.type==="landing"){
     militaryCtx.translate(x,y);militaryCtx.rotate(Math.atan2(e.ty-e.y,e.tx-e.x));militaryCtx.fillStyle="#c9f5ff";militaryCtx.shadowColor="#4ddcff";militaryCtx.shadowBlur=5;militaryCtx.beginPath();militaryCtx.moveTo(7,0);militaryCtx.lineTo(-5,-3);militaryCtx.lineTo(-2,0);militaryCtx.lineTo(-5,3);militaryCtx.closePath();militaryCtx.fill();militaryCtx.restore();
