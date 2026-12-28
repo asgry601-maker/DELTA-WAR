@@ -61,15 +61,23 @@ function runCycle(manager, gameTime) {
       var currentMilitary = current && current.military || military;
       var progress = spent > 0 ? Math.max(2, Math.min(4, spent / Math.max(cashBefore, 1) * 400)) : 0;
       var allocation = plan.allocation || {};
+      var improvementFields = [
+        { key: "technology", label: "technology_development" },
+        { key: "readiness", label: "readiness_improvement" },
+        { key: "equipmentCondition", label: "equipment_maintenance" },
+        { key: "training", label: "training_improvement" },
+        { key: "logisticsCapacity", label: "logistics_improvement" }
+      ];
+      var improvementTarget = null, weakestValue = 101;
+      improvementFields.forEach(function (field) {
+        var value = clamp(currentMilitary[field.key]);
+        if (value < weakestValue && value < 100) { weakestValue = value; improvementTarget = field; }
+      });
       var militaryPatch = {
-        equipmentCondition: round(clamp(currentMilitary.equipmentCondition) + progress * 0.35),
-        readiness: round(clamp(currentMilitary.readiness) + progress * 0.25),
-        training: round(clamp(currentMilitary.training) + progress * 0.20),
-        technology: round(clamp(currentMilitary.technology) + progress * 0.10),
-        logisticsCapacity: round(clamp(currentMilitary.logisticsCapacity) + progress * 0.10),
+        aiImprovementTarget: improvementTarget ? improvementTarget.label : "capacity_maintained",
         aiLastRoutineAt: new Date(now).toISOString(),
         aiLastRoutineVersion: 1,
-        aiMilitaryStatus: deficitPressure ? "fiscal_hold" : (report.status === "needs_attention" ? "readiness_improvement" : "capacity_maintenance"),
+        aiMilitaryStatus: deficitPressure ? "fiscal_hold" : (spent > 0 && improvementTarget ? improvementTarget.label : "capacity_maintenance"),
         aiMilitaryBudgetPlan: {
           reserveRate: 0.25,
           requestedMilitaryShare: plan.militaryShare,
@@ -85,6 +93,9 @@ function runCycle(manager, gameTime) {
         lastAIMilitarySpending: spent,
         updatedAt: Date.now()
       };
+      if (spent > 0 && improvementTarget) {
+        militaryPatch[improvementTarget.key] = round(clamp(currentMilitary[improvementTarget.key]) + progress * 0.20);
+      }
       var update = manager.updateCountryDomain(countryId, "military", militaryPatch, "military");
       if (!update || !update.success) {
         status = "failed";
@@ -104,7 +115,7 @@ function runCycle(manager, gameTime) {
         ],
         status: status,
         summary: spent > 0
-          ? "AI funded an abstract defense-capacity improvement and updated national readiness statistics."
+          ? "AI funded a targeted " + (improvementTarget ? improvementTarget.label.replace(/_/g, " ") : "defense") + " improvement in the national military profile."
           : (deficitPressure ? "AI paused additional defense spending to protect the treasury." : "AI reviewed defense capacity and kept spending within its daily limit.")
       });
       if (decision.success && status === "executed") {
@@ -123,6 +134,7 @@ function runCycle(manager, gameTime) {
         spending: spent,
         readinessBefore: report.overallCapacity,
         readinessAfter: ns.MilitaryAI.analyze(manager.getCountry(countryId).military).overallCapacity,
+        improvementTarget: improvementTarget ? improvementTarget.label : null,
         reason: militaryPatch.aiMilitaryBudgetPlan.reason
       });
       if (manager.logger) manager.log(status === "failed" ? "warning" : "info",
