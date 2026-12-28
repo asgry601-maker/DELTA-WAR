@@ -302,3 +302,95 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+
+/* DELTA WAR command UI refinement — contextual accents, clearer hierarchy, offline-safe effects */
+:root{
+ --command-shadow:0 18px 46px rgba(0,0,0,.42);
+ --command-glass:rgba(13,23,37,.94);
+}
+.topbar{min-height:64px}
+.brand{gap:12px}
+.brand-emblem{border-radius:10px;width:42px;height:42px;font-size:27px}
+.brand-copy strong{font-size:14px;letter-spacing:2.2px}
+.world-status{gap:7px}
+.status-chip{min-width:94px;height:39px;padding:0 11px;font-size:12px}
+.status-chip.resource{min-width:82px}
+.top-actions{gap:4px}
+.icon-button{width:42px;height:40px;border:1px solid rgba(126,157,190,.18);border-radius:7px;background:rgba(19,32,49,.55);font-size:19px}
+.icon-button:hover{border-color:rgba(133,185,225,.55);transform:translateY(-1px)}
+.country-card,.module-card{backdrop-filter:blur(10px);box-shadow:var(--command-shadow),inset 0 1px rgba(255,255,255,.045)}
+.country-card{width:250px;padding:20px 18px}
+.country-flag{border:1px solid rgba(137,166,194,.18);border-radius:6px;background:linear-gradient(145deg,rgba(39,58,79,.62),rgba(12,23,38,.78))}
+.country-heading h1{font-size:21px;letter-spacing:1.2px}
+.country-heading p{font-size:11px}
+.country-stats{gap:13px;margin-top:17px;padding:14px 0}
+.stat-row{gap:10px}
+.stat-row strong,.relations-row strong{font-size:12px}
+.relations-row{padding:12px 0;border-bottom:1px solid rgba(125,151,179,.16)}
+.mini-map{border:1px solid rgba(115,151,184,.16)}
+.module-card{width:390px;max-width:min(390px,calc(100vw - 28px));padding:24px 22px}
+.module-card h2{font-size:22px;letter-spacing:1px}
+.module-subtitle{font-size:11px;line-height:1.6}
+.module-card .diplomacy-view-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:17px 0 19px;padding:0 0 13px;border-bottom:1px solid rgba(127,153,181,.17)}
+.module-card .diplomacy-view-tab{flex:1 1 auto;min-height:32px;padding:8px 9px;font-size:9px;font-weight:700;letter-spacing:.55px}
+.module-card .diplomacy-section{position:relative;overflow:hidden}
+.module-card .diplomacy-section:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--module-accent);opacity:.75}
+.module-card .diplomacy-section h3{display:flex;align-items:center;gap:8px}
+.module-card .diplomacy-section h3:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--module-accent);box-shadow:0 0 8px var(--module-accent)}
+.module-card .diplomacy-row{align-items:center;gap:12px;padding:11px 2px}
+.module-card .diplomacy-row-copy strong{font-size:11px;letter-spacing:.15px}
+.module-card .diplomacy-row-copy small{font-size:9px;line-height:1.55}
+.module-card button:not(.diplomacy-view-tab),.module-card select,.module-card input{font-family:"Segoe UI",Arial,sans-serif}
+.module-card button:not(.diplomacy-view-tab){transition:transform .15s,border-color .15s,background .15s,filter .15s}
+.module-card button:not(:disabled):active{transform:translateY(1px)}
+.module-card button:disabled{opacity:.42;cursor:not-allowed}
+.module-card .intel-control-label{color:var(--module-accent);letter-spacing:1.1px}
+.module-card .intel-select{min-height:36px;border-color:rgba(142,156,179,.28);background:rgba(8,17,30,.92)}
+.module-card .intel-meter{padding:12px;background:linear-gradient(140deg,var(--module-accent-soft),rgba(9,18,31,.72))}
+.module-card .intel-meter-track span{background:linear-gradient(90deg,var(--module-accent),#dceafa)}
+.module-card .module-placeholder{font-size:10px;line-height:1.7}
+.module-card[data-module="military"] .diplomacy-status{color:#ffd9dd}
+.module-card[data-module="diplomacy"] .diplomacy-status{color:#d8eaff}
+.module-card[data-module="economy"] .diplomacy-status{color:#ffebc1}
+.module-card[data-module="intelligence"] .diplomacy-status{color:#e8e1ff}
+.module-card[data-module="news"] .diplomacy-status{color:#ffe0e2}
+.module-card[data-module="military"] .diplomacy-accept{border-color:rgba(213,91,105,.48);background:rgba(93,39,50,.72)}
+.module-card[data-module="economy"] .economy-metric{border-color:rgba(220,177,91,.28);background:linear-gradient(145deg,rgba(75,57,29,.42),rgba(21,24,31,.8))}
+.module-card[data-module="economy"] .economy-metric small{color:#d6bd8b}
+.module-card[data-module="economy"] .economy-metric strong{color:#f3d28e}
+.module-card[data-module="intelligence"] .intel-meter-track{background:#24213b}
+.country-tabs{gap:6px}
+.country-tabs button{min-height:34px;font-weight:700;letter-spacing:.35px}
+.info-row{padding:11px 3px}
+.info-row strong{font-size:11px}
+.bottom-bar{min-height:82px;padding-top:8px;padding-bottom:8px}
+.nav-items{gap:7px}
+.nav-item{min-width:116px;height:58px;gap:9px;font-size:12px;font-weight:650;letter-spacing:.2px}
+.nav-icon{font-size:18px}
+.nav-item.active{transform:translateY(-2px)}
+.next-turn{height:58px;font-size:14px;letter-spacing:.25px}
+#toast{font-size:11px;letter-spacing:.2px}
+@media(max-width:1100px){
+ .nav-item{min-width:90px;padding:0 9px;font-size:10px}
+ .module-card{width:360px}
+}
+@media(max-width:760px){
+ .topbar{gap:6px;padding:6px 8px}
+ .brand-emblem{width:34px;height:34px;font-size:22px}
+ .brand-copy strong{font-size:11px}
+ .brand-copy small{font-size:7px}
+ .world-status{gap:3px}
+ .status-chip{min-width:0;height:32px;padding:0 6px;font-size:9px}
+ .status-chip.resource{min-width:0}
+ .top-actions{gap:2px}
+ .icon-button{width:31px;height:31px;font-size:15px}
+ .country-card{right:7px;top:7px;bottom:94px;width:min(218px,58vw);padding:12px}
+ .module-card{right:7px;top:7px;bottom:94px;width:min(390px,calc(100vw - 14px));max-width:none;padding:15px 13px}
+ .bottom-bar{gap:5px;padding:6px}
+ .nav-items{gap:3px}
+ .nav-item{min-width:0;flex:1;height:48px;padding:0 4px;gap:4px;font-size:8px;flex-direction:column}
+ .nav-icon{font-size:15px}
+ .next-turn{min-width:86px;height:48px;padding:0 8px;font-size:10px;gap:5px}
+ .turn-step-select{height:32px}
+}
