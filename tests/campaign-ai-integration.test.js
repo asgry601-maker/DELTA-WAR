@@ -91,6 +91,7 @@ assert.strictEqual(manager.getCountry("country-player").economy.economicPartnerC
 var allianceBreak = ns.DiplomacySimulation.cancelTreaty(manager, "country-player", "country-ai", "mutual_defense", gameTime);
 assert.strictEqual(allianceBreak.success, true);
 manager.updateCountryDomain("country-player", "military", { mobilizationLevel: 32 }, "integration_test");
+assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 32, "pre-war mobilization setup must be retained");
 var hostileRelationship = manager.getRelationship("country-player", "country-ai");
 hostileRelationship.relation = -31;
 manager.setRelationship(hostileRelationship);
@@ -99,6 +100,7 @@ assert.strictEqual(war.success, true);
 assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 1);
 assert.strictEqual(manager.getCountry("country-ai").military.activeWarCount, 1);
 assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 65);
+assert.strictEqual(manager.getCountry("country-player").campaignState.preWarMobilizationLevel, 32, "campaign bridge must save the pre-war mobilization baseline");
 assert.strictEqual(manager.getCountry("country-player").economy.wartimeExpenseMultiplier, 1.02);
 var warEconomyBefore = manager.getCountry("country-player").economy.treasuryCashBalance;
 var warAdvance = manager.advanceEconomy(5, "2026-12-20T17:00:00.000Z");
