@@ -33,6 +33,10 @@ function battlefieldPointByIso(iso){
  var f=features.find(function(item){return countryIso(item)===String(iso||"").toUpperCase();});
  return f&&mapBox?militaryFeaturePoint(f,mapBox):null;
 }
+function navalPointInRing(lon,lat,ring){var inside=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi||1e-9)+xi))inside=!inside;}return inside;}
+function navalPointIsLand(x,y,b){var lon=(x-b.x)/b.w*360-180,lat=90-(y-b.y)/b.h*180;for(var i=0;i<features.length;i++){var polys=featurePolygons(features[i]);for(var p=0;p<polys.length;p++){var poly=polys[p];if(!poly.length||!navalPointInRing(lon,lat,poly[0]))continue;var hole=false;for(var h=1;h<poly.length;h++)if(navalPointInRing(lon,lat,poly[h])){hole=true;break;}if(!hole)return true;}}return false;}
+function buildNavalWaterRoute(sx,sy,tx,ty){if(!mapBox)return null;var cols=Math.max(2,Math.ceil(mapBox.w/24)),rows=Math.max(2,Math.ceil(mapBox.h/24)),water=new Array(cols*rows),centers=new Array(cols*rows);for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var id=y*cols+x,px=mapBox.x+(x+.5)*mapBox.w/cols,py=mapBox.y+(y+.5)*mapBox.h/rows;centers[id]=[px,py];water[id]=!navalPointIsLand(px,py,mapBox);}function nearest(px,py){var best=-1,dist=Infinity;for(var i=0;i<centers.length;i++)if(water[i]){var dx=centers[i][0]-px,dy=centers[i][1]-py,d=dx*dx+dy*dy;if(d<dist){dist=d;best=i;}}return best;}var start=nearest(sx,sy),goal=nearest(tx,ty);if(start<0||goal<0)return null;var queue=[start],head=0,prev=new Array(water.length);prev[start]=-2;var dirs=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]];while(head<queue.length&&prev[goal]===undefined){var cur=queue[head++],cx=cur%cols,cy=Math.floor(cur/cols);for(var d=0;d<dirs.length;d++){var nx=cx+dirs[d][0],ny=cy+dirs[d][1];if(nx<0||ny<0||nx>=cols||ny>=rows)continue;var ni=ny*cols+nx;if(!water[ni]||prev[ni]!==undefined)continue;if(d>=4&&(!water[cy*cols+nx]||!water[ny*cols+cx]))continue;prev[ni]=cur;queue.push(ni);}}if(prev[goal]===undefined)return null;var ids=[],at=goal;while(at!==-2){ids.push(at);at=prev[at];}ids.reverse();var route=ids.map(function(id){return centers[id];});if(route.length>2){var smooth=[route[0]];for(var k=1;k<route.length-1;k++)smooth.push([(route[k-1][0]+2*route[k][0]+route[k+1][0])/4,(route[k-1][1]+2*route[k][1]+route[k+1][1])/4]);smooth.push(route[route.length-1]);route=smooth;}return route;}
+function navalRoutePoint(route,t){if(!route||!route.length)return null;var lengths=[],total=0;for(var i=1;i<route.length;i++){var dx=route[i][0]-route[i-1][0],dy=route[i][1]-route[i-1][1],len=Math.sqrt(dx*dx+dy*dy);lengths.push(len);total+=len;}var target=total*Math.max(0,Math.min(1,t)),walk=0;for(var j=0;j<lengths.length;j++){if(walk+lengths[j]>=target){var q=lengths[j]?(target-walk)/lengths[j]:0;return {x:route[j][0]+(route[j+1][0]-route[j][0])*q,y:route[j][1]+(route[j+1][1]-route[j][1])*q,angle:Math.atan2(route[j+1][1]-route[j][1],route[j+1][0]-route[j][0])};}walk+=lengths[j];}var last=route[route.length-1],before=route[Math.max(0,route.length-2)];return {x:last[0],y:last[1],angle:Math.atan2(last[1]-before[1],last[0]-before[0])};}
 function drawFighterJetGameSprite(x,y,angle,alpha,thrust){
  militaryCtx.save();militaryCtx.translate(x,y);militaryCtx.rotate(angle);militaryCtx.globalAlpha=alpha===undefined?1:alpha;
  militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
@@ -105,16 +109,16 @@ function drawBattlefieldEffects(time){
    militaryCtx.beginPath();militaryCtx.moveTo(e.x,e.y);militaryCtx.lineTo(jetX,jetY);militaryCtx.strokeStyle="rgba(108,220,255,"+(p<.56?.48:.3)+")";militaryCtx.lineWidth=1.5;militaryCtx.stroke();
    drawFighterJetGameSprite(jetX,jetY,jetAngle,1,true);militaryCtx.restore();
   }else if(e.type==="naval-attack"){
-   if(!e.route)e.route=navalWaterRoute(e.x,e.y,e.tx,e.ty);
-   var route=e.route||[[e.x,e.y],[e.tx,e.ty]],outboundPoint,returnPoint,shipX=e.x,shipY=e.y,shipAngle=0,launchAt=.78;
-   if(p<.4){outboundPoint=navalRoutePoint(route,(p/.4)*launchAt);shipX=outboundPoint.x;shipY=outboundPoint.y;shipAngle=outboundPoint.angle+Math.PI/2;}
-   else if(p<.56){outboundPoint=navalRoutePoint(route,launchAt);var shot=(p-.4)/.16,aim=navalRoutePoint(route,1),mx=outboundPoint.x+(aim.x-outboundPoint.x)*shot,my=outboundPoint.y+(aim.y-outboundPoint.y)*shot;shipX=outboundPoint.x;shipY=outboundPoint.y;shipAngle=outboundPoint.angle+Math.PI/2;militaryCtx.beginPath();militaryCtx.moveTo(shipX,shipY);militaryCtx.lineTo(mx,my);militaryCtx.strokeStyle="rgba(255,174,79,"+(1-shot)*.9+")";militaryCtx.lineWidth=1.5;militaryCtx.stroke();drawMissileGameSprite(mx,my,Math.atan2(aim.y-shipY,aim.x-shipX),1,.58);}
-   else{returnPoint=navalRoutePoint(route,launchAt*(1-(p-.56)/.44));shipX=returnPoint.x;shipY=returnPoint.y;shipAngle=returnPoint.angle+Math.PI/2;}
-   if(p>=.56&&!e.impactSpawned){e.impactSpawned=true;var impact=navalRoutePoint(route,1);spawned.push({type:"explosion",x:impact.x,y:impact.y,start:now,duration:950},{type:"smoke",x:impact.x,y:impact.y,start:now,duration:1900},{type:"fire",x:impact.x,y:impact.y,start:now,duration:1100});}
-   var wake=navalRoutePoint(route,p<.56?Math.min(launchAt,p/.56*launchAt):Math.max(0,launchAt*(1-(p-.56)/.44)));
-   if(wake){militaryCtx.beginPath();militaryCtx.moveTo(e.x,e.y);militaryCtx.lineTo(shipX,shipY);militaryCtx.strokeStyle="rgba(115,210,231,.12)";militaryCtx.lineWidth=1;militaryCtx.stroke();}
-   var bob=Math.sin(now*.0028)*.7;drawNavalShipGameSprite(shipX,shipY+bob,shipAngle,e.shipType||"battleship",.52);militaryCtx.restore();
-  }else if(e.type==="missile"||e.type==="fighter-flight"||e.type==="aircraft"||e.type==="takeoff"||e.type==="landing"||e.type==="tank-move"||e.type==="naval-move"){
+    if(!e.routeBuilt){e.route=buildNavalWaterRoute(e.x,e.y,e.tx,e.ty);e.routeBuilt=true;e.route=e.route||[[e.x,e.y],[e.tx,e.ty]];}
+    var route=e.route,launch=navalRoutePoint(route,.82),shipX=e.x,shipY=e.y,shipAngle=0;
+    if(p<.72){var outbound=navalRoutePoint(route,(p/.72)*.82);shipX=outbound.x;shipY=outbound.y;shipAngle=outbound.angle+Math.PI/2;}
+    else if(p<.84){var shot=(p-.72)/.12,mx=launch.x+(e.tx-launch.x)*shot,my=launch.y+(e.ty-launch.y)*shot;shipX=launch.x;shipY=launch.y;shipAngle=launch.angle+Math.PI/2;militaryCtx.beginPath();militaryCtx.moveTo(launch.x,launch.y);militaryCtx.lineTo(mx,my);militaryCtx.strokeStyle="rgba(255,174,79,"+(1-shot)*.9+")";militaryCtx.lineWidth=1.5;militaryCtx.stroke();drawMissileGameSprite(mx,my,Math.atan2(e.ty-launch.y,e.tx-launch.x),1,.58);}
+    else{var back=navalRoutePoint(route,.82*(1-(p-.84)/.16));shipX=back.x;shipY=back.y;shipAngle=back.angle+Math.PI/2;}
+    shipY+=Math.sin(now*.003)*.65;
+    if(p>=.84&&!e.impactSpawned){e.impactSpawned=true;spawned.push({type:"explosion",x:e.tx,y:e.ty,start:now,duration:950},{type:"smoke",x:e.tx,y:e.ty,start:now,duration:1900},{type:"fire",x:e.tx,y:e.ty,start:now,duration:1100});}
+    militaryCtx.save();militaryCtx.globalAlpha=.6;militaryCtx.strokeStyle="rgba(115,210,231,.42)";militaryCtx.lineWidth=1.1;militaryCtx.beginPath();militaryCtx.moveTo(shipX-Math.cos(shipAngle)*7,shipY-Math.sin(shipAngle)*7);militaryCtx.lineTo(shipX-Math.cos(shipAngle)*20,shipY-Math.sin(shipAngle)*20);militaryCtx.stroke();militaryCtx.restore();
+    drawNavalShipGameSprite(shipX,shipY,shipAngle,e.shipType||"battleship",.56);militaryCtx.restore();
+   }else if(e.type==="missile"||e.type==="fighter-flight"||e.type==="aircraft"||e.type==="takeoff"||e.type==="landing"||e.type==="tank-move"||e.type==="naval-move"){
    var bend=e.type==="missile"?-Math.min(42,Math.abs(e.tx-e.x)*.09):-Math.min(18,Math.abs(e.tx-e.x)*.035);
    x=e.x+(e.tx-e.x)*p;y=e.y+(e.ty-e.y)*p+Math.sin(p*Math.PI)*bend+(e.type==="takeoff"?-p*13:e.type==="landing"?p*13:0);
    militaryCtx.beginPath();militaryCtx.moveTo(e.x,e.y);militaryCtx.quadraticCurveTo((e.x+e.tx)/2,(e.y+e.ty)/2+bend,x,y);
@@ -407,7 +411,7 @@ function drawMilitarySprite(marker,time){
  var x=marker.x,y=marker.y,phase=time*.0015+(marker.seed||0),bob=Math.sin(phase)*.7,type=marker.type;
  if(type==="fighter"||type==="bomber"||type==="transport")x+=Math.sin(phase*.7)*1.15;
  if(type==="helicopter")y+=bob;
- var scale=type==="carrier"||type==="battleship"?1.12:1;
+ var scale=type==="carrier"||type==="battleship"?.58:1;
  militaryCtx.save();militaryCtx.translate(x,y+bob);militaryCtx.scale(scale,scale);
  militaryCtx.lineJoin="round";militaryCtx.lineCap="round";militaryCtx.lineWidth=1;
  militaryCtx.shadowColor="rgba(0,0,0,.7)";militaryCtx.shadowBlur=4;militaryCtx.shadowOffsetY=2;
