@@ -90,6 +90,7 @@ assert.deepStrictEqual(Array.from(manager.getCountry("country-player").military.
 assert.strictEqual(manager.getCountry("country-player").economy.economicPartnerCount, 0);
 var allianceBreak = ns.DiplomacySimulation.cancelTreaty(manager, "country-player", "country-ai", "mutual_defense", gameTime);
 assert.strictEqual(allianceBreak.success, true);
+manager.updateCountryDomain("country-player", "military", { mobilizationLevel: 32 }, "integration_test");
 var hostileRelationship = manager.getRelationship("country-player", "country-ai");
 hostileRelationship.relation = -31;
 manager.setRelationship(hostileRelationship);
@@ -107,7 +108,8 @@ assert.ok(manager.getCountry("country-player").economy.lastTurnExpenses >
 var ceasefire = manager.requestCeasefire("country-player", "country-ai", "2026-12-20T18:00:00.000Z");
 assert.strictEqual(ceasefire.success, true);
 assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 0);
-assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 0);
+assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 32);
+assert.strictEqual(manager.getCountry("country-player").campaignState.preWarMobilizationLevel, null);
 assert.strictEqual(manager.getCountry("country-player").economy.wartimeExpenseMultiplier, 1);
 assert.strictEqual(manager.getCountry("country-player").campaignState.activeWars.length, 0);
 
