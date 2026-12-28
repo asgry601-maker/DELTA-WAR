@@ -1,4 +1,5 @@
 "use strict";
+// Regression coverage for the staged high-range map camera.
 var assert=require("assert");
 var camera=require("../src/map/map-camera.js");
 function near(a,b){assert(Math.abs(a-b)<1e-8,"expected "+a+" ≈ "+b);}
