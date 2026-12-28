@@ -9,7 +9,7 @@ var militaryAnimationFrame=null;
 var loading=document.getElementById("map-loading");
 var selected=null,playerCountry=null,pendingCountry=null,features=[],provinceFeatures=[],selectedProvince=null,countryByIso={},countryNameByIso={},moduleViewCache={},activeModuleViewKey=null,mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false,activeDiplomacyView="overview",activeNewsCategory="diplomacy",activeEconomyView="overview",activeMilitaryView="overview",activeIntelligenceView="espionage",activeSettingsView="audio",activeRelationAction=null,relationActionTimer=null,activeDiplomacyTargetId=null;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
-var battlefieldEffects=[],battlefieldSpriteAtlas=null,explosionAudioPool=[],explosionAudioCursor=0,tankVisualPreview=null;
+var battlefieldEffects=[],battlefieldSpriteAtlas=null,explosionAudioPool=[],explosionAudioCursor=0,tankVisualPreview=null,launcherVisualPreview=null;
 function stopRelationActionTimer(){if(relationActionTimer!==null){clearInterval(relationActionTimer);relationActionTimer=null;}}
 function refreshDiplomacyAfterRelationTick(){var activeNav=document.querySelector('.nav-item.active'),card=byId('module-card');if(activeNav&&activeNav.getAttribute('data-section')==='Diplomacy'&&card&&card.style.display!=='none'){activeModuleViewKey=null;renderIntegratedDiplomacyModule(card);}}
 function setActiveRelationAction(action){stopRelationActionTimer();activeRelationAction=action;if(!action)return;activeRelationAction.newsPending=true;relationActionTimer=setInterval(function(){var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(!manager||!playerCountry||!activeRelationAction){stopRelationActionTimer();return;}var date=byId('game-date').textContent,time=byId('game-time').textContent,gameTime=date+'T'+time+':00Z',fromId='country-'+countryIso(playerCountry).toLowerCase(),result;if(activeRelationAction.newsPending){result=manager.changeDiplomaticRelations(fromId,activeRelationAction.targetId,activeRelationAction.delta,gameTime);if(result&&result.success)activeRelationAction.newsPending=false;}else{result=manager.changeDiplomaticRelationsSilently(fromId,activeRelationAction.targetId,activeRelationAction.delta);}if(!result||!result.success){stopRelationActionTimer();activeRelationAction=null;showToast('Automatic relation change stopped.');}refreshDiplomacyAfterRelationTick();},10000);}
@@ -172,6 +172,14 @@ function playTankVisualPreview(){
  if(!mapBox||!viewport.clientWidth){showToast("Map is not ready for tank preview.");return;}
  tankVisualPreview={x:mapBox.x+mapBox.w*.43,y:mapBox.y+mapBox.h*.53,start:Date.now(),duration:9000};
  drawMilitaryOverlay();showToast("Tank visual preview started · animated tracks.");
+}
+
+function playLauncherVisualPreview(){
+ if(!mapBox||!viewport.clientWidth){showToast("Map is not ready for launcher preview.");return;}
+ var sx=mapBox.x+mapBox.w*.43,sy=mapBox.y+mapBox.h*.53,tx=mapBox.x+mapBox.w*.68,ty=mapBox.y+mapBox.h*.36;
+ launcherVisualPreview={x:sx,y:sy,start:Date.now(),duration:6500};
+ addBattlefieldEffect("missile",sx,sy-1,tx,ty,2600);
+ drawMilitaryOverlay();showToast("Rocket launcher truck preview started · existing missile sprite.");
 }
 
 function playFighterJetPreview(){
@@ -460,6 +468,38 @@ function drawTankGameSprite(phase){
  militaryCtx.shadowBlur=0;militaryCtx.fillStyle="rgba(232,239,220,.72)";militaryCtx.fillRect(-3.2,7.2,1.2,1.1);militaryCtx.fillRect(2,7.2,1.2,1.1);
  militaryCtx.restore();
 }
+function drawLauncherTruckGameSprite(phase){
+ var wheelPulse=Math.sin(phase*2)*.25;
+ militaryCtx.save();militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
+ // Fictional, non-functional top-down game vehicle: cab, chassis and a single stylized launch pod.
+ militaryCtx.shadowColor="rgba(0,0,0,.72)";militaryCtx.shadowBlur=4;militaryCtx.shadowOffsetY=2;
+ var chassis=militaryCtx.createLinearGradient(-10,0,10,0);chassis.addColorStop(0,"#263b42");chassis.addColorStop(.24,"#82938c");chassis.addColorStop(.52,"#536b64");chassis.addColorStop(.8,"#a4b0a2");chassis.addColorStop(1,"#243940");
+ militaryCtx.fillStyle="#101b20";militaryCtx.strokeStyle="#c4d0c8";militaryCtx.lineWidth=.8;
+ [-8.5,8.5].forEach(function(wx){[-12,-2,9,17].forEach(function(wy){militaryCtx.fillStyle="#111b20";militaryCtx.beginPath();militaryCtx.roundRect?militaryCtx.roundRect(wx-2.2,wy-2.6,4.4,5.2,1):militaryCtx.rect(wx-2.2,wy-2.6,4.4,5.2);militaryCtx.fill();militaryCtx.stroke();militaryCtx.fillStyle="rgba(170,190,183,.55)";militaryCtx.fillRect(wx-1.25,wy-1.8,2.5,3.6);});});
+ militaryCtx.fillStyle=chassis;militaryCtx.strokeStyle="#d8e2d9";militaryCtx.lineWidth=1;
+ militaryCtx.beginPath();militaryCtx.moveTo(-7,-19);militaryCtx.lineTo(7,-19);militaryCtx.lineTo(9,-14);militaryCtx.lineTo(9,17);militaryCtx.lineTo(6,21);militaryCtx.lineTo(-6,21);militaryCtx.lineTo(-9,17);militaryCtx.lineTo(-9,-14);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.shadowBlur=0;militaryCtx.shadowOffsetY=0;
+ // Front cab and windshield.
+ var cab=militaryCtx.createLinearGradient(-6,0,6,0);cab.addColorStop(0,"#314b50");cab.addColorStop(.5,"#aabbb3");cab.addColorStop(1,"#354e53");
+ militaryCtx.fillStyle=cab;militaryCtx.strokeStyle="#e0e9e2";militaryCtx.lineWidth=.85;
+ militaryCtx.beginPath();militaryCtx.moveTo(-6.5,-18);militaryCtx.lineTo(6.5,-18);militaryCtx.lineTo(7,-11);militaryCtx.lineTo(5,-6);militaryCtx.lineTo(-5,-6);militaryCtx.lineTo(-7,-11);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#203d4b";militaryCtx.strokeStyle="#b9dce2";militaryCtx.lineWidth=.7;
+ militaryCtx.beginPath();militaryCtx.moveTo(-4.8,-15.5);militaryCtx.lineTo(4.8,-15.5);militaryCtx.lineTo(4.4,-10);militaryCtx.lineTo(-4.4,-10);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.strokeStyle="rgba(231,245,240,.72)";militaryCtx.beginPath();militaryCtx.moveTo(0,-15);militaryCtx.lineTo(0,-10.5);militaryCtx.stroke();
+ militaryCtx.fillStyle="#f1d88e";militaryCtx.fillRect(-6.5,-19,2.1,1.5);militaryCtx.fillRect(4.4,-19,2.1,1.5);
+ militaryCtx.fillStyle="#17282e";militaryCtx.fillRect(-4.8,-4.5,9.6,2.1);
+ // Rear deck with a compact, closed stylized pod; no exposed operating hardware.
+ militaryCtx.fillStyle="#344b4c";militaryCtx.strokeStyle="#c6d4ca";militaryCtx.lineWidth=.8;
+ militaryCtx.beginPath();militaryCtx.moveTo(-7,-1.5);militaryCtx.lineTo(7,-1.5);militaryCtx.lineTo(7,15);militaryCtx.lineTo(4,18);militaryCtx.lineTo(-4,18);militaryCtx.lineTo(-7,15);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ var pod=militaryCtx.createLinearGradient(-5,0,5,0);pod.addColorStop(0,"#263b40");pod.addColorStop(.35,"#9aa9a0");pod.addColorStop(.65,"#657a71");pod.addColorStop(1,"#263b40");
+ militaryCtx.fillStyle=pod;militaryCtx.strokeStyle="#e0e8df";militaryCtx.lineWidth=.85;
+ militaryCtx.beginPath();militaryCtx.moveTo(-4.5,1);militaryCtx.lineTo(4.5,1);militaryCtx.lineTo(4.5,13);militaryCtx.lineTo(3,15);militaryCtx.lineTo(-3,15);militaryCtx.lineTo(-4.5,13);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#263b40";militaryCtx.fillRect(-3.2,3,6.4,8.5);
+ militaryCtx.strokeStyle="rgba(224,238,228,.72)";militaryCtx.lineWidth=.7;militaryCtx.beginPath();militaryCtx.moveTo(-2.2,4);militaryCtx.lineTo(-2.2,10.5);militaryCtx.moveTo(2.2,4);militaryCtx.lineTo(2.2,10.5);militaryCtx.stroke();
+ militaryCtx.fillStyle="#7dd9e7";militaryCtx.shadowColor="#63d5ed";militaryCtx.shadowBlur=3;militaryCtx.beginPath();militaryCtx.arc(0,1.5,1,0,Math.PI*2);militaryCtx.fill();militaryCtx.shadowBlur=0;
+ militaryCtx.fillStyle="rgba(225,237,225,"+(0.48+wheelPulse*.1)+")";militaryCtx.fillRect(-5,18,2,1);militaryCtx.fillRect(3,18,2,1);
+ militaryCtx.restore();
+}
 function drawMilitarySprite(marker,time){
  var x=marker.x,y=marker.y,phase=time*.0015+(marker.seed||0),bob=Math.sin(phase)*.7,type=marker.type;
  if(type==="fighter"||type==="bomber"||type==="transport")x+=Math.sin(phase*.7)*1.15;
@@ -489,7 +529,7 @@ function drawMilitarySprite(marker,time){
  }else if(type==="battleship"||type==="carrier"){
   drawNavalShipGameSprite(0,0,-Math.PI/2,type,1);
  }else if(type==="launcher"){
-  rect(-9,-4,18,3,dark);rect(-7,0,14,4,body);militaryCtx.save();militaryCtx.rotate(-.55);rect(-2,-9,4,10,accent,edge);rect(3,-9,3,10,body,edge);militaryCtx.restore();circle(-5,5,1.2,dark);circle(5,5,1.2,dark);
+  drawLauncherTruckGameSprite(phase);
  }else if(type==="airfield"){
   militaryCtx.save();militaryCtx.rotate(-.18);rect(-3,-11,6,22,"#344b58",edge);militaryCtx.setLineDash([2,2]);militaryCtx.strokeStyle="#f3d88e";militaryCtx.beginPath();militaryCtx.moveTo(0,-9);militaryCtx.lineTo(0,9);militaryCtx.stroke();militaryCtx.restore();circle(0,0,2,accent);
  }else if(type==="naval-base"){
@@ -515,8 +555,9 @@ function drawMilitaryOverlay(){
  var markers=collectMilitaryMarkers(),time=Date.now();
  for(var i=0;i<markers.length;i++)drawMilitarySprite(markers[i],time);
  if(tankVisualPreview){if(time-tankVisualPreview.start<tankVisualPreview.duration){drawMilitarySprite({type:"tank",x:tankVisualPreview.x,y:tankVisualPreview.y,count:0,seed:0},time);}else{tankVisualPreview=null;}}
+ if(launcherVisualPreview){if(time-launcherVisualPreview.start<launcherVisualPreview.duration){drawMilitarySprite({type:"launcher",x:launcherVisualPreview.x,y:launcherVisualPreview.y,count:0,seed:0},time);}else{launcherVisualPreview=null;}}
  drawBattlefieldEffects(time);
- if(markers.length||battlefieldEffects.length||tankVisualPreview){
+ if(markers.length||battlefieldEffects.length||tankVisualPreview||launcherVisualPreview){
   if(!militaryAnimationFrame)militaryAnimationFrame=requestAnimationFrame(function tick(){militaryAnimationFrame=null;drawMilitaryOverlay();});
  }else if(militaryAnimationFrame){cancelAnimationFrame(militaryAnimationFrame);militaryAnimationFrame=null;}
 }
@@ -665,7 +706,7 @@ function renderMilitaryModule(card){
  var report=window.DeltaWarAI&&window.DeltaWarAI.MilitaryAI?window.DeltaWarAI.MilitaryAI.analyze(v):null,p=section(activeMilitaryView.toUpperCase());
  if(activeMilitaryView==="overview"){[["National strength",Number(v.strength||0).toFixed(1)+"/100"],["Overall capacity",report?report.overallCapacity.toFixed(1)+"/100":"—"],["Readiness",Number(v.readiness||0).toFixed(1)+"/100"],["Equipment condition",Number(v.equipmentCondition||0).toFixed(1)+"/100"],["Training",Number(v.training||0).toFixed(1)+"/100"],["Logistics",Number(v.logisticsCapacity||0).toFixed(1)+"/100"],["Technology",Number(v.technology||0).toFixed(1)+"/100"],["AI defense policy",v.aiMilitaryStatus||"Awaiting review"],["Last AI review",v.aiLastRoutineAt||"Not reviewed"]].forEach(function(x){row(p,x[0],x[1]);});var note=document.createElement("div");note.className="module-placeholder";note.textContent=c.countryId===m.playerCountryId?"Your country is excluded from autonomous AI decisions. Player military controls will change its statistics when activated.":"AI military review runs once per 24 in-game hours and requires available national funds.";card.appendChild(note);}
  if(["land","air","naval"].indexOf(activeMilitaryView)!==-1){var forces=v.forces||{},group=forces[activeMilitaryView]||v[activeMilitaryView]||{};if(Array.isArray(group)&&group.length)group.forEach(function(u){row(p,u.name||u.type||"Unit",String(u.count||u.quantity||0));});else if(group&&typeof group==="object"&&!Array.isArray(group)&&Object.keys(group).length)Object.keys(group).forEach(function(k){var n=group[k];row(p,k.replace(/_/g," ").toUpperCase(),typeof n==="object"?String(n.count||n.quantity||"—"):String(n));});else row(p,"No units recorded","Unit production is a later milestone.");if(activeMilitaryView==="air")row(p,"Air defense",String(v.airDefense||0));if(activeMilitaryView==="naval")row(p,"Sea access",c.geography&&c.geography.seaAccess?"AVAILABLE":"NOT RECORDED");}
- if(activeMilitaryView==="land"){var tankTest=document.createElement("button");tankTest.type="button";tankTest.className="tank-preview-button";tankTest.textContent="▣  TEST TANK VISUAL";tankTest.setAttribute("aria-label","Preview animated tank sprite on the map");tankTest.addEventListener("click",playTankVisualPreview);card.appendChild(tankTest);}if(activeMilitaryView==="air"){var jetTest=document.createElement("button");jetTest.type="button";jetTest.className="fighter-preview-button";jetTest.textContent="✈  TEST FIGHTER JET";jetTest.setAttribute("aria-label","Test fighter jet visual movement");jetTest.addEventListener("click",playFighterJetPreview);card.appendChild(jetTest);var attackTest=document.createElement("button");attackTest.type="button";attackTest.className="battlefield-combo-button";attackTest.textContent="✦  TEST FIGHTER ATTACK + RETURN";attackTest.setAttribute("aria-label","Test fighter attack, missile impact and return flight");attackTest.addEventListener("click",playFighterAttackPreview);card.appendChild(attackTest);}if(activeMilitaryView==="naval"){var navalTest=document.createElement("button");navalTest.type="button";navalTest.className="battlefield-combo-button";navalTest.textContent="⚓  TEST NAVAL ATTACK + RETURN";navalTest.setAttribute("aria-label","Test naval ship movement, impact effects and return");navalTest.addEventListener("click",playNavalAttackPreview);card.appendChild(navalTest);}
+ if(activeMilitaryView==="land"){var tankTest=document.createElement("button");tankTest.type="button";tankTest.className="tank-preview-button";tankTest.textContent="▣  TEST TANK VISUAL";tankTest.setAttribute("aria-label","Preview animated tank sprite on the map");tankTest.addEventListener("click",playTankVisualPreview);card.appendChild(tankTest);var launcherTest=document.createElement("button");launcherTest.type="button";launcherTest.className="launcher-preview-button";launcherTest.textContent="🚚  TEST ROCKET LAUNCHER TRUCK";launcherTest.setAttribute("aria-label","Preview fictional launcher truck and existing missile visual");launcherTest.addEventListener("click",playLauncherVisualPreview);card.appendChild(launcherTest);}if(activeMilitaryView==="air"){var jetTest=document.createElement("button");jetTest.type="button";jetTest.className="fighter-preview-button";jetTest.textContent="✈  TEST FIGHTER JET";jetTest.setAttribute("aria-label","Test fighter jet visual movement");jetTest.addEventListener("click",playFighterJetPreview);card.appendChild(jetTest);var attackTest=document.createElement("button");attackTest.type="button";attackTest.className="battlefield-combo-button";attackTest.textContent="✦  TEST FIGHTER ATTACK + RETURN";attackTest.setAttribute("aria-label","Test fighter attack, missile impact and return flight");attackTest.addEventListener("click",playFighterAttackPreview);card.appendChild(attackTest);}if(activeMilitaryView==="naval"){var navalTest=document.createElement("button");navalTest.type="button";navalTest.className="battlefield-combo-button";navalTest.textContent="⚓  TEST NAVAL ATTACK + RETURN";navalTest.setAttribute("aria-label","Test naval ship movement, impact effects and return");navalTest.addEventListener("click",playNavalAttackPreview);card.appendChild(navalTest);}
  if(activeMilitaryView==="technology"){row(p,"Technology level",Number(v.technology||0).toFixed(1)+"/100");row(p,"Upgrade progress",Number(v.upgradeProgress||0).toFixed(1)+"/100");row(p,"Nuclear research",Number(v.technology||0)>=50?"UNLOCKED":"LOCKED · level 50");row(p,"Carrier & bomber research",Number(v.technology||0)>=70?"UNLOCKED":"LOCKED · level 70");row(p,"Capability allocation",formatLiveBillions(v.aiMilitaryBudgetPlan&&v.aiMilitaryBudgetPlan.plannedCapabilityDevelopment||0));}
  if(activeMilitaryView==="bases"){(v.facilities||[]).forEach(function(x){row(p,x.name||x.type||"Base",x.health===undefined?"—":String(x.health)+"%");});row(p,"Air bases",String((c.infrastructure&&c.infrastructure.airports||[]).length));row(p,"Naval ports",String((c.infrastructure&&c.infrastructure.ports||[]).length));row(p,"Air defense",String(v.airDefense||0));if(!(v.facilities||[]).length)row(p,"No base records","Construction is not connected yet.");}
   if(activeMilitaryView==="overview"){var preview=document.createElement("button");preview.type="button";preview.className="battlefield-preview-button";preview.textContent="▶  PREVIEW BATTLEFIELD EFFECTS";preview.setAttribute("aria-label","Preview battlefield visual effects");preview.addEventListener("click",playBattlefieldEffectsPreview);card.appendChild(preview);var combo=document.createElement("button");combo.type="button";combo.className="battlefield-combo-button";combo.textContent="✦  TEST MISSILE + IMPACT COMBO";combo.setAttribute("aria-label","Test combined missile trajectory and impact effects");combo.addEventListener("click",playMissileImpactComboPreview);card.appendChild(combo);}
