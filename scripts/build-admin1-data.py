@@ -133,6 +133,7 @@ def main():
                 "properties": props,
                 "geometry": {"type": geom["type"], "coordinates": round_geometry(geom["coordinates"])},
             })
+        reader.close()
         if not output_features:
             raise RuntimeError("No Admin-1 features survived country matching and simplification")
         payload = {"type": "FeatureCollection", "name": "Natural Earth 10m Admin-1", "features": output_features}
