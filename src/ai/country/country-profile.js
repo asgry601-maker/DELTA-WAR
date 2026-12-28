@@ -2,17 +2,18 @@
 "use strict";
 var ns = root.DeltaWarAI = root.DeltaWarAI || {};
 var allowedDomains = {
-  identity: true, economy: true, military: true, diplomacy: true,
+  identity: true, economy: true, military: true, diplomacy: true, campaignState: true,
   geography: true, infrastructure: true, intelligence: true, aiProfile: true
 };
 var defaults = {
-  economy: { budget: 0, income: 0, expenses: 0, investment: 0, dataStatus: "unavailable", source: null, updatedAt: null },
-  military: { strength: 0, technology: 0, forces: {}, facilities: [], readiness: 0 },
+  economy: { budget: 0, income: 0, expenses: 0, investment: 0, dataStatus: "unavailable", source: null, updatedAt: null, wartimeExpenseMultiplier: 1, activeWarCount: 0, economicPartnerCount: 0 },
+  military: { strength: 0, technology: 0, forces: {}, facilities: [], readiness: 0, activeWarCount: 0, mobilizationLevel: 0, alliedDefenseCommitments: [], alliedWars: [] },
   diplomacy: { foreignPolicy: "balanced", obligations: [], organizations: [], pendingProposals: [] },
   geography: { provinces: [], seaAccess: false, position: null, borders: [] },
   infrastructure: { factories: [], ports: [], airports: [], level: 0 },
   intelligence: { reports: [], knownInformation: {}, counterintelligence: 0 },
-  aiProfile: { personality: null, goals: [], memory: [], decisionState: {} }
+  aiProfile: { personality: null, goals: [], memory: [], decisionState: {} },
+  campaignState: { activeWars: [], defensePartners: [], economicPartners: [], alliedWars: [], processedEventIds: [] }
 };
 function copy(value) {
   return value === null || value === undefined ? value : JSON.parse(JSON.stringify(value));
