@@ -40,11 +40,25 @@ jobs:
       - name: Install pinned desktop dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Set up Python for offline province data
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate bundled offline province boundaries
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pyshp==2.3.1 shapely==2.0.6
+          python scripts/build-admin1-data.py
+
       - name: Validate JavaScript syntax
         run: npm run check:js
 
       - name: Test continuous map camera and cursor anchoring
         run: npm run test:map-camera
+
+      - name: Test province layer matching and selection
+        run: npm run test:provinces
 
       - name: Test diplomacy integration
         run: npm run test:diplomacy
