@@ -116,7 +116,7 @@ assert.strictEqual(manager.getCountry("country-player").campaignState.activeWars
 var ai = manager.getCountry("country-ai");
 assert.ok(ai.economy.economyTransactions.some(function (x) { return x.category === "investment"; }));
 assert.ok(ai.economy.economyTransactions.some(function (x) { return x.category === "defense"; }));
-assert.ok(ai.military.readiness > 40);
+assert.ok(ai.military.technology > 30);
 assert.ok(ai.military.aiLastRoutineAt);
 assert.ok(ai.economy.aiLastRoutineAt);
 var player = manager.getCountry("country-player");
