@@ -96,6 +96,8 @@ manager.setRelationship(hostileRelationship);
 var war = manager.declareDiplomaticWar("country-player", "country-ai", gameTime);
 assert.strictEqual(war.success, true);
 assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 1);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(manager.getCountry("country-player").military, "mobilizationLevel"), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(manager.getCountry("country-player").campaignState, "preWarMobilizationLevel"), false);
 assert.strictEqual(manager.getCountry("country-ai").military.activeWarCount, 1);
 assert.strictEqual(manager.getCountry("country-player").economy.wartimeExpenseMultiplier, 1.02);
 var warEconomyBefore = manager.getCountry("country-player").economy.treasuryCashBalance;
