@@ -6,7 +6,7 @@ var ctx=canvas.getContext("2d");
 var loading=document.getElementById("map-loading");
 var selected=null,playerCountry=null,pendingCountry=null,features=[],countryNameByIso={},moduleViewCache={},activeModuleViewKey=null,mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false,activeDiplomacyView="overview",activeNewsCategory="diplomacy",activeEconomyView="overview",activeMilitaryView="overview",activeIntelligenceView="espionage",activeSettingsView="audio",activeRelationAction=null,activeDiplomacyTargetId=null;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
-var palette=["#153f4d","#214b65","#34546a","#365b58","#475a72","#5c4d6c","#5a5945","#315e69","#4e596d","#4e6251","#6a514b","#38516b"];
+var palette=["#526b5b","#68785e","#8a795e","#536f70","#7c8068","#766c59","#53675b","#8a755e","#65756c","#6f806b","#80685b","#5b7477"];
 function byId(id){return document.getElementById(id);}
 function prop(feature,key){return feature.properties&&feature.properties[key];}
 function countryName(feature){return prop(feature,"ADMIN")||prop(feature,"NAME")||prop(feature,"SOVEREIGNT")||"Unknown country";}
@@ -91,7 +91,7 @@ function drawFeature(feature,b,isSelected){
  shade.addColorStop(0,isSelected?"rgba(101,202,190,.98)":"rgba(121,155,128,.94)");
  shade.addColorStop(.52,base);shade.addColorStop(1,"rgba(8,31,37,.96)");
  ctx.fillStyle=shade;ctx.fill("evenodd");
- ctx.save();ctx.globalAlpha=isSelected?.24:.34;ctx.fillStyle=getTerrainPattern(type);ctx.fill("evenodd");ctx.restore();
+ ctx.save();ctx.globalAlpha=isSelected ? .24 : .34;ctx.fillStyle=getTerrainPattern(type);ctx.fill("evenodd");ctx.restore();
  ctx.strokeStyle="rgba(3,19,29,.92)";ctx.lineWidth=Math.max(.45,.62/Math.max(1,zoom*.35));ctx.shadowBlur=0;ctx.stroke();
  ctx.strokeStyle=isSelected?"rgba(216,255,247,.98)":"rgba(139,190,184,.68)";
  ctx.lineWidth=isSelected?1.55:Math.max(.35,.52/Math.max(1,zoom*.28));
