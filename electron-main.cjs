@@ -4,6 +4,9 @@ const { app, BrowserWindow, dialog, protocol, session } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
+// Allow delayed in-game sound effects to play after visual impact events.
+app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
+
 protocol.registerSchemesAsPrivileged([
   {
     scheme: "app",
