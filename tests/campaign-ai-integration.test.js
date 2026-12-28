@@ -88,6 +88,11 @@ var alliance = ns.DiplomacySimulation.applyTreaty(manager, "country-player", "co
 assert.strictEqual(alliance.success, true);
 assert.deepStrictEqual(Array.from(manager.getCountry("country-player").military.alliedDefenseCommitments), ["country-ai"]);
 assert.strictEqual(manager.getCountry("country-player").economy.economicPartnerCount, 0);
+var allianceBreak = ns.DiplomacySimulation.cancelTreaty(manager, "country-player", "country-ai", "mutual_defense", gameTime);
+assert.strictEqual(allianceBreak.success, true);
+var hostileRelationship = manager.getRelationship("country-player", "country-ai");
+hostileRelationship.relation = -31;
+manager.setRelationship(hostileRelationship);
 var war = manager.declareDiplomaticWar("country-player", "country-ai", gameTime);
 assert.strictEqual(war.success, true);
 assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 1);
