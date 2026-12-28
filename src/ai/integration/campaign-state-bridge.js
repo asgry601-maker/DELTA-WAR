@@ -48,7 +48,8 @@ function syncCountry(manager, countryId, event) {
   if (!country) return { success: false, reason: "country_not_found", countryId: countryId };
   var summary = summarizeCountry(manager, countryId);
   var military = country.military || {}, economy = country.economy || {};
-  var processed = list(country.campaignState && country.campaignState.processedEventIds).slice();
+  var campaignState = country.campaignState || {};
+  var processed = list(campaignState.processedEventIds).slice();
   var eventId = event && event.eventId || null;
   if (eventId && processed.indexOf(eventId) !== -1) return { success: true, skipped: true, countryId: countryId };
   if (eventId) {
@@ -56,12 +57,31 @@ function syncCountry(manager, countryId, event) {
     if (processed.length > 100) processed = processed.slice(-100);
   }
   var warCount = summary.activeWars.length;
+  var wasAtWar = list(campaignState.activeWars).length > 0;
+  var currentMobilization = Number(military.mobilizationLevel);
+  if (!isFinite(currentMobilization) || currentMobilization < 0) currentMobilization = 0;
+  var preWarMobilizationLevel = campaignState.preWarMobilizationLevel;
+  var hasPreWarMobilization = preWarMobilizationLevel !== null && preWarMobilizationLevel !== undefined &&
+    isFinite(Number(preWarMobilizationLevel)) && Number(preWarMobilizationLevel) >= 0;
+  var mobilizationLevel = currentMobilization;
+  if (warCount > 0) {
+    if (!wasAtWar) {
+      preWarMobilizationLevel = currentMobilization;
+      hasPreWarMobilization = true;
+    }
+    mobilizationLevel = Math.max(65, currentMobilization);
+  } else {
+    if (wasAtWar && hasPreWarMobilization) mobilizationLevel = Number(preWarMobilizationLevel);
+    preWarMobilizationLevel = null;
+    hasPreWarMobilization = false;
+  }
   var multiplier = 1 + Math.min(0.10, warCount * 0.02);
   var campaignPatch = {
     activeWars: summary.activeWars,
     defensePartners: summary.defensePartners,
     economicPartners: summary.economicPartners,
     alliedWars: summary.alliedWars,
+    preWarMobilizationLevel: warCount > 0 && hasPreWarMobilization ? preWarMobilizationLevel : null,
     lastDiplomaticEventId: eventId,
     lastDiplomaticEventType: event && event.type || null,
     processedEventIds: processed,
@@ -69,7 +89,7 @@ function syncCountry(manager, countryId, event) {
   };
   var militaryPatch = {
     activeWarCount: warCount,
-    mobilizationLevel: warCount ? Math.max(65, Number(military.mobilizationLevel) || 0) : 0,
+    mobilizationLevel: mobilizationLevel,
     alliedDefenseCommitments: summary.defensePartners,
     alliedWars: summary.alliedWars
   };
