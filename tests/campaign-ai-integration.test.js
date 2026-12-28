@@ -90,7 +90,7 @@ assert.deepStrictEqual(Array.from(manager.getCountry("country-player").military.
 assert.strictEqual(manager.getCountry("country-player").economy.economicPartnerCount, 0);
 var allianceBreak = ns.DiplomacySimulation.cancelTreaty(manager, "country-player", "country-ai", "mutual_defense", gameTime);
 assert.strictEqual(allianceBreak.success, true);
-manager.updateCountryDomain("country-player", "military", { mobilizationLevel: 32 }, "integration_test");
+manager.updateCountryDomain("country-player", "military", { mobilizationLevel: 32 }, "military");
 assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 32, "pre-war mobilization setup must be retained");
 var hostileRelationship = manager.getRelationship("country-player", "country-ai");
 hostileRelationship.relation = -31;
