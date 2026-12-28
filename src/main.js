@@ -9,7 +9,15 @@ var militaryAnimationFrame=null;
 var loading=document.getElementById("map-loading");
 var selected=null,playerCountry=null,pendingCountry=null,features=[],countryNameByIso={},moduleViewCache={},activeModuleViewKey=null,mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false,activeDiplomacyView="overview",activeNewsCategory="diplomacy",activeEconomyView="overview",activeMilitaryView="overview",activeIntelligenceView="espionage",activeSettingsView="audio",activeRelationAction=null,activeDiplomacyTargetId=null;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
-var battlefieldEffects=[];
+var battlefieldEffects=[],battlefieldSpriteAtlas=null;
+function getBattlefieldSpriteAtlas(){
+ if(battlefieldSpriteAtlas)return battlefieldSpriteAtlas;
+ var sheet=document.createElement("canvas");sheet.width=128;sheet.height=32;var g=sheet.getContext("2d");
+ var colors=[["rgba(125,139,147,.42)","rgba(95,108,119,.02)"],["rgba(255,215,112,.95)","rgba(255,88,28,.02)"],["rgba(255,151,48,.9)","rgba(255,60,15,.02)"],["rgba(191,176,145,.36)","rgba(120,105,82,.01)"]];
+ for(var i=0;i<4;i++){var grad=g.createRadialGradient(16+i*32,16,1,16+i*32,16,15);grad.addColorStop(0,colors[i][0]);grad.addColorStop(1,colors[i][1]);g.fillStyle=grad;g.beginPath();g.arc(16+i*32,16,15,0,Math.PI*2);g.fill();}
+ battlefieldSpriteAtlas=sheet;return sheet;
+}
+function drawBattlefieldSprite(frame,x,y,size,alpha){var sheet=getBattlefieldSpriteAtlas();militaryCtx.save();militaryCtx.globalAlpha=alpha;militaryCtx.drawImage(sheet,frame*32,0,32,32,x-size/2,y-size/2,size,size);militaryCtx.restore();}
 function addBattlefieldEffect(type,x,y,tx,ty,duration){
  battlefieldEffects.push({type:type,x:x,y:y,tx:tx,ty:ty,start:Date.now(),duration:duration||1400,impactSpawned:false});
  if(battlefieldEffects.length>96)battlefieldEffects.splice(0,battlefieldEffects.length-96);
@@ -20,20 +28,20 @@ function battlefieldPointByIso(iso){
 }
 function drawBattlefieldEffects(time){
  if(!militaryCtx)return;
- var now=time||Date.now(),remaining=[];
+ var now=time||Date.now(),remaining=[],spawned=[];
  for(var i=0;i<battlefieldEffects.length;i++){
   var e=battlefieldEffects[i],p=Math.max(0,Math.min(1,(now-e.start)/e.duration)),x,y;
   militaryCtx.save();
-  if(e.type==="missile"||e.type==="aircraft"||e.type==="tank-move"||e.type==="naval-move"){
+  if(e.type==="missile"||e.type==="aircraft"||e.type==="takeoff"||e.type==="landing"||e.type==="tank-move"||e.type==="naval-move"){
    var bend=e.type==="missile"?-Math.min(42,Math.abs(e.tx-e.x)*.09):-Math.min(18,Math.abs(e.tx-e.x)*.035);
-   x=e.x+(e.tx-e.x)*p;y=e.y+(e.ty-e.y)*p+Math.sin(p*Math.PI)*bend;
+   x=e.x+(e.tx-e.x)*p;y=e.y+(e.ty-e.y)*p+Math.sin(p*Math.PI)*bend+(e.type==="takeoff"?-p*13:e.type==="landing"?p*13:0);
    militaryCtx.beginPath();militaryCtx.moveTo(e.x,e.y);militaryCtx.quadraticCurveTo((e.x+e.tx)/2,(e.y+e.ty)/2+bend,x,y);
-   militaryCtx.strokeStyle=e.type==="missile"?"rgba(255,174,79,"+(1-p)*.95+")":e.type==="aircraft"?"rgba(108,220,255,"+(1-p)*.55+")":e.type==="tank-move"?"rgba(194,177,139,"+(1-p)*.55+")":"rgba(115,210,231,"+(1-p)*.65+")";
+   militaryCtx.strokeStyle=e.type==="missile"?"rgba(255,174,79,"+(1-p)*.95+")":(e.type==="aircraft"||e.type==="takeoff"||e.type==="landing")?"rgba(108,220,255,"+(1-p)*.55+")":e.type==="tank-move"?"rgba(194,177,139,"+(1-p)*.55+")":"rgba(115,210,231,"+(1-p)*.65+")";
    militaryCtx.lineWidth=e.type==="missile"?2.5:1.6;militaryCtx.stroke();
    if(e.type==="missile"){
     militaryCtx.translate(x,y);militaryCtx.rotate(Math.atan2(e.ty-e.y,e.tx-e.x));militaryCtx.fillStyle="#fff0c7";militaryCtx.shadowColor="#ff8b38";militaryCtx.shadowBlur=8;militaryCtx.beginPath();militaryCtx.moveTo(7,0);militaryCtx.lineTo(-4,-2.5);militaryCtx.lineTo(-4,2.5);militaryCtx.closePath();militaryCtx.fill();militaryCtx.restore();
-    if(p>=1&&!e.impactSpawned){e.impactSpawned=true;addBattlefieldEffect("explosion",e.tx,e.ty,null,null,950);addBattlefieldEffect("smoke",e.tx,e.ty,null,null,1900);addBattlefieldEffect("fire",e.tx,e.ty,null,null,1100);}
-   }else if(e.type==="aircraft"){
+    if(p>=1&&!e.impactSpawned){e.impactSpawned=true;spawned.push({type:"explosion",x:e.tx,y:e.ty,start:now,duration:950},{type:"smoke",x:e.tx,y:e.ty,start:now,duration:1900},{type:"fire",x:e.tx,y:e.ty,start:now,duration:1100});}
+   }else if(e.type==="aircraft"||e.type==="takeoff"||e.type==="landing"){
     militaryCtx.translate(x,y);militaryCtx.rotate(Math.atan2(e.ty-e.y,e.tx-e.x));militaryCtx.fillStyle="#c9f5ff";militaryCtx.shadowColor="#4ddcff";militaryCtx.shadowBlur=5;militaryCtx.beginPath();militaryCtx.moveTo(7,0);militaryCtx.lineTo(-5,-3);militaryCtx.lineTo(-2,0);militaryCtx.lineTo(-5,3);militaryCtx.closePath();militaryCtx.fill();militaryCtx.restore();
    }else if(e.type==="tank-move"){
     for(var d=0;d<3;d++){var dp=(p+d*.13)%1,dx=e.x+(e.tx-e.x)*dp,dy=e.y+(e.ty-e.y)*dp+4;militaryCtx.globalAlpha=(1-p)*.22;militaryCtx.fillStyle="#c3b39a";militaryCtx.beginPath();militaryCtx.arc(dx,dy,2+d,0,Math.PI*2);militaryCtx.fill();}militaryCtx.restore();
@@ -42,20 +50,20 @@ function drawBattlefieldEffects(time){
     for(var w=0;w<3;w++){militaryCtx.beginPath();militaryCtx.ellipse(x,y+5+w*2,5+w*4,2+w,0,0,Math.PI*2);militaryCtx.stroke();}militaryCtx.restore();
    }
   }else if(e.type==="explosion"){
-   var radius=4+p*25;militaryCtx.globalAlpha=1-p;militaryCtx.strokeStyle="#ffb24e";militaryCtx.lineWidth=2;militaryCtx.beginPath();militaryCtx.arc(e.x,e.y,radius,0,Math.PI*2);militaryCtx.stroke();militaryCtx.globalAlpha=(1-p)*.8;militaryCtx.fillStyle="#ff7a32";militaryCtx.shadowColor="#ff6a24";militaryCtx.shadowBlur=12;militaryCtx.beginPath();militaryCtx.arc(e.x,e.y,Math.max(1,9*(1-p)),0,Math.PI*2);militaryCtx.fill();militaryCtx.restore();
+   var radius=4+p*25;militaryCtx.globalAlpha=1-p;militaryCtx.strokeStyle="#ffb24e";militaryCtx.lineWidth=2;militaryCtx.beginPath();militaryCtx.arc(e.x,e.y,radius,0,Math.PI*2);militaryCtx.stroke();drawBattlefieldSprite(1,e.x,e.y,22+p*14,(1-p)*.85);militaryCtx.restore();
   }else if(e.type==="smoke"){
-   for(var s=0;s<5;s++){var rise=p*20+s*4;militaryCtx.globalAlpha=(1-p)*.23;militaryCtx.fillStyle="#8d9ba3";militaryCtx.beginPath();militaryCtx.arc(e.x+Math.sin(now*.002+s)*4,e.y-rise,3+s*1.6,0,Math.PI*2);militaryCtx.fill();}militaryCtx.restore();
+   for(var s=0;s<3;s++){var rise=p*20+s*5;drawBattlefieldSprite(0,e.x+Math.sin(now*.002+s)*4,e.y-rise,16+s*6,(1-p)*.5);}militaryCtx.restore();
   }else if(e.type==="fire"){
-   militaryCtx.globalAlpha=(1-p)*(.65+.25*Math.sin(now*.025));militaryCtx.fillStyle="#ff8a32";militaryCtx.shadowColor="#ff5c22";militaryCtx.shadowBlur=9;militaryCtx.beginPath();militaryCtx.ellipse(e.x,e.y,3+Math.sin(now*.03)*1.5,7+Math.sin(now*.02)*2,0,0,Math.PI*2);militaryCtx.fill();militaryCtx.restore();
+   drawBattlefieldSprite(2,e.x,e.y,17+Math.sin(now*.03)*3,(1-p)*.9);militaryCtx.restore();
   }else{militaryCtx.restore();}
   if(p<1)remaining.push(e);
  }
- battlefieldEffects=remaining;
+ battlefieldEffects=remaining.concat(spawned);
 }
 function playBattlefieldEffectsPreview(){
  if(!mapBox||!viewport.clientWidth){showToast("Map is not ready for effects preview.");return;}
  var x=mapBox.x+mapBox.w*.34,y=mapBox.y+mapBox.h*.52,tx=mapBox.x+mapBox.w*.66,ty=mapBox.y+mapBox.h*.43;
- addBattlefieldEffect("missile",x,y,tx,ty,1750);addBattlefieldEffect("aircraft",x,y+28,tx,ty+18,1900);
+ addBattlefieldEffect("missile",x,y,tx,ty,1750);addBattlefieldEffect("takeoff",x,y+28,tx,ty+18,1900);addBattlefieldEffect("landing",tx,ty+38,x+mapBox.w*.12,y+65,1600);
  addBattlefieldEffect("tank-move",x+8,y+50,x+mapBox.w*.16,y+47,1500);addBattlefieldEffect("naval-move",x+10,y+mapBox.h*.22,x+mapBox.w*.17,y+mapBox.h*.22,1700);
  addBattlefieldEffect("explosion",tx,ty+18,null,null,950);addBattlefieldEffect("smoke",tx,ty+18,null,null,2100);addBattlefieldEffect("fire",tx,ty+18,null,null,1200);
  drawMilitaryOverlay();showToast("Battlefield effects preview started.");
@@ -768,6 +776,6 @@ byId("next-turn").addEventListener("click",function(){
 document.querySelectorAll(".icon-button").forEach(function(b){b.addEventListener("click",function(){var label=b.getAttribute("aria-label");if(label==="Settings"){document.querySelectorAll(".nav-item").forEach(function(n){n.classList.toggle("active",n.getAttribute("data-section")==="Settings");});showModule("Settings");}else if(label==="Exit"){var saveManager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(saveManager)saveManager.saveAI();showToast("Campaign saved.");window.close();}else if(label==="Notifications"){var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;if(manager){var counts=manager.getUnreadNewsCounts();showModule("News");document.querySelectorAll(".nav-item").forEach(function(n){n.classList.toggle("active",n.getAttribute("data-section")==="News");});showToast("Unread news: "+counts.total+" · Diplomacy "+counts.diplomacy+" · Economy "+counts.economy+" · War "+counts.war);}else showToast("No campaign news yet.");}else showToast(label+" will be configured in a later phase.");});});
 window.addEventListener("resize",resize);
 setupInterface();setupCountrySelection();resize();loadMap();
-window.DeltaWarBattlefieldEffects={launchMissile:function(fromIso,toIso){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect("missile",a[0],a[1],b[0],b[1],1750);drawMilitaryOverlay();return true;},aircraftMovement:function(fromIso,toIso,phase){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect("aircraft",a[0],a[1],b[0],b[1],phase==="landing"?1600:1900);drawMilitaryOverlay();return true;},tankMovement:function(fromIso,toIso){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect("tank-move",a[0],a[1],b[0],b[1],1500);drawMilitaryOverlay();return true;},navalMovement:function(fromIso,toIso){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect("naval-move",a[0],a[1],b[0],b[1],1700);drawMilitaryOverlay();return true;},explosionAt:function(iso){var p=battlefieldPointByIso(iso);if(!p)return false;addBattlefieldEffect("explosion",p[0],p[1],null,null,950);addBattlefieldEffect("smoke",p[0],p[1],null,null,1900);addBattlefieldEffect("fire",p[0],p[1],null,null,1100);drawMilitaryOverlay();return true;}};
+window.DeltaWarBattlefieldEffects={launchMissile:function(fromIso,toIso){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect("missile",a[0],a[1],b[0],b[1],1750);drawMilitaryOverlay();return true;},aircraftMovement:function(fromIso,toIso,phase){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect(phase==="landing"?"landing":"takeoff",a[0],a[1],b[0],b[1],phase==="landing"?1600:1900);drawMilitaryOverlay();return true;},tankMovement:function(fromIso,toIso){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect("tank-move",a[0],a[1],b[0],b[1],1500);drawMilitaryOverlay();return true;},navalMovement:function(fromIso,toIso){var a=battlefieldPointByIso(fromIso),b=battlefieldPointByIso(toIso);if(!a||!b)return false;addBattlefieldEffect("naval-move",a[0],a[1],b[0],b[1],1700);drawMilitaryOverlay();return true;},explosionAt:function(iso){var p=battlefieldPointByIso(iso);if(!p)return false;addBattlefieldEffect("explosion",p[0],p[1],null,null,950);addBattlefieldEffect("smoke",p[0],p[1],null,null,1900);addBattlefieldEffect("fire",p[0],p[1],null,null,1100);drawMilitaryOverlay();return true;}};
 window.DeltaWar={getSelectedCountry:function(){return selected?{name:countryName(selected),properties:selected.properties}:null;},getPlayerCountry:function(){return playerCountry?{name:countryName(playerCountry),properties:playerCountry.properties}:null;},selectCountryByName:function(name){var f=features.find(function(x){return countryName(x).toLowerCase()===String(name).toLowerCase();});if(f){updateCountry(f);showModule("Map");var polys=featurePolygons(f);if(polys.length&&polys[0][0]&&polys[0][0][0]){var c=ringAreaBounds(polys[0][0]);zoom=Math.max(zoom,1.7);var w=viewport.clientWidth,h=viewport.clientHeight,baseW=Math.min(w,h*2),baseH=baseW/2,baseX=(w-baseW)/2,baseY=(h-baseH)/2;panX=w/2-(w-w*zoom)/2-baseX*zoom-(c.lon+180)/360*baseW*zoom;panY=h/2-(h-h*zoom)/2-baseY*zoom-(90-c.lat)/180*baseH*zoom;draw();}}return !!f;}};
 })();
