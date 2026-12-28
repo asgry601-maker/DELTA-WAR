@@ -461,3 +461,20 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 @keyframes geo-card-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:520px){.geo-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.geo-relation-grid,.geo-status-grid{grid-template-columns:1fr}.geo-dashboard{padding:9px}.geo-metric strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.geo-dashboard *,.geo-news-card,.geo-status-card,.geo-relation-card{animation:none!important;transition:none!important}}
+
+
+/* Map clarity and compact country identity: country/province name beside its flag. */
+.country-identity{display:flex;align-items:center;gap:12px;min-width:0;margin-bottom:2px;}
+.country-identity .country-flag{flex:0 0 74px;width:74px;height:48px;margin:0;}
+.country-identity .country-heading{min-width:0;flex:1;}
+.country-identity .country-heading h1{margin:5px 0 4px;font-size:clamp(14px,1.25vw,19px);line-height:1.16;overflow-wrap:anywhere;}
+.country-identity .country-heading p{font-size:10px;line-height:1.35;overflow-wrap:anywhere;}
+.country-card .country-stats{margin-top:15px;}
+@media(max-width:760px){
+ .country-identity{gap:8px;}
+ .country-identity .country-flag{flex-basis:48px;width:48px;height:31px;font-size:25px;}
+ .country-identity .country-heading h1{font-size:13px;letter-spacing:.35px;margin:3px 0;}
+ .country-identity .country-heading .eyebrow{font-size:6px;letter-spacing:.9px;}
+ .country-identity .country-heading p{font-size:8px;}
+ .country-card .country-stats{margin-top:10px;}
+}
