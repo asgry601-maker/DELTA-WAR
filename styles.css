@@ -482,3 +482,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 /* Temporary tank sprite showcase, independent of national military inventory. */
 .tank-preview-button{width:100%;min-height:42px;margin-top:12px;padding:10px 12px;border:1px solid rgba(176,197,143,.72);border-radius:6px;background:linear-gradient(110deg,rgba(49,83,59,.92),rgba(22,48,42,.96));color:#e5f0d7;font-size:11px;font-weight:700;letter-spacing:.7px;cursor:pointer;box-shadow:0 0 12px rgba(139,177,116,.12)}
 .tank-preview-button:hover{border-color:#d4e6a8;background:linear-gradient(110deg,rgba(67,107,72,.98),rgba(28,62,49,.98));}
+
+
+/* Temporary fictional launcher-truck visual preview in Military > Land. */
+.launcher-preview-button{display:block;width:100%;min-height:42px;margin:9px 0 3px;padding:10px 12px;border:1px solid rgba(112,190,205,.82);border-radius:6px;background:linear-gradient(110deg,rgba(29,74,83,.96),rgba(19,42,55,.98));color:#e4f8fa;font-size:10px;font-weight:800;letter-spacing:.55px;text-align:center;cursor:pointer;box-shadow:0 0 12px rgba(79,180,197,.14)}
+.launcher-preview-button:hover{border-color:#b9f1f3;background:linear-gradient(110deg,rgba(38,99,106,.98),rgba(24,56,68,.98));}
+.launcher-preview-button:focus-visible{outline:2px solid #fff;outline-offset:3px;}
