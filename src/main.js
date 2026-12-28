@@ -55,7 +55,48 @@ function getMapBox(){var w=viewport.clientWidth,h=viewport.clientHeight,baseW=Ma
 function project(lon,lat,b){return [b.x+(lon+180)/360*b.w,b.y+(90-lat)/180*b.h];}
 function pathRing(ring,b){if(!ring||!ring.length)return;var p=project(ring[0][0],ring[0][1],b);ctx.moveTo(p[0],p[1]);for(var i=1;i<ring.length;i++){p=project(ring[i][0],ring[i][1],b);ctx.lineTo(p[0],p[1]);}ctx.closePath();}
 function featurePolygons(feature){var g=feature.geometry;if(!g)return [];if(g.type==="Polygon")return [g.coordinates];if(g.type==="MultiPolygon")return g.coordinates;return [];}
-function drawFeature(feature,b,isSelected){var polys=featurePolygons(feature);ctx.beginPath();polys.forEach(function(rings){rings.forEach(function(ring){pathRing(ring,b);});});ctx.fillStyle=isSelected?"#0d6178":stableColor(countryName(feature));ctx.fill("evenodd");ctx.strokeStyle=isSelected?"#e1fbff":"rgba(91,218,242,.9)";ctx.lineWidth=isSelected?1.8:0.72;ctx.shadowColor=isSelected?"rgba(63,224,255,.95)":"rgba(0,171,221,.48)";ctx.shadowBlur=isSelected?10:2.8;ctx.stroke();ctx.shadowBlur=0;}
+var terrainPatterns={};
+function terrainType(feature){
+ var name=countryName(feature).toLowerCase(),p=feature.properties||{},continent=String(p.CONTINENT||"").toLowerCase();
+ if(/saudi|yemen|oman|united arab emirates|qatar|kuwait|bahrain|egypt|libya|algeria|morocco|mauritania|mali|niger|chad|sudan|somalia|namibia|botswana/.test(name))return "desert";
+ if(/nepal|bhutan|switzerland|austria|georgia|armenia|tajikistan|kyrgyzstan|afghanistan|chile|peru|bolivia/.test(name))return "mountain";
+ if(/congo|gabon|equatorial guinea|central african republic|suriname|guyana|papua new guinea|indonesia|malaysia/.test(name))return "forest";
+ if(continent==="antarctica")return "ice";
+ return "plains";
+}
+function getTerrainPattern(type){
+ if(terrainPatterns[type])return terrainPatterns[type];
+ var tile=document.createElement("canvas");tile.width=tile.height=64;var t=tile.getContext("2d");
+ if(type==="desert"){
+  t.strokeStyle="rgba(226,190,126,.23)";t.lineWidth=1;
+  for(var y=5;y<64;y+=11){t.beginPath();for(var x=0;x<=64;x+=4)t.lineTo(x,y+Math.sin((x+y)*.12)*2);t.stroke();}
+  for(var d=0;d<18;d++){t.fillStyle="rgba(255,224,165,.16)";t.fillRect((d*29)%64,(d*17)%64,1.5,1.5);}
+ }else if(type==="mountain"){
+  t.strokeStyle="rgba(225,237,226,.25)";t.lineWidth=1.1;
+  for(var m=0;m<8;m++){var mx=(m*23)%64,my=(m*37)%64;t.beginPath();t.moveTo(mx-9,my+8);t.lineTo(mx,my-7);t.lineTo(mx+10,my+8);t.stroke();t.strokeStyle="rgba(12,30,39,.2)";t.beginPath();t.moveTo(mx-4,my+2);t.lineTo(mx,my-4);t.lineTo(mx+5,my+3);t.stroke();t.strokeStyle="rgba(225,237,226,.25)";}
+ }else if(type==="forest"){
+  for(var f=0;f<18;f++){var fx=(f*31)%64,fy=(f*19)%64;t.fillStyle="rgba(7,38,31,.24)";t.beginPath();t.moveTo(fx,fy-4);t.lineTo(fx-3,fy+2);t.lineTo(fx+3,fy+2);t.closePath();t.fill();t.fillRect(fx-.6,fy+1,1.2,3);}
+ }else if(type==="ice"){
+  t.strokeStyle="rgba(224,247,255,.22)";for(var q=0;q<12;q++){t.beginPath();t.moveTo((q*17)%64,0);t.lineTo((q*17+21)%64,64);t.stroke();}
+ }else{
+  for(var n=0;n<40;n++){t.fillStyle=n%2?"rgba(203,221,166,.11)":"rgba(8,38,33,.12)";t.fillRect((n*19)%64,(n*43)%64,1.4,1.4);}
+  t.strokeStyle="rgba(215,230,188,.1)";t.beginPath();t.moveTo(0,32);t.quadraticCurveTo(32,23,64,32);t.stroke();
+ }
+ terrainPatterns[type]=ctx.createPattern(tile,"repeat");return terrainPatterns[type];
+}
+function drawFeature(feature,b,isSelected){
+ var polys=featurePolygons(feature),name=countryName(feature),type=terrainType(feature),base=isSelected?"#397c7b":stableColor(name);
+ ctx.beginPath();polys.forEach(function(rings){rings.forEach(function(ring){pathRing(ring,b);});});
+ var shade=ctx.createLinearGradient(b.x,b.y,b.x+b.w*.35,b.y+b.h);
+ shade.addColorStop(0,isSelected?"rgba(101,202,190,.98)":"rgba(121,155,128,.94)");
+ shade.addColorStop(.52,base);shade.addColorStop(1,"rgba(8,31,37,.96)");
+ ctx.fillStyle=shade;ctx.fill("evenodd");
+ ctx.save();ctx.globalAlpha=isSelected?.24:.34;ctx.fillStyle=getTerrainPattern(type);ctx.fill("evenodd");ctx.restore();
+ ctx.strokeStyle="rgba(3,19,29,.92)";ctx.lineWidth=Math.max(.45,.62/Math.max(1,zoom*.35));ctx.shadowBlur=0;ctx.stroke();
+ ctx.strokeStyle=isSelected?"rgba(216,255,247,.98)":"rgba(139,190,184,.68)";
+ ctx.lineWidth=isSelected?1.55:Math.max(.35,.52/Math.max(1,zoom*.28));
+ if(isSelected){ctx.shadowColor="rgba(79,230,211,.7)";ctx.shadowBlur=5;}ctx.stroke();ctx.shadowBlur=0;
+}
 function ringAreaBounds(ring){var minX=180,maxX=-180,minY=90,maxY=-90,sx=0,sy=0;ring.forEach(function(p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);sx+=p[0];sy+=p[1];});return {minX:minX,maxX:maxX,minY:minY,maxY:maxY,lon:sx/ring.length,lat:sy/ring.length,area:(maxX-minX)*(maxY-minY)};}
 function drawLabels(b){
  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
@@ -69,17 +110,19 @@ function drawLabels(b){
    bestRing.forEach(function(point){minLon=Math.min(minLon,point[0]);maxLon=Math.max(maxLon,point[0]);minLat=Math.min(minLat,point[1]);maxLat=Math.max(maxLat,point[1]);});
    lon=(minLon+maxLon)/2;lat=(minLat+maxLat)/2;
   }
-  var pt=project(lon,lat,b),size=zoom>2.5?9:zoom>1.5?8:7;
+  var pt=project(lon,lat,b),size=zoom>3?7:6.5;
   if(pt[0]<0||pt[0]>viewport.clientWidth||pt[1]<0||pt[1]>viewport.clientHeight)return;
   ctx.font="600 "+size+"px Arial";ctx.lineWidth=2.2;ctx.strokeStyle="rgba(1,13,24,.88)";ctx.strokeText(countryName(f).toUpperCase(),pt[0],pt[1]);
   ctx.fillStyle="rgba(236,250,255,.96)";ctx.shadowColor="rgba(23,193,241,.35)";ctx.shadowBlur=1;ctx.fillText(countryName(f).toUpperCase(),pt[0],pt[1]);
  });ctx.restore();
 }
 function drawOcean(b){
- var g=ctx.createLinearGradient(0,0,0,viewport.clientHeight);g.addColorStop(0,"#06345a");g.addColorStop(.5,"#052b4a");g.addColorStop(1,"#031a31");
- ctx.fillStyle=g;ctx.fillRect(0,0,viewport.clientWidth,viewport.clientHeight);
+ var w=viewport.clientWidth,h=viewport.clientHeight,g=ctx.createLinearGradient(0,0,0,h);
+ g.addColorStop(0,"#0b4260");g.addColorStop(.48,"#07334d");g.addColorStop(1,"#031a2b");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ var glow=ctx.createRadialGradient(w*.48,h*.38,8,w*.48,h*.38,Math.max(w,h)*.72);glow.addColorStop(0,"rgba(37,111,132,.18)");glow.addColorStop(1,"rgba(0,9,20,.25)");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
  ctx.save();ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();
- for(var i=0;i<55;i++){var x=b.x+(i*137%Math.max(1,b.w)),y=b.y+(i*79%Math.max(1,b.h));ctx.fillStyle="rgba(69,174,209,.025)";ctx.beginPath();ctx.ellipse(x,y,18+(i%7)*7,2+(i%3)*2,0,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle="rgba(111,194,207,.075)";ctx.lineWidth=1;
+ for(var i=0;i<24;i++){var x=b.x+(i*173%Math.max(1,b.w)),y=b.y+(i*97%Math.max(1,b.h));ctx.beginPath();ctx.ellipse(x,y,24+(i%6)*18,4+(i%4)*3,(i%5)*.12,0,Math.PI*2);ctx.stroke();}
  ctx.restore();
 }
 function draw(){
@@ -490,15 +533,28 @@ function loadMap(){
   if(window.console&&console.error)console.error("offline_map_load_failed",mapError);
  }
 }
-function changeZoom(factor){var old=zoom;zoom=Math.max(1,Math.min(5,zoom*factor));var ratio=zoom/old;panX*=ratio;panY*=ratio;draw();}
+var cameraAnimation=null;
+function changeZoom(factor,anchorX,anchorY){
+ var old=zoom,next=Math.max(1,Math.min(5,zoom*factor));if(Math.abs(next-old)<.001)return;
+ var w=viewport.clientWidth,h=viewport.clientHeight,cx=anchorX===undefined?w/2:anchorX,cy=anchorY===undefined?h/2:anchorY;
+ var targetPanX=panX,targetPanY=panY,ratio=next/old;
+ targetPanX=cx-(cx-panX)*ratio;targetPanY=cy-(cy-panY)*ratio;
+ animateCamera(next,targetPanX,targetPanY);
+}
+function animateCamera(targetZoom,targetX,targetY){
+ if(cameraAnimation)cancelAnimationFrame(cameraAnimation);
+ var startZoom=zoom,startX=panX,startY=panY,start=Date.now(),duration=190;
+ function frame(){var t=Math.min(1,(Date.now()-start)/duration),ease=1-Math.pow(1-t,3);zoom=startZoom+(targetZoom-startZoom)*ease;panX=startX+(targetX-startX)*ease;panY=startY+(targetY-startY)*ease;draw();if(t<1)cameraAnimation=requestAnimationFrame(frame);else cameraAnimation=null;}
+ cameraAnimation=requestAnimationFrame(frame);
+}
 canvas.addEventListener("pointerdown",function(e){if(e.button!==0)return;dragging=true;dragMoved=false;dragStart={x:e.clientX,y:e.clientY,panX:panX,panY:panY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener("pointermove",function(e){if(!dragging||!dragStart)return;var dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;if(dx*dx+dy*dy>36)dragMoved=true;if(dragMoved){panX=dragStart.panX+dx;panY=dragStart.panY+dy;draw();}});
 canvas.addEventListener("pointerup",function(e){if(!dragging)return;dragging=false;canvas.classList.remove("dragging");if(!dragMoved){var f=pickCountry(e.clientX,e.clientY);if(f)updateCountry(f);else showToast("Select a country on the map");}dragStart=null;});
 canvas.addEventListener("pointercancel",function(){dragging=false;dragStart=null;});
-canvas.addEventListener("wheel",function(e){e.preventDefault();changeZoom(e.deltaY<0?1.12:1/1.12);},{passive:false});
+canvas.addEventListener("wheel",function(e){e.preventDefault();var rect=canvas.getBoundingClientRect();changeZoom(e.deltaY<0?1.12:1/1.12,e.clientX-rect.left,e.clientY-rect.top);},{passive:false});
 byId("zoom-in").addEventListener("click",function(){changeZoom(1.2);});
 byId("zoom-out").addEventListener("click",function(){changeZoom(1/1.2);});
-byId("map-reset").addEventListener("click",function(){zoom=1;panX=0;panY=0;draw();});
+byId("map-reset").addEventListener("click",function(){animateCamera(1,0,0);});
 document.querySelectorAll(".nav-item").forEach(function(button){button.addEventListener("click",function(){document.querySelectorAll(".nav-item").forEach(function(b){b.classList.remove("active");});button.classList.add("active");var section=button.getAttribute("data-section");showModule(section);});});
 byId("next-turn").addEventListener("click",function(){
  var step=byId("time-step"),hours=step?Math.max(1,Number(step.value)||5):5;
