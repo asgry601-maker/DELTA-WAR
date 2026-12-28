@@ -69,6 +69,20 @@ function playBattlefieldEffectsPreview(){
  drawMilitaryOverlay();showToast("Battlefield effects preview started.");
 }
 
+function playMissileImpactComboPreview(){
+ if(!mapBox||!viewport.clientWidth){showToast("Map is not ready for effects preview.");return;}
+ var sx=mapBox.x+mapBox.w*.29,sy=mapBox.y+mapBox.h*.57,tx=mapBox.x+mapBox.w*.69,ty=mapBox.y+mapBox.h*.42;
+ addBattlefieldEffect("missile",sx,sy,tx,ty,1750);
+ addBattlefieldEffect("smoke",sx,sy,0,0,520);
+ drawMilitaryOverlay();showToast("Missile launch preview started · impact effects will follow.");
+ window.setTimeout(function(){
+  addBattlefieldEffect("explosion",tx,ty,null,null,1050);
+  addBattlefieldEffect("smoke",tx,ty,null,null,2300);
+  addBattlefieldEffect("fire",tx,ty,null,null,1450);
+  drawMilitaryOverlay();showToast("Missile impact · explosion, smoke and fire effects.");
+ },1650);
+}
+
 var palette=["#526b5b","#68785e","#8a795e","#536f70","#7c8068","#766c59","#53675b","#8a755e","#65756c","#6f806b","#80685b","#5b7477"];
 function byId(id){return document.getElementById(id);}
 function prop(feature,key){return feature.properties&&feature.properties[key];}
@@ -465,7 +479,7 @@ function renderMilitaryModule(card){
  if(["land","air","naval"].indexOf(activeMilitaryView)!==-1){var forces=v.forces||{},group=forces[activeMilitaryView]||v[activeMilitaryView]||{};if(Array.isArray(group)&&group.length)group.forEach(function(u){row(p,u.name||u.type||"Unit",String(u.count||u.quantity||0));});else if(group&&typeof group==="object"&&!Array.isArray(group)&&Object.keys(group).length)Object.keys(group).forEach(function(k){var n=group[k];row(p,k.replace(/_/g," ").toUpperCase(),typeof n==="object"?String(n.count||n.quantity||"—"):String(n));});else row(p,"No units recorded","Unit production is a later milestone.");if(activeMilitaryView==="air")row(p,"Air defense",String(v.airDefense||0));if(activeMilitaryView==="naval")row(p,"Sea access",c.geography&&c.geography.seaAccess?"AVAILABLE":"NOT RECORDED");}
  if(activeMilitaryView==="technology"){row(p,"Technology level",Number(v.technology||0).toFixed(1)+"/100");row(p,"Upgrade progress",Number(v.upgradeProgress||0).toFixed(1)+"/100");row(p,"Nuclear research",Number(v.technology||0)>=50?"UNLOCKED":"LOCKED · level 50");row(p,"Carrier & bomber research",Number(v.technology||0)>=70?"UNLOCKED":"LOCKED · level 70");row(p,"Capability allocation",formatLiveBillions(v.aiMilitaryBudgetPlan&&v.aiMilitaryBudgetPlan.plannedCapabilityDevelopment||0));}
  if(activeMilitaryView==="bases"){(v.facilities||[]).forEach(function(x){row(p,x.name||x.type||"Base",x.health===undefined?"—":String(x.health)+"%");});row(p,"Air bases",String((c.infrastructure&&c.infrastructure.airports||[]).length));row(p,"Naval ports",String((c.infrastructure&&c.infrastructure.ports||[]).length));row(p,"Air defense",String(v.airDefense||0));if(!(v.facilities||[]).length)row(p,"No base records","Construction is not connected yet.");}
-  if(activeMilitaryView==="overview"){var preview=document.createElement("button");preview.type="button";preview.className="battlefield-preview-button";preview.textContent="▶  PREVIEW BATTLEFIELD EFFECTS";preview.setAttribute("aria-label","Preview battlefield visual effects");preview.addEventListener("click",playBattlefieldEffectsPreview);card.appendChild(preview);}
+  if(activeMilitaryView==="overview"){var preview=document.createElement("button");preview.type="button";preview.className="battlefield-preview-button";preview.textContent="▶  PREVIEW BATTLEFIELD EFFECTS";preview.setAttribute("aria-label","Preview battlefield visual effects");preview.addEventListener("click",playBattlefieldEffectsPreview);card.appendChild(preview);var combo=document.createElement("button");combo.type="button";combo.className="battlefield-combo-button";combo.textContent="✦  TEST MISSILE + IMPACT COMBO";combo.setAttribute("aria-label","Test combined missile trajectory and impact effects");combo.addEventListener("click",playMissileImpactComboPreview);card.appendChild(combo);}
 }
 function renderDiplomacyModule(card){
   card.innerHTML="";
