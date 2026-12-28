@@ -416,11 +416,49 @@ function collectMilitaryMarkers(){
  });
  return markers;
 }
+function drawTankGameSprite(phase){
+ var treadOffset=(phase*13)%5;
+ militaryCtx.save();militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
+ // Twin continuous tracks, viewed from above.
+ var track=militaryCtx.createLinearGradient(-11,0,11,0);track.addColorStop(0,"#172a32");track.addColorStop(.22,"#52636a");track.addColorStop(.5,"#263b43");track.addColorStop(.8,"#64747a");track.addColorStop(1,"#172a32");
+ [-8.2,8.2].forEach(function(tx){
+  militaryCtx.fillStyle="#101e25";militaryCtx.strokeStyle="#b6c6c8";militaryCtx.lineWidth=.75;
+  militaryCtx.beginPath();militaryCtx.roundRect?militaryCtx.roundRect(tx-2.7,-12,5.4,24,2):militaryCtx.rect(tx-2.7,-12,5.4,24);militaryCtx.fill();militaryCtx.stroke();
+  militaryCtx.fillStyle=track;militaryCtx.fillRect(tx-1.9,-10.8,3.8,21.6);
+  militaryCtx.save();militaryCtx.beginPath();militaryCtx.rect(tx-1.8,-10.5,3.6,21);militaryCtx.clip();
+  for(var tread=-12;tread<14;tread+=4){var yy=tread+treadOffset;militaryCtx.strokeStyle="rgba(220,232,229,.7)";militaryCtx.lineWidth=.8;militaryCtx.beginPath();militaryCtx.moveTo(tx-1.7,yy);militaryCtx.lineTo(tx+1.7,yy+1.2);militaryCtx.stroke();}
+  militaryCtx.restore();
+  for(var wheel=-8;wheel<=8;wheel+=5.3){militaryCtx.fillStyle="#8a9a9d";militaryCtx.strokeStyle="#1a2a31";militaryCtx.lineWidth=.65;militaryCtx.beginPath();militaryCtx.arc(tx,wheel,1.35,0,Math.PI*2);militaryCtx.fill();militaryCtx.stroke();militaryCtx.fillStyle="#354b53";militaryCtx.beginPath();militaryCtx.arc(tx,wheel,.55,0,Math.PI*2);militaryCtx.fill();}
+ });
+ // Armoured hull with a raised front glacis and rear engine deck.
+ var hull=militaryCtx.createLinearGradient(-6,0,6,0);hull.addColorStop(0,"#344b4d");hull.addColorStop(.22,"#9eae9d");hull.addColorStop(.5,"#657d70");hull.addColorStop(.78,"#aebba4");hull.addColorStop(1,"#2b4242");
+ militaryCtx.shadowColor="rgba(0,0,0,.72)";militaryCtx.shadowBlur=3;militaryCtx.shadowOffsetY=2;
+ militaryCtx.fillStyle=hull;militaryCtx.strokeStyle="#d5e0cb";militaryCtx.lineWidth=.9;
+ militaryCtx.beginPath();militaryCtx.moveTo(-5.3,-10);militaryCtx.lineTo(4.5,-10);militaryCtx.lineTo(5.8,-6);militaryCtx.lineTo(5.8,8);militaryCtx.lineTo(3.8,11);militaryCtx.lineTo(-3.8,11);militaryCtx.lineTo(-5.8,8);militaryCtx.lineTo(-5.8,-6);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.shadowBlur=0;militaryCtx.shadowOffsetY=0;
+ militaryCtx.fillStyle="rgba(20,39,39,.45)";militaryCtx.fillRect(-3.7,5.8,7.4,3.2);
+ militaryCtx.strokeStyle="rgba(218,231,207,.6)";militaryCtx.lineWidth=.7;militaryCtx.beginPath();militaryCtx.moveTo(-3.8,-7.2);militaryCtx.lineTo(3.8,-7.2);militaryCtx.moveTo(-4.2,4.7);militaryCtx.lineTo(4.2,4.7);militaryCtx.stroke();
+ militaryCtx.fillStyle="#3c5550";militaryCtx.strokeStyle="#c8d7c4";militaryCtx.lineWidth=.85;
+ militaryCtx.beginPath();militaryCtx.moveTo(-3.5,-8.5);militaryCtx.lineTo(3.5,-8.5);militaryCtx.lineTo(4.2,-4.8);militaryCtx.lineTo(3.4,-2.8);militaryCtx.lineTo(-3.4,-2.8);militaryCtx.lineTo(-4.2,-4.8);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ // Turret ring and compact angular turret.
+ militaryCtx.fillStyle="#253a39";militaryCtx.strokeStyle="#d1ddc8";militaryCtx.lineWidth=.8;militaryCtx.beginPath();militaryCtx.ellipse(0,-.2,4.7,5.2,0,0,Math.PI*2);militaryCtx.fill();militaryCtx.stroke();
+ var turret=militaryCtx.createLinearGradient(-4,0,4,0);turret.addColorStop(0,"#405951");turret.addColorStop(.5,"#a1b29b");turret.addColorStop(1,"#344c43");
+ militaryCtx.fillStyle=turret;militaryCtx.strokeStyle="#e0e8d5";militaryCtx.lineWidth=.8;militaryCtx.beginPath();militaryCtx.moveTo(-3.7,-3.3);militaryCtx.lineTo(-2.8,-5.1);militaryCtx.lineTo(2.8,-5.1);militaryCtx.lineTo(3.7,-3.3);militaryCtx.lineTo(3.7,2.4);militaryCtx.lineTo(2.2,4);militaryCtx.lineTo(-2.2,4);militaryCtx.lineTo(-3.7,2.4);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#263b3b";militaryCtx.beginPath();militaryCtx.arc(0,-.4,1.8,0,Math.PI*2);militaryCtx.fill();
+ // Barrel is a simple visual element, not a functional firing simulation.
+ militaryCtx.strokeStyle="#1b2b30";militaryCtx.lineWidth=3.1;militaryCtx.beginPath();militaryCtx.moveTo(0,-3.5);militaryCtx.lineTo(0,-15.5);militaryCtx.stroke();
+ militaryCtx.strokeStyle="#c8d5cb";militaryCtx.lineWidth=1.55;militaryCtx.beginPath();militaryCtx.moveTo(-.25,-5);militaryCtx.lineTo(-.25,-15.1);militaryCtx.stroke();
+ militaryCtx.fillStyle="#d5dfd1";militaryCtx.fillRect(-1.35,-15.8,2.7,1.4);
+ // Small optics and restrained cyan status glint match the game's existing unit palette.
+ militaryCtx.fillStyle="#70d7e8";militaryCtx.shadowColor="#4bc8e3";militaryCtx.shadowBlur=3;militaryCtx.beginPath();militaryCtx.arc(2.2,-3.1,.7,0,Math.PI*2);militaryCtx.fill();
+ militaryCtx.shadowBlur=0;militaryCtx.fillStyle="rgba(232,239,220,.72)";militaryCtx.fillRect(-3.2,7.2,1.2,1.1);militaryCtx.fillRect(2,7.2,1.2,1.1);
+ militaryCtx.restore();
+}
 function drawMilitarySprite(marker,time){
  var x=marker.x,y=marker.y,phase=time*.0015+(marker.seed||0),bob=Math.sin(phase)*.7,type=marker.type;
  if(type==="fighter"||type==="bomber"||type==="transport")x+=Math.sin(phase*.7)*1.15;
  if(type==="helicopter")y+=bob;
- var scale=type==="carrier"||type==="battleship"?.58:1;
+ var scale=type==="carrier"||type==="battleship"?.58:type==="tank"?Math.min(1.8,1+Math.log(Math.max(1,zoom))*.12):1;
  militaryCtx.save();militaryCtx.translate(x,y+bob);militaryCtx.scale(scale,scale);
  militaryCtx.lineJoin="round";militaryCtx.lineCap="round";militaryCtx.lineWidth=1;
  militaryCtx.shadowColor="rgba(0,0,0,.7)";militaryCtx.shadowBlur=4;militaryCtx.shadowOffsetY=2;
@@ -429,7 +467,7 @@ function drawMilitarySprite(marker,time){
  function rect(x0,y0,w,h,fill,stroke){militaryCtx.fillStyle=fill;militaryCtx.fillRect(x0,y0,w,h);militaryCtx.strokeStyle=stroke||edge;militaryCtx.strokeRect(x0,y0,w,h);}
  function circle(cx,cy,r,fill){militaryCtx.beginPath();militaryCtx.arc(cx,cy,r,0,Math.PI*2);militaryCtx.fillStyle=fill;militaryCtx.fill();militaryCtx.strokeStyle=edge;militaryCtx.stroke();}
  if(type==="tank"){
-  rect(-9,-5,18,3,dark);rect(-9,2,18,3,dark);rect(-6,-4,12,8,body);circle(0,0,3.2,dark);militaryCtx.beginPath();militaryCtx.moveTo(0,-1);militaryCtx.lineTo(0,-9);militaryCtx.strokeStyle=edge;militaryCtx.lineWidth=2;militaryCtx.stroke();rect(-1.5,-4,3,3,accent,edge);
+  drawTankGameSprite(phase);
  }else if(type==="fighter"){
   drawFighterJetGameSprite(0,0,-Math.PI/2,1,false);
  }else if(type==="bomber"||type==="transport"){
