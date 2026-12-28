@@ -90,8 +90,6 @@ assert.deepStrictEqual(Array.from(manager.getCountry("country-player").military.
 assert.strictEqual(manager.getCountry("country-player").economy.economicPartnerCount, 0);
 var allianceBreak = ns.DiplomacySimulation.cancelTreaty(manager, "country-player", "country-ai", "mutual_defense", gameTime);
 assert.strictEqual(allianceBreak.success, true);
-manager.updateCountryDomain("country-player", "military", { mobilizationLevel: 32 }, "military");
-assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 32, "pre-war mobilization setup must be retained");
 var hostileRelationship = manager.getRelationship("country-player", "country-ai");
 hostileRelationship.relation = -31;
 manager.setRelationship(hostileRelationship);
@@ -99,8 +97,6 @@ var war = manager.declareDiplomaticWar("country-player", "country-ai", gameTime)
 assert.strictEqual(war.success, true);
 assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 1);
 assert.strictEqual(manager.getCountry("country-ai").military.activeWarCount, 1);
-assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 65);
-assert.strictEqual(manager.getCountry("country-player").campaignState.preWarMobilizationLevel, 32, "campaign bridge must save the pre-war mobilization baseline");
 assert.strictEqual(manager.getCountry("country-player").economy.wartimeExpenseMultiplier, 1.02);
 var warEconomyBefore = manager.getCountry("country-player").economy.treasuryCashBalance;
 var warAdvance = manager.advanceEconomy(5, "2026-12-20T17:00:00.000Z");
@@ -110,8 +106,8 @@ assert.ok(manager.getCountry("country-player").economy.lastTurnExpenses >
 var ceasefire = manager.requestCeasefire("country-player", "country-ai", "2026-12-20T18:00:00.000Z");
 assert.strictEqual(ceasefire.success, true);
 assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 0);
-assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 32);
-assert.strictEqual(manager.getCountry("country-player").campaignState.preWarMobilizationLevel, null);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(manager.getCountry("country-player").military, "mobilizationLevel"), false);
+assert.strictEqual(Object.prototype.hasOwnProperty.call(manager.getCountry("country-player").campaignState, "preWarMobilizationLevel"), false);
 assert.strictEqual(manager.getCountry("country-player").economy.wartimeExpenseMultiplier, 1);
 assert.strictEqual(manager.getCountry("country-player").campaignState.activeWars.length, 0);
 
