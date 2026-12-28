@@ -177,7 +177,7 @@ function collectMilitaryMarkers(){
   var iso=countryIso(feature),country=iso?manager.getCountry("country-"+iso.toLowerCase()):null;
   if(!country)return;
   var point=militaryFeaturePoint(feature,mapBox);if(!point)return;
-  var military=country.military||{},forces=military.forces||{},groups=["land","air","naval"],counts={};
+  var military=country.military||{},forces=military.forces||{},groups=["land","air","naval"],counts={},markerIndex=0;
   groups.forEach(function(domain){
    var group=forces[domain]||military[domain]||{};
    function add(name,value){
@@ -188,14 +188,14 @@ function collectMilitaryMarkers(){
    if(Array.isArray(group))group.forEach(function(item){if(typeof item==="string")add(item,1);else if(item&&typeof item==="object")add(item.name||item.type||item.unitType||item.id||domain,item);});
    else if(group&&typeof group==="object")Object.keys(group).forEach(function(key){var value=group[key];if(value&&typeof value==="object")add(value.name||value.type||value.unitType||key,value);else add(key,value);});
   });
-  Object.keys(counts).forEach(function(type){var slot=index++,col=slot%3,row=Math.floor(slot/3);markers.push({type:type,x:point[0]+(col-1)*17,y:point[1]+row*16,count:counts[type],seed:index*1.7});});
+  Object.keys(counts).forEach(function(type){var slot=markerIndex++,col=slot%3,row=Math.floor(slot/3);markers.push({type:type,x:point[0]+(col-1)*17,y:point[1]+row*16,count:counts[type],seed:(index++)*1.7});});
   var facilities=Array.isArray(military.facilities)?military.facilities:[];
   var infra=country.infrastructure||{};
   function addFacility(item,kind){
    var name=typeof item==="string"?item:(item&&(item.name||item.type||item.kind||item.id))||kind;
-   var n=String(name).toLowerCase(),type=/airport|air base|airfield/.test(n)?"airfield":/port|shipyard|dock/.test(n)?"naval-base":"base";
-   var slot=index++,col=slot%3,row=Math.floor(slot/3);
-   markers.push({type:type,x:point[0]+(col-1)*17,y:point[1]+row*16,count:0,seed:index*1.7});
+   var n=String(name).toLowerCase(),type=/airport|air base|airfield/.test(n)?"airfield":/port|shipyard|dock|naval base/.test(n)?"naval-base":"base";
+   var slot=markerIndex++,col=slot%3,row=Math.floor(slot/3);
+   markers.push({type:type,x:point[0]+(col-1)*17,y:point[1]+row*16,count:0,seed:(index++)*1.7});
   }
   facilities.forEach(function(item){addFacility(item,"base");});
   (Array.isArray(infra.airports)?infra.airports:[]).forEach(function(item){addFacility(item,"airfield");});
