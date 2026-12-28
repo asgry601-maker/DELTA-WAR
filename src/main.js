@@ -677,6 +677,36 @@ function renderDiplomacyModule(card){
 
 // Diplomacy and news panels render from the same persisted campaign state.
 // Economic treaty changes invalidate the displayed pact-growth summary.
+function renderDiplomacyVisualDashboard(card,manager,player,pending){
+ var records=manager.relationships.records||{},items=[];
+ Object.keys(records).forEach(function(key){var r=records[key];if(!r||(r.countryA!==player.countryId&&r.countryB!==player.countryId))return;var otherId=r.countryA===player.countryId?r.countryB:r.countryA,other=manager.getCountry(otherId);items.push({record:r,country:other,id:otherId});});
+ items.sort(function(a,b){return Number(b.record.relation||0)-Number(a.record.relation||0);});
+ var alliances=items.filter(function(x){return (x.record.treaties||[]).indexOf("mutual_defense")!==-1;});
+ var economic=items.filter(function(x){return (x.record.treaties||[]).indexOf("economic_pact")!==-1;});
+ var wars=items.filter(function(x){return x.record.conflictStatus==="active_war";});
+ var wrap=document.createElement("section");wrap.className="geo-dashboard";
+ var metrics=document.createElement("div");metrics.className="geo-metrics";
+ [[String(items.length),"RECORDED RELATIONS"],[String(alliances.length),"MILITARY ALLIANCES"],[String(economic.length),"ECONOMIC PACTS"],[String(wars.length),"ACTIVE WARS"],[String(pending.length),"PENDING OFFERS"]].forEach(function(x){var tile=document.createElement("div");tile.className="geo-metric";var value=document.createElement("strong");value.textContent=x[0];var label=document.createElement("span");label.textContent=x[1];tile.appendChild(value);tile.appendChild(label);metrics.appendChild(tile);});
+ wrap.appendChild(metrics);
+ function heading(text){var h=document.createElement("h3");h.className="geo-section-title";h.textContent=text;wrap.appendChild(h);}
+ function statusCard(item,kind,label){var r=item.record,box=document.createElement("div");box.className="geo-status-card "+kind;var top=document.createElement("div");top.className="geo-status-top";var name=document.createElement("strong");name.textContent=item.country&&item.country.identity&&item.country.identity.name||item.id;var badge=document.createElement("span");badge.className="geo-pill";badge.textContent=label;top.appendChild(name);top.appendChild(badge);box.appendChild(top);var detail=document.createElement("small");detail.textContent="Relations "+Number(r.relation||0)+" · Trust "+Number(r.trust||0)+"/100";box.appendChild(detail);return box;}
+ heading("BILATERAL RELATIONSHIP MONITOR");
+ var relationGrid=document.createElement("div");relationGrid.className="geo-relation-grid";
+ items.slice(0,12).forEach(function(item){var r=item.record,score=Math.max(0,Math.min(100,(Number(r.relation||0)+100)/2)),state=Number(r.relation)<=-30?"hostile":Number(r.relation)>=30?"friendly":"neutral",box=document.createElement("div");box.className="geo-relation-card "+state;var top=document.createElement("div");top.className="geo-status-top";var name=document.createElement("strong");name.textContent=item.country&&item.country.identity&&item.country.identity.name||item.id;var val=document.createElement("b");val.textContent=(Number(r.relation)>0?"+":"")+Number(r.relation);top.appendChild(name);top.appendChild(val);var track=document.createElement("div");track.className="geo-meter-track";var fill=document.createElement("span");fill.style.width=score+"%";track.appendChild(fill);var note=document.createElement("small");note.textContent=state.toUpperCase()+" · TRUST "+Number(r.trust||0)+" · TENSION "+Number(r.tension||0);box.appendChild(top);box.appendChild(track);box.appendChild(note);relationGrid.appendChild(box);});
+ if(!items.length){var empty=document.createElement("p");empty.className="geo-empty";empty.textContent="No bilateral relationship records are available yet.";relationGrid.appendChild(empty);}
+ wrap.appendChild(relationGrid);
+ heading("TREATY AND ALLIANCE STATUS");
+ var treatyGrid=document.createElement("div");treatyGrid.className="geo-status-grid";
+ alliances.forEach(function(x){treatyGrid.appendChild(statusCard(x,"alliance","MILITARY ALLIANCE"));});
+ economic.forEach(function(x){treatyGrid.appendChild(statusCard(x,"economic","ECONOMIC PACT"));});
+ if(!alliances.length&&!economic.length){var noTreaties=document.createElement("p");noTreaties.className="geo-empty";noTreaties.textContent="No active military alliances or economic pacts are recorded.";treatyGrid.appendChild(noTreaties);}
+ wrap.appendChild(treatyGrid);
+ heading("WAR STATUS");
+ var warGrid=document.createElement("div");warGrid.className="geo-war-grid";
+ wars.forEach(function(x){var box=document.createElement("div");box.className="geo-war-card";var name=document.createElement("strong");name.textContent=x.country&&x.country.identity&&x.country.identity.name||x.id;var state=document.createElement("span");state.className="geo-pill danger";state.textContent="ACTIVE WAR";var detail=document.createElement("small");detail.textContent="Bilateral conflict record · updated "+(x.record.updatedAt?new Date(x.record.updatedAt).toLocaleString():"date unavailable");box.appendChild(name);box.appendChild(state);box.appendChild(detail);warGrid.appendChild(box);});
+ if(!wars.length){var peace=document.createElement("p");peace.className="geo-empty";peace.textContent="No active wars are recorded in the current diplomatic state.";warGrid.appendChild(peace);}
+ wrap.appendChild(warGrid);card.appendChild(wrap);
+}
 function renderIntegratedDiplomacyModule(card){
   card.innerHTML="";
   var manager=window.DeltaWarAI&&window.DeltaWarAI.manager,player=playerCountry?economyForFeature(playerCountry):null;updateNotificationIndicator();
@@ -696,11 +726,7 @@ function renderIntegratedDiplomacyModule(card){
   var active=[];
   Object.keys(records).forEach(function(key){var r=records[key];if(r&&(r.countryA===player.countryId||r.countryB===player.countryId)&&(r.treaties||[]).length)active.push(r);});
   if(activeDiplomacyView==="overview"){
-    var summary=section("NATIONAL DIPLOMATIC STATUS");
-    row(summary,"Pending proposals",String(pending.length),"Offers awaiting your decision");
-    row(summary,"Active bilateral treaties",String(active.reduce(function(n,r){return n+(r.treaties||[]).length;},0)),"Shared treaties recorded in the campaign");
-    row(summary,"Economic partnerships",String(manager.getEconomicPactCount?manager.getEconomicPactCount(player.countryId):0),"Each active pact adds 10% to positive base budget growth, up to 50%");
-    row(summary,"Next routine AI review","Every 24 hours","Major diplomatic events can trigger an immediate response");
+    renderDiplomacyVisualDashboard(card,manager,player,pending);
     var latest=manager.listNews({category:"diplomacy"}).slice(0,5),news=section("LATEST DIPLOMATIC DEVELOPMENTS");
     if(latest.length)latest.forEach(function(n){row(news,n.title,n.read?"READ":"NEW",n.summary);});
     else row(news,"No diplomatic developments yet","—","New proposals and treaty changes will appear here.");
@@ -754,19 +780,18 @@ function renderNewsModule(card){
   var manager=window.DeltaWarAI&&window.DeltaWarAI.manager;updateNotificationIndicator();
   var title=document.createElement("div");title.className="eyebrow";title.textContent="DELTA WAR / WORLD NEWS";
   var heading=document.createElement("h2");heading.textContent="WORLD NEWS";
-  var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent="Campaign events · diplomacy · economy · war";
+  var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent="Live campaign event stream · diplomacy · economy · war";
   card.appendChild(title);card.appendChild(heading);card.appendChild(subtitle);
   if(!manager){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="News will appear after a campaign starts.";card.appendChild(empty);return;}
   var tabs=document.createElement("div");tabs.className="diplomacy-view-tabs";
   [["DIPLOMACY","diplomacy"],["ECONOMY","economy"],["WAR","war"]].forEach(function(x){var b=document.createElement("button");b.type="button";b.className="diplomacy-view-tab"+(activeNewsCategory===x[1]?" active":"");b.textContent=x[0];b.addEventListener("click",function(){activeNewsCategory=x[1];activeModuleViewKey=null;renderNewsModule(card);});tabs.appendChild(b);});card.appendChild(tabs);
-  var list=document.createElement("section");list.className="diplomacy-section";var unread=manager.getUnreadNewsCounts();var h=document.createElement("h3");h.textContent="UNREAD "+(unread[activeNewsCategory]||0);list.appendChild(h);card.appendChild(list);
-  var items=manager.listNews({category:activeNewsCategory});
-  items.slice(0,60).forEach(function(n){var row=document.createElement("div");row.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";var strong=document.createElement("strong");strong.textContent=n.title;copy.appendChild(strong);var small=document.createElement("small");small.textContent=n.summary;copy.appendChild(small);var meta=document.createElement("small");meta.className="news-meta";var names=Array.isArray(n.countryNames)&&n.countryNames.length?n.countryNames.join(" · "):(Array.isArray(n.countries)?n.countries.join(" · "):"");meta.textContent=[n.gameTime||"Campaign event",names].filter(Boolean).join(" · ");copy.appendChild(meta);row.appendChild(copy);var status=document.createElement("span");status.className="diplomacy-status";status.textContent=n.read?"READ":"NEW";row.appendChild(status);if(!n.read){var b=document.createElement("button");b.type="button";b.className="diplomacy-accept";b.textContent="MARK READ";b.addEventListener("click",function(){manager.markNewsRead(n.newsId);renderNewsModule(card);});row.appendChild(b);}list.appendChild(row);});
-  if(!items.length){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="No news in this category yet.";list.appendChild(empty);}
-  var markAll=document.createElement("button");markAll.type="button";markAll.className="diplomacy-accept";markAll.textContent="MARK ALL AS READ";markAll.addEventListener("click",function(){manager.markAllNewsRead(activeNewsCategory);renderNewsModule(card);});list.appendChild(markAll);
+  var unread=manager.getUnreadNewsCounts(),items=manager.listNews({category:activeNewsCategory});
+  items.sort(function(a,b){var at=Date.parse(a.gameTime||"")||Number(a.createdAt)||0,bt=Date.parse(b.gameTime||"")||Number(b.createdAt)||0;return bt-at;});
+  var list=document.createElement("section");list.className="geo-news-timeline";var h=document.createElement("h3");h.className="geo-section-title";h.textContent="TIMELINE · "+String(unread[activeNewsCategory]||0)+" UNREAD";list.appendChild(h);card.appendChild(list);
+  items.slice(0,80).forEach(function(n){var article=document.createElement("article");article.className="geo-news-card"+(n.read?" is-read":"");var rail=document.createElement("span");rail.className="geo-news-rail";var body=document.createElement("div");body.className="geo-news-body";var top=document.createElement("div");top.className="geo-news-top";var category=document.createElement("span");category.className="geo-news-category";category.textContent=activeNewsCategory.toUpperCase();var status=document.createElement("span");status.className="geo-pill"+(n.read?"":" new");status.textContent=n.read?"READ":"NEW";top.appendChild(category);top.appendChild(status);var titleText=document.createElement("strong");titleText.className="geo-news-title";titleText.textContent=n.title;var summary=document.createElement("p");summary.className="geo-news-summary";summary.textContent=n.summary;var names=Array.isArray(n.countryNames)&&n.countryNames.length?n.countryNames.join(" · "):(Array.isArray(n.countries)?n.countries.join(" · "):"");var meta=document.createElement("small");meta.className="geo-news-meta";meta.textContent=[n.gameTime||"Campaign event",names].filter(Boolean).join(" · ");var details=document.createElement("p");details.className="geo-news-details";details.textContent="Source: "+(n.source||"campaign event")+" · Importance: "+(Number(n.importance)||0)+"/100 · Event: "+(n.eventId||"not linked");details.hidden=true;var actions=document.createElement("div");actions.className="geo-news-actions";var expand=document.createElement("button");expand.type="button";expand.className="geo-news-action";expand.textContent="VIEW DETAILS";expand.addEventListener("click",function(){details.hidden=!details.hidden;expand.textContent=details.hidden?"VIEW DETAILS":"HIDE DETAILS";});actions.appendChild(expand);if(!n.read){var mark=document.createElement("button");mark.type="button";mark.className="geo-news-action primary";mark.textContent="MARK READ";mark.addEventListener("click",function(){manager.markNewsRead(n.newsId);renderNewsModule(card);});actions.appendChild(mark);}body.appendChild(top);body.appendChild(titleText);body.appendChild(summary);body.appendChild(meta);body.appendChild(details);body.appendChild(actions);article.appendChild(rail);article.appendChild(body);list.appendChild(article);});
+  if(!items.length){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="No campaign events are recorded in this category yet.";list.appendChild(empty);}
+  var markAll=document.createElement("button");markAll.type="button";markAll.className="diplomacy-accept geo-mark-all";markAll.textContent="MARK ALL AS READ";markAll.addEventListener("click",function(){manager.markAllNewsRead(activeNewsCategory);renderNewsModule(card);});list.appendChild(markAll);
 }
-
-
 function renderIntelligenceModule(card){
  card.innerHTML="";var m=window.DeltaWarAI&&window.DeltaWarAI.manager,p=playerCountry?economyForFeature(playerCountry):null;
  var h=document.createElement("div");h.className="eyebrow";h.textContent="DELTA WAR / INTELLIGENCE";card.appendChild(h);var t=document.createElement("h2");t.textContent="NATIONAL INTELLIGENCE";card.appendChild(t);
