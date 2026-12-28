@@ -47,7 +47,7 @@ function syncCountry(manager, countryId, event) {
   var country = manager.getCountry(countryId);
   if (!country) return { success: false, reason: "country_not_found", countryId: countryId };
   var summary = summarizeCountry(manager, countryId);
-  var military = country.military || {}, economy = country.economy || {};
+  var economy = country.economy || {};
   var campaignState = country.campaignState || {};
   var processed = list(campaignState.processedEventIds).slice();
   var eventId = event && event.eventId || null;
