@@ -36,8 +36,9 @@ CountryRegistry.prototype.updateDomain = function (countryId, domain, patch, act
 };
 CountryRegistry.prototype._canWrite = function (domain, actor) {
   var owners = {
-    economy: ["economy"], military: ["military"],
+    economy: ["economy", "campaign_bridge"], military: ["military", "campaign_bridge"],
     diplomacy: ["diplomacy"], intelligence: ["intelligence"],
+    campaignState: ["campaign_bridge"],
     geography: ["world"], infrastructure: ["economy", "world"],
     aiProfile: ["country", "core"]
   };
