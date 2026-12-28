@@ -715,13 +715,13 @@ function renderIntegratedDiplomacyModule(card){
   var subtitle=document.createElement("p");subtitle.className="module-subtitle";subtitle.textContent="Autonomous country decisions · routine reviews every 24 hours · immediate event reactions";
   card.appendChild(title);card.appendChild(heading);card.appendChild(subtitle);
   if(!manager||!player){var empty=document.createElement("div");empty.className="module-placeholder";empty.textContent="Start a campaign to activate diplomatic decision-making.";card.appendChild(empty);return;}
+  var proposals=player.diplomacy&&player.diplomacy.pendingProposals||[];
+  var pending=proposals.filter(function(p){return p.status==="pending";});
   function button(label,view){var b=document.createElement("button");b.type="button";b.className="diplomacy-view-tab"+(activeDiplomacyView===view?" active":"");b.textContent=label;b.addEventListener("click",function(){activeDiplomacyView=view;delete moduleViewCache["Diplomacy:"+countryIso(playerCountry)];activeModuleViewKey=null;renderIntegratedDiplomacyModule(card);});return b;}
   var tabs=document.createElement("div");tabs.className="diplomacy-view-tabs";
   tabs.appendChild(button("OVERVIEW","overview"));tabs.appendChild(button("PROPOSALS"+(pending.length?" · "+pending.length:""),"proposals"));tabs.appendChild(button("TREATIES","treaties"));tabs.appendChild(button("RELATIONS","relations"));tabs.appendChild(button("ORGANIZATIONS","organizations"));tabs.appendChild(button("ACTIONS","actions"));card.appendChild(tabs);
   function section(label){var wrap=document.createElement("section");wrap.className="diplomacy-section";var h=document.createElement("h3");h.textContent=label;wrap.appendChild(h);card.appendChild(wrap);return wrap;}
   function row(parent,left,right,detail){var item=document.createElement("div");item.className="diplomacy-row";var copy=document.createElement("div");copy.className="diplomacy-row-copy";var strong=document.createElement("strong");strong.textContent=left;copy.appendChild(strong);if(detail){var small=document.createElement("small");small.textContent=detail;copy.appendChild(small);}var status=document.createElement("span");status.className="diplomacy-status";status.textContent=right;item.appendChild(copy);item.appendChild(status);parent.appendChild(item);return item;}
-  var proposals=player.diplomacy&&player.diplomacy.pendingProposals||[];
-  var pending=proposals.filter(function(p){return p.status==="pending";});
   var records=manager.relationships.records||{};
   var active=[];
   Object.keys(records).forEach(function(key){var r=records[key];if(r&&(r.countryA===player.countryId||r.countryB===player.countryId)&&(r.treaties||[]).length)active.push(r);});
