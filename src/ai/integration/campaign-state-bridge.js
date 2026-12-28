@@ -98,6 +98,15 @@ function syncEvent(manager, event) {
 function attach() {
   var proto = ns.AIManager && ns.AIManager.prototype;
   if (!proto || proto._campaignBridgeAttached || typeof proto.createEvent !== "function") return;
+  var originalSetRelationship = proto.setRelationship;
+  proto.setRelationship = function (data) {
+    var saved = originalSetRelationship.call(this, data);
+    if (saved && data && data.countryA && data.countryB) {
+      syncCountry(this, data.countryA, null);
+      syncCountry(this, data.countryB, null);
+    }
+    return saved;
+  };
   var originalCreateEvent = proto.createEvent;
   proto.createEvent = function (data) {
     var result = originalCreateEvent.call(this, data);
