@@ -13,7 +13,8 @@
     "test:economy-ai": "node tests/economy-autonomy.test.js",
     "test:military-ai": "node tests/military-autonomy.test.js",
     "test:intelligence": "node tests/intelligence-simulation.test.js",
-    "test:campaign-ai": "node tests/campaign-ai-integration.test.js"
+    "test:campaign-ai": "node tests/campaign-ai-integration.test.js",
+    "test:map-camera": "node tests/map-camera.test.js"
   },
   "devDependencies": {
     "electron": "22.3.27",
