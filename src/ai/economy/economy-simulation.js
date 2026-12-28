@@ -34,7 +34,9 @@ function advance(manager, hours, gameTime) {
       var expensesPerYear = Math.max(0, num(fiscal.annualExpenditureUsdBillions));
       var ratio = hours / HOURS_PER_YEAR;
       var turnRevenue = revenuePerYear * ratio;
-      var turnExpenses = expensesPerYear * ratio;
+      var baseTurnExpenses = expensesPerYear * ratio;
+      var expenseMultiplier = Math.max(1, Math.min(1.10, num(economy.wartimeExpenseMultiplier) || 1));
+      var turnExpenses = baseTurnExpenses * expenseMultiplier;
       var cashBefore = economy.treasuryCashBalance === null || economy.treasuryCashBalance === undefined
         ? 0 : Math.max(0, num(economy.treasuryCashBalance));
       var debtBefore = Math.max(0, num(economy.simulatedDebtBalance));
@@ -63,6 +65,8 @@ function advance(manager, hours, gameTime) {
         lastTurnHours: hours,
         lastTurnIncome: round(turnRevenue + diplomaticGrowthBonus),
         lastTurnExpenses: round(turnExpenses),
+        lastTurnBaseExpenses: round(baseTurnExpenses),
+        lastTurnWartimeExpenseMultiplier: expenseMultiplier,
         lastTurnNet: round(net),
         lastTurnBaseNet: round(baseNet),
         lastTurnDiplomaticGrowthBonus: round(diplomaticGrowthBonus),
