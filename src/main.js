@@ -9,7 +9,14 @@ var militaryAnimationFrame=null;
 var loading=document.getElementById("map-loading");
 var selected=null,playerCountry=null,pendingCountry=null,features=[],countryNameByIso={},moduleViewCache={},activeModuleViewKey=null,mapBox=null,zoom=1,panX=0,panY=0,activeCountryTab=0,isChangingCampaign=false,activeDiplomacyView="overview",activeNewsCategory="diplomacy",activeEconomyView="overview",activeMilitaryView="overview",activeIntelligenceView="espionage",activeSettingsView="audio",activeRelationAction=null,activeDiplomacyTargetId=null;
 var dragging=false,dragStart=null,dragMoved=false,lastToastTimer=null;
-var battlefieldEffects=[],battlefieldSpriteAtlas=null;
+var battlefieldEffects=[],battlefieldSpriteAtlas=null,explosionAudioPool=[],explosionAudioCursor=0;
+function playExplosionSound(){
+ var encoded=window.DeltaWarExplosionSoundBase64;if(!encoded||typeof Audio==="undefined")return;
+ if(!explosionAudioPool.length){for(var i=0;i<4;i++){var audio=new Audio("data:audio/mpeg;base64,"+encoded);audio.preload="auto";audio.volume=.82;explosionAudioPool.push(audio);}}
+ var player=explosionAudioPool[explosionAudioCursor%explosionAudioPool.length];explosionAudioCursor+=1;
+ try{player.pause();player.currentTime=0;}catch(ignore){}
+ var playback=player.play();if(playback&&playback.catch)playback.catch(function(){});
+}
 function getBattlefieldSpriteAtlas(){
  if(battlefieldSpriteAtlas)return battlefieldSpriteAtlas;
  var sheet=document.createElement("canvas");sheet.width=128;sheet.height=32;var g=sheet.getContext("2d");
@@ -71,6 +78,7 @@ function drawBattlefieldEffects(time){
     for(var w=0;w<3;w++){militaryCtx.beginPath();militaryCtx.ellipse(x,y+5+w*2,5+w*4,2+w,0,0,Math.PI*2);militaryCtx.stroke();}militaryCtx.restore();
    }
   }else if(e.type==="explosion"){
+   if(!e.soundPlayed){e.soundPlayed=true;playExplosionSound();}
    var radius=4+p*25;militaryCtx.globalAlpha=1-p;militaryCtx.strokeStyle="#ffb24e";militaryCtx.lineWidth=2;militaryCtx.beginPath();militaryCtx.arc(e.x,e.y,radius,0,Math.PI*2);militaryCtx.stroke();drawBattlefieldSprite(1,e.x,e.y,22+p*14,(1-p)*.85);militaryCtx.restore();
   }else if(e.type==="smoke"){
    for(var s=0;s<3;s++){var rise=p*20+s*5;drawBattlefieldSprite(0,e.x+Math.sin(now*.002+s)*4,e.y-rise,16+s*6,(1-p)*.5);}militaryCtx.restore();
@@ -95,13 +103,7 @@ function playMissileImpactComboPreview(){
  var sx=mapBox.x+mapBox.w*.29,sy=mapBox.y+mapBox.h*.57,tx=mapBox.x+mapBox.w*.69,ty=mapBox.y+mapBox.h*.42;
  addBattlefieldEffect("missile",sx,sy,tx,ty,1750);
  addBattlefieldEffect("smoke",sx,sy,0,0,520);
- drawMilitaryOverlay();showToast("Missile launch preview started · impact effects will follow.");
- window.setTimeout(function(){
-  addBattlefieldEffect("explosion",tx,ty,null,null,1050);
-  addBattlefieldEffect("smoke",tx,ty,null,null,2300);
-  addBattlefieldEffect("fire",tx,ty,null,null,1450);
-  drawMilitaryOverlay();showToast("Missile impact · explosion, smoke and fire effects.");
- },1650);
+ drawMilitaryOverlay();showToast("Missile launched · impact sound and effects will trigger on collision.");
 }
 
 var palette=["#526b5b","#68785e","#8a795e","#536f70","#7c8068","#766c59","#53675b","#8a755e","#65756c","#6f806b","#80685b","#5b7477"];
