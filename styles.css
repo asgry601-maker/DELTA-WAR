@@ -402,3 +402,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .battlefield-preview-button{position:sticky;bottom:0;z-index:6;display:block;width:100%;margin:16px 0 2px;padding:13px 12px;border:1px solid rgba(255,111,91,.9);border-radius:7px;background:linear-gradient(135deg,rgba(117,34,43,.98),rgba(69,24,39,.98));box-shadow:0 -8px 18px rgba(2,12,24,.82),0 0 14px rgba(255,75,67,.22);color:#fff;font-size:11px;font-weight:800;letter-spacing:.8px;text-align:center;cursor:pointer;}
 .battlefield-preview-button:hover{filter:brightness(1.18);border-color:#ffd0a6;}
 .battlefield-preview-button:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+
+
+/* Combined missile trajectory and impact preview action */
+.battlefield-combo-button{display:block;width:100%;margin:9px 0 2px;padding:12px;border:1px solid rgba(106,174,225,.82);border-radius:7px;background:linear-gradient(135deg,rgba(28,74,112,.98),rgba(25,43,72,.98));box-shadow:0 0 13px rgba(67,145,207,.16);color:#eaf6ff;font-size:10px;font-weight:800;letter-spacing:.7px;text-align:center;cursor:pointer;}
+.battlefield-combo-button:hover{filter:brightness(1.2);border-color:#b9e3ff;}
+.battlefield-combo-button:focus-visible{outline:2px solid #fff;outline-offset:3px;}
