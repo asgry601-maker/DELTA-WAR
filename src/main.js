@@ -471,8 +471,8 @@ function renderSettingsModule(card){
 
 function showModule(section){
  var card=byId("module-card"),country=document.querySelector(".country-card"),key=section;
- if(section==="Map"){card.style.display="none";country.style.display="flex";activeModuleViewKey=null;draw();return;}
- country.style.display="none";card.style.display="block";
+ if(section==="Map"){card.setAttribute("data-module","map");country.setAttribute("data-module","country");card.style.display="none";country.style.display="flex";activeModuleViewKey=null;draw();return;}
+ card.setAttribute("data-module",String(section||"map").toLowerCase());country.setAttribute("data-module","country");country.style.display="none";card.style.display="block";
  if(section==="Economy")key="Economy:"+(countryIso(selected||playerCountry)||"none");
  else if(section==="Diplomacy")key="Diplomacy:"+(countryIso(playerCountry)||"none");
  else if(section==="News")key="News";
