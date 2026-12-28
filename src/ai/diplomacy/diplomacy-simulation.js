@@ -244,6 +244,17 @@ function immediateReaction(manager, event) {
   return { success: true, type: type, relationship: manager.getRelationship(aId, bId) };
 }
 
+function changeRelationsSilently(manager, aId, bId, delta) {
+  if (!manager || !manager.getCountry(aId) || !manager.getCountry(bId) || aId === bId) return { success: false, reason: "distinct_countries_required" };
+  delta = Number(delta);
+  if (delta !== 1 && delta !== -1) return { success: false, reason: "relation_change_must_be_plus_or_minus_one" };
+  var record = manager.getRelationship(aId, bId) || ns.DiplomacyAI.createRelationship({ countryA: aId, countryB: bId });
+  record.relation = clamp(Number(record.relation) + delta, -100, 100);
+  record.lastDiplomaticEvent = "relationship_changed";
+  record.updatedAt = new Date().toISOString();
+  manager.setRelationship(record);
+  return { success: true, relationship: manager.getRelationship(aId, bId) };
+}
 function changeRelations(manager, aId, bId, delta, gameTime) {
   if (!manager || !manager.getCountry(aId) || !manager.getCountry(bId) || aId === bId) return { success: false, reason: "distinct_countries_required" };
   delta = Number(delta);
@@ -318,6 +329,7 @@ function attach() {
   proto.getEconomicPactGrowthBonus = function (countryId) { return growthBonus(this, countryId); };
   proto.reactToDiplomacyEvent = function (event) { return immediateReaction(this, event); };
   proto.changeDiplomaticRelations = function (aId, bId, delta, gameTime) { return changeRelations(this, aId, bId, delta, gameTime); };
+  proto.changeDiplomaticRelationsSilently = function (aId, bId, delta) { return changeRelationsSilently(this, aId, bId, delta); };
   proto.proposeDiplomaticTreaty = function (fromId, toId, type, gameTime) { return proposeTreaty(this, fromId, toId, type, gameTime); };
   proto.declareDiplomaticWar = function (fromId, toId, gameTime) { return declareWar(this, fromId, toId, gameTime); };
   proto.requestCeasefire = function (aId, bId, gameTime) { return endWar(this, aId, bId, gameTime); };
