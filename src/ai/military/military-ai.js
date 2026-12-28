@@ -24,6 +24,7 @@ function analyze(military) {
   if (equipmentCondition < 50) gaps.push("equipment_maintenance");
   if (training < 50) gaps.push("training");
   if (logisticsCapacity < 50) gaps.push("support_capacity");
+  if (technology < 50) gaps.push("technology_development");
   return {
     strength: strength, readiness: readiness,
     equipmentCondition: equipmentCondition, training: training,
