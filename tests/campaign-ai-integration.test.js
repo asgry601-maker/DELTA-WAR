@@ -44,7 +44,8 @@ vm.createContext(context);
   "src/ai/ai-manager.js",
   "src/ai/economy/economy-autonomy.js",
   "src/ai/military/military-autonomy.js",
-  "src/ai/diplomacy/diplomacy-simulation.js"
+  "src/ai/diplomacy/diplomacy-simulation.js",
+  "src/ai/integration/campaign-state-bridge.js"
 ].forEach(function (file) {
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
 });
@@ -83,6 +84,28 @@ var diplomacyCycle = manager.runDiplomacyCycle(gameTime);
 assert.strictEqual(economyCycle.success, true);
 assert.strictEqual(militaryCycle.success, true);
 assert.strictEqual(diplomacyCycle.success, true);
+var alliance = ns.DiplomacySimulation.applyTreaty(manager, "country-player", "country-ai", "mutual_defense", gameTime);
+assert.strictEqual(alliance.success, true);
+assert.deepStrictEqual(Array.from(manager.getCountry("country-player").military.alliedDefenseCommitments), ["country-ai"]);
+assert.strictEqual(manager.getCountry("country-player").economy.economicPartnerCount, 0);
+var war = manager.declareDiplomaticWar("country-player", "country-ai", gameTime);
+assert.strictEqual(war.success, true);
+assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 1);
+assert.strictEqual(manager.getCountry("country-ai").military.activeWarCount, 1);
+assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 65);
+assert.strictEqual(manager.getCountry("country-player").economy.wartimeExpenseMultiplier, 1.02);
+var warEconomyBefore = manager.getCountry("country-player").economy.treasuryCashBalance;
+var warAdvance = manager.advanceEconomy(5, "2026-12-20T17:00:00.000Z");
+assert.strictEqual(warAdvance.success, true);
+assert.ok(manager.getCountry("country-player").economy.lastTurnExpenses >
+  manager.getCountry("country-player").economy.lastTurnBaseExpenses);
+var ceasefire = manager.requestCeasefire("country-player", "country-ai", "2026-12-20T18:00:00.000Z");
+assert.strictEqual(ceasefire.success, true);
+assert.strictEqual(manager.getCountry("country-player").military.activeWarCount, 0);
+assert.strictEqual(manager.getCountry("country-player").military.mobilizationLevel, 0);
+assert.strictEqual(manager.getCountry("country-player").economy.wartimeExpenseMultiplier, 1);
+assert.strictEqual(manager.getCountry("country-player").campaignState.activeWars.length, 0);
+
 var ai = manager.getCountry("country-ai");
 assert.ok(ai.economy.economyTransactions.some(function (x) { return x.category === "investment"; }));
 assert.ok(ai.economy.economyTransactions.some(function (x) { return x.category === "defense"; }));
