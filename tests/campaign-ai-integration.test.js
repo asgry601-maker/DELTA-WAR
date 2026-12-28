@@ -59,7 +59,7 @@ function addCountry(id, iso, name, cash) {
       dataStatus: "available", source: "integration-test",
       budget: cash, income: 365, expenses: 0, investment: 0,
       treasuryCashBalance: cash, simulatedDebtBalance: 0,
-      fiscal: { referenceYear: 2025, annualRevenueUsdBillions: 365, annualExpenditureUsdBillions: 0 }
+      fiscal: { referenceYear: 2025, annualRevenueUsdBillions: 365, annualExpenditureUsdBillions: 182.5 }
     },
     military: {
       strength: 55, readiness: 40, equipmentCondition: 55,
