@@ -409,3 +409,55 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .battlefield-combo-button:hover{filter:brightness(1.2);border-color:#b9e3ff;}
 .battlefield-combo-button:focus-visible{outline:2px solid #fff;outline-offset:3px;}
 \n\n/* Fighter jet visual test action in Military > Air */\n.fighter-preview-button{display:block;width:100%;margin:14px 0 3px;padding:13px 12px;border:1px solid rgba(69,197,245,.9);border-radius:7px;background:linear-gradient(135deg,rgba(13,79,119,.98),rgba(8,40,72,.98));box-shadow:0 0 15px rgba(48,177,239,.2);color:#eafaff;font-size:11px;font-weight:800;letter-spacing:.9px;text-align:center;cursor:pointer;}\n.fighter-preview-button:hover{filter:brightness(1.2);border-color:#c3f1ff;}\n.fighter-preview-button:focus-visible{outline:2px solid #fff;outline-offset:3px;}\n
+
+/* Geopolitical dashboard: state-linked relationship, treaty and conflict indicators */
+.geo-dashboard{display:block;margin:14px 0 18px;padding:13px;border:1px solid rgba(112,151,190,.2);border-radius:10px;background:linear-gradient(145deg,rgba(16,31,49,.92),rgba(8,18,31,.88));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.geo-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.geo-metric{min-width:0;padding:10px 6px;border:1px solid rgba(123,158,191,.18);border-radius:7px;background:rgba(25,43,63,.58);text-align:center}
+.geo-metric strong{display:block;color:#edf6ff;font-size:19px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.geo-metric span{display:block;margin-top:5px;color:#91a9c1;font-size:7px;font-weight:800;letter-spacing:.55px;line-height:1.35}
+.geo-section-title{margin:17px 0 9px;color:#c4d7e9;font-size:10px;font-weight:800;letter-spacing:1.15px}
+.geo-relation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.geo-relation-card,.geo-status-card,.geo-war-card{min-width:0;padding:10px;border:1px solid rgba(127,157,184,.18);border-radius:7px;background:rgba(22,37,55,.72);animation:geo-card-in .28s ease both}
+.geo-status-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.geo-status-top strong,.geo-war-card strong{overflow:hidden;color:#e5eff8;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.geo-status-top b{color:#d8eaff;font-size:11px;font-variant-numeric:tabular-nums}
+.geo-meter-track{height:5px;margin:8px 0 6px;overflow:hidden;border-radius:8px;background:rgba(4,11,20,.85)}
+.geo-meter-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#d36b70,#d6b66f,#58b9a2);transition:width .45s ease}
+.geo-relation-card.hostile{border-color:rgba(224,92,102,.38)}
+.geo-relation-card.friendly{border-color:rgba(69,185,151,.32)}
+.geo-relation-card.neutral{border-color:rgba(120,158,190,.22)}
+.geo-relation-card small,.geo-status-card small,.geo-war-card small{display:block;margin-top:5px;color:#91a6bb;font-size:8px;line-height:1.5}
+.geo-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.geo-status-card.alliance{border-color:rgba(76,157,219,.4);background:linear-gradient(145deg,rgba(24,62,91,.56),rgba(17,34,52,.76))}
+.geo-status-card.economic{border-color:rgba(210,172,91,.38);background:linear-gradient(145deg,rgba(77,59,28,.48),rgba(31,31,30,.76))}
+.geo-pill{flex:none;padding:4px 6px;border:1px solid rgba(123,162,198,.26);border-radius:20px;color:#b8d5ee;font-size:7px;font-weight:800;letter-spacing:.45px;white-space:nowrap}
+.geo-pill.danger{border-color:rgba(239,93,105,.5);background:rgba(115,37,48,.3);color:#ffc1c7}
+.geo-pill.new{border-color:rgba(84,171,224,.55);background:rgba(30,88,130,.26);color:#bce5ff}
+.geo-war-grid{display:grid;grid-template-columns:1fr;gap:7px}
+.geo-war-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;border-color:rgba(224,84,98,.42);background:linear-gradient(110deg,rgba(88,31,43,.48),rgba(25,30,42,.78))}
+.geo-war-card small{grid-column:1/-1;margin-top:0}
+.geo-empty{margin:0;padding:10px;border:1px dashed rgba(125,155,183,.2);border-radius:7px;color:#8298ad;font-size:9px;line-height:1.6}
+.geo-news-timeline{position:relative;margin:15px 0 8px;padding:0 0 0 13px}
+.geo-news-timeline:before{position:absolute;top:31px;bottom:15px;left:3px;width:1px;background:linear-gradient(rgba(91,163,216,.75),rgba(91,163,216,.05));content:""}
+.geo-news-card{position:relative;display:flex;gap:10px;margin:0 0 10px;padding:11px;border:1px solid rgba(112,150,185,.2);border-radius:8px;background:linear-gradient(145deg,rgba(19,37,56,.92),rgba(10,21,35,.9));box-shadow:0 5px 14px rgba(0,0,0,.12);animation:geo-card-in .28s ease both}
+.geo-news-card.is-read{opacity:.72}
+.geo-news-rail{position:absolute;top:16px;left:-14px;width:7px;height:7px;border:2px solid #142b40;border-radius:50%;background:#65b8ec;box-shadow:0 0 9px rgba(86,177,232,.55)}
+.geo-news-body{min-width:0;flex:1}
+.geo-news-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.geo-news-category{color:#83b9e2;font-size:7px;font-weight:800;letter-spacing:1px}
+.geo-news-title{display:block;margin-top:8px;color:#e7f1f8;font-size:11px;line-height:1.45}
+.geo-news-summary{margin:6px 0;color:#a6b8c9;font-size:9px;line-height:1.6}
+.geo-news-meta{display:block;color:#738ca4;font-size:8px;line-height:1.5}
+.geo-news-details{margin:8px 0;padding:8px;border-left:2px solid rgba(93,169,221,.55);background:rgba(5,14,24,.42);color:#9eb6cb;font-size:8px;line-height:1.6}
+.geo-news-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.geo-news-action{padding:6px 8px;border:1px solid rgba(117,157,193,.3);border-radius:5px;background:rgba(30,52,74,.62);color:#c3d9ec;font-size:7px;font-weight:800;letter-spacing:.45px;cursor:pointer}
+.geo-news-action.primary{border-color:rgba(69,157,211,.5);background:rgba(26,83,124,.55);color:#d9f0ff}
+.geo-news-action:hover{filter:brightness(1.2)}
+.geo-mark-all{width:100%;margin-top:8px}
+.geo-intel-report{border-left:2px solid rgba(210,171,93,.7);background:rgba(33,38,47,.65)}
+.geo-intel-report.acquired{border-left-color:#58bd9d}
+.geo-intel-report.failed{border-left-color:#d86b78}
+@keyframes geo-card-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.geo-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.geo-relation-grid,.geo-status-grid{grid-template-columns:1fr}.geo-dashboard{padding:9px}.geo-metric strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.geo-dashboard *,.geo-news-card,.geo-status-card,.geo-relation-card{animation:none!important;transition:none!important}}
