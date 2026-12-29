@@ -136,7 +136,7 @@ function create(canvas){
   // Small warning beacons remain fixed to the radar base.
   bolt(root,radarX-7,radarY-7,6,.8,mats.amber);
   bolt(root,radarX+7,radarY+7,6,.8,mats.lamp);
-  return {root:root,radar:rotating,missiles:missileParts,missileFlights:missileFlights,spent:0,shadow:shadow};
+  return {root:root,radar:rotating,missiles:missileParts,missileFlights:missileFlights,spent:0,shadow:shadow,mountedMaterial:mountedMissileMat,flightMaterial:flightMissileMat,missilePlaneGeometry:missilePlaneGeo};
  }
  function getModel(item,index){
   var key=item.seed===undefined?"preview":String(item.seed);
@@ -155,6 +155,15 @@ function create(canvas){
   camera.position.set(0,-240,180);camera.lookAt(0,0,0);camera.updateMatrixWorld(true);
   for(var i=0;i<items.length;i++){
    var item=items[i],model=getModel(item,i);
+   // main.js loads after this renderer; attach the approved sprite textures on
+   // the first frame, once the shared sprite factory is available.
+   if(!model.mountedMaterial.map&&window.DeltaWarMissileSpriteCanvas){
+    var mountedSprite=window.DeltaWarMissileSpriteCanvas(false),flightSprite=window.DeltaWarMissileSpriteCanvas(true);
+    var mountedMap=new THREE.CanvasTexture(mountedSprite),flightMap=new THREE.CanvasTexture(flightSprite);
+    mountedMap.minFilter=flightMap.minFilter=THREE.LinearFilter;mountedMap.magFilter=flightMap.magFilter=THREE.LinearFilter;
+    model.mountedMaterial.map=mountedMap;model.mountedMaterial.needsUpdate=true;
+    model.flightMaterial.map=flightMap;model.flightMaterial.needsUpdate=true;
+   }
    model.root.visible=true;
    model.root.position.set(item.x-w/2,(h/2-item.y)/groundFactor,0);
    var s=Math.max(.75,Math.min(2.25,item.scale||1.25));
@@ -164,9 +173,13 @@ function create(canvas){
    if(spent>model.spent){
     for(var fired=model.spent;fired<spent;fired++){
      var source=model.missiles[fired],origin=source.position.clone();
-     var flight=new THREE.Mesh(missilePlaneGeo,flightMissileMat);flight.position.copy(origin);flight.rotation.x=Math.PI/2;flight.visible=true;model.root.add(flight);
+     var flight=new THREE.Mesh(model.missilePlaneGeometry,model.flightMaterial);flight.position.copy(origin);flight.rotation.x=Math.PI/2;flight.visible=true;model.root.add(flight);
      model.missileFlights.push({object:flight,origin:origin,start:time||0,duration:950});
     }
+   }
+   if(spent<model.spent){
+    for(var resetIndex=0;resetIndex<model.missileFlights.length;resetIndex++)model.root.remove(model.missileFlights[resetIndex].object);
+    model.missileFlights.length=0;
    }
    model.spent=spent;
    for(var m=0;m<model.missiles.length;m++)model.missiles[m].visible=m>=spent;
