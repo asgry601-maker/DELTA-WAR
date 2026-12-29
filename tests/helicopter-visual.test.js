@@ -14,4 +14,5 @@ assert.ok(main.indexOf("helicopter3DRenderer.render(helicopterModels")!==-1,"map
 assert.ok(main.indexOf("zoom>=2.6")!==-1,"3D model must be limited to close zoom outside visual preview");
 assert.ok(main.indexOf("TEST ATTACK HELICOPTER")!==-1,"air tab must expose a visual test control");
 assert.ok(main.indexOf("Campaign state is unchanged")!==-1,"visual preview must not modify campaign state");
+assert.ok(main.indexOf("Math.atan2(-(helicopterVisualPreview.tx-helicopterVisualPreview.sx),(helicopterVisualPreview.sy-helicopterVisualPreview.ty)/0.6)")!==-1,"3D helicopter nose must align with its forward screen-space travel direction");
 console.log("Helicopter visual tests passed: offline 3D model, independent rotors, close-zoom rendering and visual-only preview.");
