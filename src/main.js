@@ -687,7 +687,7 @@ function drawMilitaryOverlay(){
    var progress=Math.max(0,Math.min(1,elapsed/helicopterVisualPreview.duration));
    var hx=helicopterVisualPreview.sx+(helicopterVisualPreview.tx-helicopterVisualPreview.sx)*progress;
    var hy=helicopterVisualPreview.sy+(helicopterVisualPreview.ty-helicopterVisualPreview.sy)*progress;
-   var heading=Math.atan2(helicopterVisualPreview.tx-helicopterVisualPreview.sx,helicopterVisualPreview.sy-helicopterVisualPreview.ty);
+   var heading=Math.atan2(-(helicopterVisualPreview.tx-helicopterVisualPreview.sx),(helicopterVisualPreview.sy-helicopterVisualPreview.ty)/0.6);
    if(useHelicopter3D)helicopterModels.push({x:hx,y:hy,scale:Math.min(1.7,1.25+Math.log(Math.max(1,zoom))*.1),seed:"helicopter-visual-preview",heading:heading});
    else drawMilitarySprite({type:"helicopter",x:hx,y:hy,count:0,seed:0},time);
   }else{
