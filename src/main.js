@@ -475,7 +475,7 @@ function drawLauncherTruckGameSprite(phase,lift){
  militaryCtx.fillStyle="rgba(3,8,10,.5)";militaryCtx.beginPath();militaryCtx.ellipse(0,9,34,13,0,0,Math.PI*2);militaryCtx.fill();
  var armor=militaryCtx.createLinearGradient(0,-8,0,15);armor.addColorStop(0,"#a4b096");armor.addColorStop(.38,"#596e50");armor.addColorStop(1,"#1b3028");
  // Six large visible wheels, hubs and sidewall rings.
- [-22,-10,5,19].forEach(function(wx){militaryCtx.fillStyle="#101719";militaryCtx.beginPath();militaryCtx.arc(wx,10,5.1,0,Math.PI*2);militaryCtx.fill();militaryCtx.strokeStyle="#657267";militaryCtx.lineWidth=1;militaryCtx.stroke();militaryCtx.fillStyle="#879484";militaryCtx.beginPath();militaryCtx.arc(wx,10,2.4,0,Math.PI*2);militaryCtx.fill();militaryCtx.fillStyle="#d0d8c6";militaryCtx.fillRect(wx-.55,8.5,1.1,3);}
+ [-22,-10,5,19].forEach(function(wx){militaryCtx.fillStyle="#101719";militaryCtx.beginPath();militaryCtx.arc(wx,10,5.1,0,Math.PI*2);militaryCtx.fill();militaryCtx.strokeStyle="#657267";militaryCtx.lineWidth=1;militaryCtx.stroke();militaryCtx.fillStyle="#879484";militaryCtx.beginPath();militaryCtx.arc(wx,10,2.4,0,Math.PI*2);militaryCtx.fill();militaryCtx.fillStyle="#d0d8c6";militaryCtx.fillRect(wx-.55,8.5,1.1,3);});
  militaryCtx.shadowBlur=0;militaryCtx.shadowOffsetY=0;
  // Long armored chassis and visible side panels.
  militaryCtx.fillStyle=armor;militaryCtx.strokeStyle="#c7d2bd";militaryCtx.lineWidth=1;
