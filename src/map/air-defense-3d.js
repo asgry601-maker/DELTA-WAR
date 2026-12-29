@@ -50,7 +50,7 @@ function create(canvas){
  function box(parent,x,y,z,w,d,h,mat){return mesh(parent,boxGeo,mat,x,y,z,w,d,h,0,0,0);}
  function cylinder(parent,x,y,z,r,h,mat,segments){
   var geo=segments?new THREE.CylinderGeometry(1,1,1,segments,1,false):cylGeo;
-  return mesh(parent,geo,mat,x,y,z,r,r,h,Math.PI/2,0,0);
+  return mesh(parent,geo,mat,x,y,z,r,h,r,Math.PI/2,0,0);
  }
  function bolt(parent,x,y,z,r,mat){return mesh(parent,sphereGeo,mat,x,y,z,r,r,r,0,0,0);}
  function torus(parent,x,y,z,r,t,mat){return mesh(parent,torusGeo,mat,x,y,z,r,t,t,0,0,0);}
@@ -89,7 +89,7 @@ function create(canvas){
    // Visible missile body and pointed nose above the canister rim.
    var missile=new THREE.Group();root.add(missile);
    cylinder(missile,0,0,34.4,2.05,9.4,mats.missile);
-   mesh(missile,coneGeo,mats.steel,0,0,40.2,2.05,2.05,3.6,Math.PI/2,0,0);
+   mesh(missile,coneGeo,mats.steel,0,0,40.2,2.05,3.6,2.05,Math.PI/2,0,0);
    box(missile,-2.25,0,32.2,1.5,1.1,2.1,mats.missileDark);
    box(missile,2.25,0,32.2,1.5,1.1,2.1,mats.missileDark);
    box(missile,0,-2.2,32.2,1.1,1.5,2.1,mats.missileDark);
