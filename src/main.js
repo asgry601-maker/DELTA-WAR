@@ -177,9 +177,8 @@ function playTankVisualPreview(){
 function playLauncherVisualPreview(){
  if(!mapBox||!viewport.clientWidth){showToast("Map is not ready for launcher preview.");return;}
  var sx=mapBox.x+mapBox.w*.43,sy=mapBox.y+mapBox.h*.53,tx=mapBox.x+mapBox.w*.68,ty=mapBox.y+mapBox.h*.36;
- launcherVisualPreview={x:sx,y:sy,start:Date.now(),duration:6500};
- addBattlefieldEffect("missile",sx,sy-1,tx,ty,2600);
- drawMilitaryOverlay();showToast("Rocket launcher truck preview started · existing missile sprite.");
+ launcherVisualPreview={x:sx,y:sy,start:Date.now(),duration:6500,missileStarted:false};
+ drawMilitaryOverlay();showToast("Side-view launcher preview started.");
 }
 
 function playFighterJetPreview(){
@@ -468,61 +467,46 @@ function drawTankGameSprite(phase){
  militaryCtx.shadowBlur=0;militaryCtx.fillStyle="rgba(232,239,220,.72)";militaryCtx.fillRect(-3.2,7.2,1.2,1.1);militaryCtx.fillRect(2,7.2,1.2,1.1);
  militaryCtx.restore();
 }
-function drawLauncherTruckGameSprite(phase){
- var pulse=(Math.sin(phase*1.35)+1)*.5,glint=.22+pulse*.22;
+function drawLauncherTruckGameSprite(phase,lift){
+ var pulse=(Math.sin(phase*1.35)+1)*.5,glint=.22+pulse*.22,angle=Math.max(0,Math.min(1,lift||0))*-.82;
  militaryCtx.save();militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
- // Premium fictional top-down vehicle sprite. All surfaces are closed cosmetic shapes.
- // The transparent overlay remains Canvas 2D and uses no external assets or runtime 3D.
- militaryCtx.shadowColor="rgba(0,0,0,.76)";militaryCtx.shadowBlur=5;militaryCtx.shadowOffsetY=3;
- militaryCtx.fillStyle="rgba(3,8,10,.48)";militaryCtx.beginPath();militaryCtx.ellipse(0,1,13.2,23.5,0,0,Math.PI*2);militaryCtx.fill();
- var armor=militaryCtx.createLinearGradient(-11,0,11,0);
- armor.addColorStop(0,"#172b25");armor.addColorStop(.16,"#526b50");armor.addColorStop(.38,"#9aa58a");armor.addColorStop(.52,"#536b4c");armor.addColorStop(.78,"#87947b");armor.addColorStop(1,"#1b3028");
- militaryCtx.fillStyle="#10191a";militaryCtx.strokeStyle="#a9b7a3";militaryCtx.lineWidth=.85;
- // Eight visible tires with dark sidewalls, recessed hubs and small metallic centers.
- [-9.1,9.1].forEach(function(wx){[-15,-7,2,11,18].forEach(function(wy){
-  militaryCtx.fillStyle="#101719";militaryCtx.beginPath();
-  if(militaryCtx.roundRect)militaryCtx.roundRect(wx-2.15,wy-2.5,4.3,5,1);
-  else militaryCtx.rect(wx-2.15,wy-2.5,4.3,5);
-  militaryCtx.fill();militaryCtx.strokeStyle="#52605a";militaryCtx.stroke();
-  militaryCtx.fillStyle="#64756a";militaryCtx.fillRect(wx-1.05,wy-1.7,2.1,3.4);
-  militaryCtx.fillStyle="#b6c1ae";militaryCtx.fillRect(wx-.38,wy-1.1,.76,2.2);
- });});
+ // Stylized side-profile launcher truck. The raised deck is a visual game animation only.
+ militaryCtx.shadowColor="rgba(0,0,0,.72)";militaryCtx.shadowBlur=5;militaryCtx.shadowOffsetY=3;
+ militaryCtx.fillStyle="rgba(3,8,10,.5)";militaryCtx.beginPath();militaryCtx.ellipse(0,9,34,13,0,0,Math.PI*2);militaryCtx.fill();
+ var armor=militaryCtx.createLinearGradient(0,-8,0,15);armor.addColorStop(0,"#a4b096");armor.addColorStop(.38,"#596e50");armor.addColorStop(1,"#1b3028");
+ // Six large visible wheels, hubs and sidewall rings.
+ [-22,-10,5,19].forEach(function(wx){militaryCtx.fillStyle="#101719";militaryCtx.beginPath();militaryCtx.arc(wx,10,5.1,0,Math.PI*2);militaryCtx.fill();militaryCtx.strokeStyle="#657267";militaryCtx.lineWidth=1;militaryCtx.stroke();militaryCtx.fillStyle="#879484";militaryCtx.beginPath();militaryCtx.arc(wx,10,2.4,0,Math.PI*2);militaryCtx.fill();militaryCtx.fillStyle="#d0d8c6";militaryCtx.fillRect(wx-.55,8.5,1.1,3);}
  militaryCtx.shadowBlur=0;militaryCtx.shadowOffsetY=0;
- // Reinforced chassis and layered side armor.
- militaryCtx.fillStyle=armor;militaryCtx.strokeStyle="#d0d9c8";militaryCtx.lineWidth=1;
- militaryCtx.beginPath();militaryCtx.moveTo(-7.3,-22);militaryCtx.lineTo(7.3,-22);militaryCtx.lineTo(9.2,-17);militaryCtx.lineTo(9.2,18);militaryCtx.lineTo(6.5,22);militaryCtx.lineTo(-6.5,22);militaryCtx.lineTo(-9.2,18);militaryCtx.lineTo(-9.2,-17);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
- militaryCtx.fillStyle="rgba(13,28,23,.68)";militaryCtx.fillRect(-7.5,-4,1.15,19);militaryCtx.fillRect(6.35,-4,1.15,19);
- militaryCtx.strokeStyle="rgba(224,233,215,.55)";militaryCtx.lineWidth=.65;
- [-3,4,11,16].forEach(function(py){militaryCtx.beginPath();militaryCtx.moveTo(-7.1,py);militaryCtx.lineTo(-5.8,py);militaryCtx.moveTo(5.8,py);militaryCtx.lineTo(7.1,py);militaryCtx.stroke();});
- // Cab roof, armored windshield and side windows.
- var cab=militaryCtx.createLinearGradient(-7,0,7,0);cab.addColorStop(0,"#263e32");cab.addColorStop(.24,"#748a70");cab.addColorStop(.5,"#b2bca8");cab.addColorStop(.78,"#647d66");cab.addColorStop(1,"#233b30");
- militaryCtx.fillStyle=cab;militaryCtx.strokeStyle="#d5dfce";militaryCtx.lineWidth=.9;
- militaryCtx.beginPath();militaryCtx.moveTo(-7,-21);militaryCtx.lineTo(7,-21);militaryCtx.lineTo(7.4,-14);militaryCtx.lineTo(5.5,-8);militaryCtx.lineTo(-5.5,-8);militaryCtx.lineTo(-7.4,-14);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
- var glass=militaryCtx.createLinearGradient(-5,-19,5,-10);glass.addColorStop(0,"#172d37");glass.addColorStop(.42,"#4d7380");glass.addColorStop(.7,"#294b56");glass.addColorStop(1,"#142a34");
- militaryCtx.fillStyle=glass;militaryCtx.strokeStyle="#b5d1d1";militaryCtx.lineWidth=.65;
- militaryCtx.beginPath();militaryCtx.moveTo(-5.1,-18.5);militaryCtx.lineTo(5.1,-18.5);militaryCtx.lineTo(4.5,-12);militaryCtx.lineTo(-4.5,-12);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
- militaryCtx.strokeStyle="rgba(225,242,235,.62)";militaryCtx.beginPath();militaryCtx.moveTo(0,-18);militaryCtx.lineTo(0,-12.5);militaryCtx.stroke();
- militaryCtx.fillStyle="#c8d1b7";militaryCtx.fillRect(-7,-21,2.1,1.3);militaryCtx.fillRect(4.9,-21,2.1,1.3);
- militaryCtx.fillStyle="#d7a85f";militaryCtx.fillRect(-7.3,-22,2,1.1);militaryCtx.fillRect(5.3,-22,2,1.1);
- militaryCtx.fillStyle="#1a2924";militaryCtx.fillRect(-5.2,-7.2,10.4,1.6);
- // Mirrors and front bumper.
- militaryCtx.strokeStyle="#c2cdbd";militaryCtx.lineWidth=.8;militaryCtx.beginPath();militaryCtx.moveTo(-7,-16);militaryCtx.lineTo(-9.2,-15);militaryCtx.moveTo(7,-16);militaryCtx.lineTo(9.2,-15);militaryCtx.stroke();
- militaryCtx.fillStyle="#26332d";militaryCtx.fillRect(-6.5,-23,13,1.6);militaryCtx.fillStyle="#d9e0cf";militaryCtx.fillRect(-4.8,-23,.9,1.1);militaryCtx.fillRect(3.9,-23,.9,1.1);
- // Rear deck with a sealed, stylized launcher enclosure; no exposed functional hardware.
- var deck=militaryCtx.createLinearGradient(-8,0,8,0);deck.addColorStop(0,"#263a2d");deck.addColorStop(.5,"#788873");deck.addColorStop(1,"#26392e");
- militaryCtx.fillStyle=deck;militaryCtx.strokeStyle="#c2cebb";militaryCtx.lineWidth=.85;
- militaryCtx.beginPath();militaryCtx.moveTo(-7.2,-5.2);militaryCtx.lineTo(7.2,-5.2);militaryCtx.lineTo(7.2,17);militaryCtx.lineTo(4.8,20);militaryCtx.lineTo(-4.8,20);militaryCtx.lineTo(-7.2,17);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
- var pod=militaryCtx.createLinearGradient(-6,0,6,0);pod.addColorStop(0,"#1d3028");pod.addColorStop(.22,"#71846d");pod.addColorStop(.5,"#a4ae98");pod.addColorStop(.76,"#657a61");pod.addColorStop(1,"#1b3028");
- militaryCtx.fillStyle=pod;militaryCtx.strokeStyle="#d8e0d1";militaryCtx.lineWidth=.9;
- militaryCtx.beginPath();militaryCtx.moveTo(-5.6,-3.6);militaryCtx.lineTo(5.6,-3.6);militaryCtx.lineTo(5.6,14.7);militaryCtx.lineTo(3.8,17);militaryCtx.lineTo(-3.8,17);militaryCtx.lineTo(-5.6,14.7);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
- militaryCtx.fillStyle="rgba(17,34,26,.55)";militaryCtx.fillRect(-4.3,-1.7,8.6,13.7);
- militaryCtx.strokeStyle="rgba(225,236,218,.65)";militaryCtx.lineWidth=.65;militaryCtx.beginPath();militaryCtx.moveTo(-4.7,0);militaryCtx.lineTo(4.7,0);militaryCtx.moveTo(-4.7,12.7);militaryCtx.lineTo(4.7,12.7);militaryCtx.moveTo(-2.8,1.3);militaryCtx.lineTo(-2.8,11.5);militaryCtx.moveTo(2.8,1.3);militaryCtx.lineTo(2.8,11.5);militaryCtx.stroke();
- // Subtle panel seams, fasteners, service markings and restrained insignia.
- militaryCtx.fillStyle="rgba(225,235,216,.75)";[[-5.7,-2.5],[5.7,-2.5],[-5.7,15.2],[5.7,15.2]].forEach(function(pt){militaryCtx.beginPath();militaryCtx.arc(pt[0],pt[1],.48,0,Math.PI*2);militaryCtx.fill();});
- militaryCtx.fillStyle="#d5dfc7";militaryCtx.fillRect(-2.7,5.2,5.4,.75);militaryCtx.fillRect(-2.7,7,5.4,.55);
- militaryCtx.fillStyle="rgba(228,235,218,.72)";militaryCtx.font="bold 2.4px Arial";militaryCtx.textAlign="center";militaryCtx.fillText("DW",0,10.6);
- militaryCtx.fillStyle="rgba(226,237,221,"+glint+")";militaryCtx.fillRect(-6.3,18.7,2,1);militaryCtx.fillRect(4.3,18.7,2,1);
- militaryCtx.fillStyle="#6ed4df";militaryCtx.shadowColor="#69d9e8";militaryCtx.shadowBlur=2.5;militaryCtx.beginPath();militaryCtx.arc(0,-6.1,.65,0,Math.PI*2);militaryCtx.fill();
+ // Long armored chassis and visible side panels.
+ militaryCtx.fillStyle=armor;militaryCtx.strokeStyle="#c7d2bd";militaryCtx.lineWidth=1;
+ militaryCtx.beginPath();militaryCtx.moveTo(-31,-1);militaryCtx.lineTo(25,-1);militaryCtx.lineTo(29,4);militaryCtx.lineTo(28,10);militaryCtx.lineTo(-29,10);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#263b2d";militaryCtx.fillRect(-28,1,51,3);
+ militaryCtx.strokeStyle="rgba(224,235,216,.55)";militaryCtx.lineWidth=.7;
+ [-25,-16,-7,2,11,20].forEach(function(px){militaryCtx.beginPath();militaryCtx.moveTo(px,4);militaryCtx.lineTo(px+4,4);militaryCtx.stroke();});
+ // Cab at the front, with broad windshield and side window.
+ militaryCtx.fillStyle="#536b4e";militaryCtx.strokeStyle="#d1ddc8";militaryCtx.lineWidth=1;
+ militaryCtx.beginPath();militaryCtx.moveTo(15,-2);militaryCtx.lineTo(18,-12);militaryCtx.lineTo(28,-12);militaryCtx.lineTo(33,-5);militaryCtx.lineTo(33,5);militaryCtx.lineTo(16,5);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#24404a";militaryCtx.strokeStyle="#9bb9bc";
+ militaryCtx.beginPath();militaryCtx.moveTo(20,-10);militaryCtx.lineTo(27,-10);militaryCtx.lineTo(30,-5);militaryCtx.lineTo(19,-5);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#162a30";militaryCtx.fillRect(20,-3,10,5);
+ militaryCtx.fillStyle="#e0b56d";militaryCtx.fillRect(30,1,3,2);militaryCtx.fillStyle="#d9e3cf";militaryCtx.fillRect(32,5,3,1.5);
+ militaryCtx.strokeStyle="#b9c9b5";militaryCtx.beginPath();militaryCtx.moveTo(17,-4);militaryCtx.lineTo(13,-6);militaryCtx.stroke();
+ // Rear platform hinge and a clean, enclosed launcher deck that rises during preview.
+ militaryCtx.fillStyle="#26382c";militaryCtx.fillRect(-27,-5,38,5);militaryCtx.strokeStyle="#9eae99";militaryCtx.strokeRect(-27,-5,38,5);
+ militaryCtx.save();militaryCtx.translate(-13,-5);militaryCtx.rotate(angle);
+ militaryCtx.fillStyle="#344a37";militaryCtx.strokeStyle="#d1ddc7";militaryCtx.lineWidth=1;
+ militaryCtx.fillRect(-2,-4,34,8);militaryCtx.strokeRect(-2,-4,34,8);
+ var pod=militaryCtx.createLinearGradient(0,-5,0,5);pod.addColorStop(0,"#aab59d");pod.addColorStop(.45,"#60765b");pod.addColorStop(1,"#263b2e");
+ militaryCtx.fillStyle=pod;militaryCtx.strokeStyle="#d6e0d0";
+ militaryCtx.beginPath();militaryCtx.moveTo(0,-5);militaryCtx.lineTo(29,-5);militaryCtx.lineTo(33,-2);militaryCtx.lineTo(33,2);militaryCtx.lineTo(29,5);militaryCtx.lineTo(0,5);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="rgba(20,37,28,.62)";militaryCtx.fillRect(5,-2.5,23,5);
+ militaryCtx.strokeStyle="rgba(229,238,220,.65)";militaryCtx.beginPath();militaryCtx.moveTo(7,-3);militaryCtx.lineTo(7,3);militaryCtx.moveTo(25,-3);militaryCtx.lineTo(25,3);militaryCtx.stroke();
+ militaryCtx.fillStyle="#6ed4df";militaryCtx.shadowColor="#69d9e8";militaryCtx.shadowBlur=2.5;militaryCtx.fillRect(27,-1,2,2);
+ militaryCtx.restore();
+ // Small amber marker and fictional DW side insignia.
+ militaryCtx.shadowBlur=0;militaryCtx.fillStyle="#d7a85f";militaryCtx.fillRect(-29,-1,2,2);
+ militaryCtx.fillStyle="rgba(232,239,220,.85)";militaryCtx.font="bold 3.2px Arial";militaryCtx.textAlign="center";militaryCtx.fillText("DW",1,8);
+ militaryCtx.fillStyle="rgba(226,237,221,"+glint+")";militaryCtx.fillRect(-26,6,2,1);militaryCtx.fillRect(25,6,2,1);
  militaryCtx.restore();
 }
 function drawMilitarySprite(marker,time){
@@ -530,7 +514,7 @@ function drawMilitarySprite(marker,time){
  if(type==="fighter"||type==="bomber"||type==="transport")x+=Math.sin(phase*.7)*1.15;
  if(type==="helicopter")y+=bob;
  var scale=type==="carrier"||type==="battleship"?.58:type==="tank"?Math.min(1.8,1+Math.log(Math.max(1,zoom))*.12):1;
- militaryCtx.save();militaryCtx.translate(x,y+bob);if(type==="launcher")militaryCtx.rotate(Math.sin(phase*.42)*.025);militaryCtx.scale(scale,scale);
+ militaryCtx.save();militaryCtx.translate(x,y+bob);if(type==="launcher")militaryCtx.rotate(0);militaryCtx.scale(scale,scale);
  militaryCtx.lineJoin="round";militaryCtx.lineCap="round";militaryCtx.lineWidth=1;
  militaryCtx.shadowColor="rgba(0,0,0,.7)";militaryCtx.shadowBlur=4;militaryCtx.shadowOffsetY=2;
  var body="#9eb4bf",edge="#e0edf1",dark="#263b49",accent="#55c9e8";
@@ -554,7 +538,7 @@ function drawMilitarySprite(marker,time){
  }else if(type==="battleship"||type==="carrier"){
   drawNavalShipGameSprite(0,0,-Math.PI/2,type,1);
  }else if(type==="launcher"){
-  drawLauncherTruckGameSprite(phase);
+  drawLauncherTruckGameSprite(phase,marker.launcherLift||0);
  }else if(type==="airfield"){
   militaryCtx.save();militaryCtx.rotate(-.18);rect(-3,-11,6,22,"#344b58",edge);militaryCtx.setLineDash([2,2]);militaryCtx.strokeStyle="#f3d88e";militaryCtx.beginPath();militaryCtx.moveTo(0,-9);militaryCtx.lineTo(0,9);militaryCtx.stroke();militaryCtx.restore();circle(0,0,2,accent);
  }else if(type==="naval-base"){
@@ -580,7 +564,7 @@ function drawMilitaryOverlay(){
  var markers=collectMilitaryMarkers(),time=Date.now();
  for(var i=0;i<markers.length;i++)drawMilitarySprite(markers[i],time);
  if(tankVisualPreview){if(time-tankVisualPreview.start<tankVisualPreview.duration){drawMilitarySprite({type:"tank",x:tankVisualPreview.x,y:tankVisualPreview.y,count:0,seed:0},time);}else{tankVisualPreview=null;}}
- if(launcherVisualPreview){if(time-launcherVisualPreview.start<launcherVisualPreview.duration){drawMilitarySprite({type:"launcher",x:launcherVisualPreview.x,y:launcherVisualPreview.y,count:0,seed:0},time);}else{launcherVisualPreview=null;}}
+ if(launcherVisualPreview){var launcherElapsed=time-launcherVisualPreview.start,launcherLift=Math.max(0,Math.min(1,launcherElapsed/1050));launcherLift=launcherLift<1?launcherLift*launcherLift*(3-2*launcherLift):1;if(launcherElapsed<launcherVisualPreview.duration){drawMilitarySprite({type:"launcher",x:launcherVisualPreview.x,y:launcherVisualPreview.y,count:0,seed:0,launcherLift:launcherLift},time);if(launcherElapsed>1250&&!launcherVisualPreview.missileStarted){launcherVisualPreview.missileStarted=true;var ltx=mapBox.x+mapBox.w*.68,lty=mapBox.y+mapBox.h*.36;addBattlefieldEffect("missile",launcherVisualPreview.x+24,launcherVisualPreview.y-13,ltx,lty,2600);}}else{launcherVisualPreview=null;}}
  drawBattlefieldEffects(time);
  if(markers.length||battlefieldEffects.length||tankVisualPreview||launcherVisualPreview){
   if(!militaryAnimationFrame)militaryAnimationFrame=requestAnimationFrame(function tick(){militaryAnimationFrame=null;drawMilitaryOverlay();});
