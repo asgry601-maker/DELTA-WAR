@@ -22,13 +22,13 @@ function create(canvas){
  var fillLight=new THREE.DirectionalLight(0x8db7ce,.42);
  fillLight.position.set(110,80,100);scene.add(fillLight);
  var mats={
-  armor:new THREE.MeshStandardMaterial({color:0x34483a,metalness:.72,roughness:.48}),
-  armorLight:new THREE.MeshStandardMaterial({color:0x52654d,metalness:.66,roughness:.43}),
-  armorDark:new THREE.MeshStandardMaterial({color:0x1b2b24,metalness:.58,roughness:.62}),
-  steel:new THREE.MeshStandardMaterial({color:0x89969a,metalness:.86,roughness:.32}),
-  steelDark:new THREE.MeshStandardMaterial({color:0x39464a,metalness:.82,roughness:.42}),
+  armor:new THREE.MeshStandardMaterial({color:0x34483a,metalness:.38,roughness:.52}),
+  armorLight:new THREE.MeshStandardMaterial({color:0x52654d,metalness:.34,roughness:.46}),
+  armorDark:new THREE.MeshStandardMaterial({color:0x1b2b24,metalness:.3,roughness:.62}),
+  steel:new THREE.MeshStandardMaterial({color:0x89969a,metalness:.58,roughness:.36}),
+  steelDark:new THREE.MeshStandardMaterial({color:0x39464a,metalness:.5,roughness:.42}),
   rubber:new THREE.MeshStandardMaterial({color:0x101719,metalness:.08,roughness:.92}),
-  missile:new THREE.MeshStandardMaterial({color:0xc2c9c1,metalness:.76,roughness:.34}),
+  missile:new THREE.MeshStandardMaterial({color:0xc2c9c1,metalness:.54,roughness:.38}),
   missileDark:new THREE.MeshStandardMaterial({color:0x65736d,metalness:.7,roughness:.42}),
   glass:new THREE.MeshStandardMaterial({color:0x28616a,metalness:.48,roughness:.25,emissive:0x092a30,emissiveIntensity:.35}),
   lamp:new THREE.MeshStandardMaterial({color:0x55d6e8,emissive:0x168fa8,emissiveIntensity:.85,metalness:.2,roughness:.3}),
@@ -53,7 +53,7 @@ function create(canvas){
   return mesh(parent,geo,mat,x,y,z,r,h,r,Math.PI/2,0,0);
  }
  function bolt(parent,x,y,z,r,mat){return mesh(parent,sphereGeo,mat,x,y,z,r,r,r,0,0,0);}
- function torus(parent,x,y,z,r,t,mat){return mesh(parent,torusGeo,mat,x,y,z,r,t,t,0,0,0);}
+ function torus(parent,x,y,z,r,t,mat){return mesh(parent,torusGeo,mat,x,y,z,r,r,1,0,0,0);}
  function makeInstallation(){
   var root=new THREE.Group();scene.add(root);
   var shadow=mesh(root,shadowGeo,mats.shadow,0,0,.15,39,29,1,0,0,0);
