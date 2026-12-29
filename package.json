@@ -35,7 +35,8 @@
       "package.json",
       "src/**/*",
       "data/**/*",
-      "node_modules/flag-icons/**"
+      "node_modules/flag-icons/**",
+      "node_modules/three/**"
     ],
     "win": {
       "target": [
@@ -58,6 +59,7 @@
     }
   },
   "dependencies": {
-    "flag-icons": "7.2.3"
+    "flag-icons": "7.2.3",
+    "three": "0.128.0"
   }
 }
