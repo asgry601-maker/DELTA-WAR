@@ -517,39 +517,69 @@ function drawLauncherTruckGameSprite(phase,lift){
  militaryCtx.restore();
 }
 function drawAirDefenseGameSprite(phase,launchCount){
- var radarAngle=phase*1.35;
+ var radarAngle=phase*2.15,missileSlots=[[-11,-10],[1,-10],[-11,1],[1,1]];
  militaryCtx.save();militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
- // Fixed, non-vehicular side-view platform: no wheels, cab or truck chassis.
- militaryCtx.shadowColor="rgba(0,0,0,.7)";militaryCtx.shadowBlur=4;militaryCtx.shadowOffsetY=2;
- var base=militaryCtx.createLinearGradient(0,-7,0,11);base.addColorStop(0,"#9aa98b");base.addColorStop(.42,"#586d50");base.addColorStop(1,"#1d3028");
- militaryCtx.fillStyle=base;militaryCtx.strokeStyle="#c6d1b8";militaryCtx.lineWidth=.9;
- militaryCtx.beginPath();militaryCtx.moveTo(-25,7);militaryCtx.lineTo(-22,2);militaryCtx.lineTo(20,2);militaryCtx.lineTo(25,7);militaryCtx.lineTo(23,10);militaryCtx.lineTo(-23,10);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
- militaryCtx.shadowBlur=0;militaryCtx.fillStyle="#263b30";militaryCtx.fillRect(-18,3,36,3);
- // Four compact launch tubes are shown as a clean side-profile row.
- for(var i=0;i<4;i++){
-  var tx=-15+i*9,launched=i<launchCount;
-  militaryCtx.save();militaryCtx.translate(tx,-1);militaryCtx.rotate(-.42);
-  militaryCtx.fillStyle=launched?"#293832":"#34483a";militaryCtx.strokeStyle="#b6c4ac";militaryCtx.lineWidth=.8;
-  militaryCtx.fillRect(-2.2,-11,4.4,12);militaryCtx.strokeRect(-2.2,-11,4.4,12);
-  militaryCtx.fillStyle="#17251f";militaryCtx.fillRect(-1.35,-12,2.7,2);
-  if(!launched){militaryCtx.fillStyle="#82917b";militaryCtx.fillRect(-1.1,-9,2.2,7);}
+ // Ground-anchored armored installation: layered foundation, no vehicle chassis.
+ militaryCtx.shadowColor="rgba(0,0,0,.62)";militaryCtx.shadowBlur=5;militaryCtx.shadowOffsetY=3;
+ var foundation=militaryCtx.createLinearGradient(0,12,0,23);
+ foundation.addColorStop(0,"#657568");foundation.addColorStop(.35,"#34483c");foundation.addColorStop(1,"#17271f");
+ militaryCtx.fillStyle=foundation;militaryCtx.strokeStyle="#9aa99a";militaryCtx.lineWidth=1;
+ militaryCtx.beginPath();militaryCtx.moveTo(-29,17);militaryCtx.lineTo(-25,12);militaryCtx.lineTo(23,12);militaryCtx.lineTo(29,17);militaryCtx.lineTo(27,22);militaryCtx.lineTo(-27,22);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.shadowBlur=0;militaryCtx.fillStyle="#182820";militaryCtx.fillRect(-24,18,48,2);
+ // Reinforced fixed pedestal and armored launcher housing.
+ var housing=militaryCtx.createLinearGradient(-22,-7,22,12);
+ housing.addColorStop(0,"#82917d");housing.addColorStop(.22,"#52684f");housing.addColorStop(.58,"#344b3b");housing.addColorStop(1,"#1d3028");
+ militaryCtx.fillStyle=housing;militaryCtx.strokeStyle="#a9b5a2";militaryCtx.lineWidth=1;
+ militaryCtx.beginPath();militaryCtx.moveTo(-23,12);militaryCtx.lineTo(-21,-3);militaryCtx.lineTo(-16,-9);militaryCtx.lineTo(16,-9);militaryCtx.lineTo(22,-3);militaryCtx.lineTo(24,12);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#26392f";militaryCtx.fillRect(-18,8,36,3);
+ militaryCtx.strokeStyle="rgba(196,209,187,.55)";militaryCtx.lineWidth=.65;
+ for(var rib=-16;rib<=16;rib+=8){militaryCtx.beginPath();militaryCtx.moveTo(rib,5);militaryCtx.lineTo(rib+1,-4);militaryCtx.stroke();}
+ // Four distinct missile canisters, deliberately arranged as two upper and two lower.
+ for(var mi=0;mi<4;mi++){
+  var mx=missileSlots[mi][0],my=missileSlots[mi][1],spent=mi<launchCount;
+  militaryCtx.save();militaryCtx.translate(mx,my);
+  militaryCtx.fillStyle="#17251e";militaryCtx.strokeStyle="#b6c1ae";militaryCtx.lineWidth=.8;
+  militaryCtx.beginPath();militaryCtx.roundRect(-4.1,-6.2,8.2,14.4,1.5);militaryCtx.fill();militaryCtx.stroke();
+  if(!spent){
+   var tube=militaryCtx.createLinearGradient(-3,0,3,0);tube.addColorStop(0,"#25382d");tube.addColorStop(.45,"#a0aa91");tube.addColorStop(1,"#34483a");
+   militaryCtx.fillStyle=tube;militaryCtx.fillRect(-2.9,-5.2,5.8,12.4);
+   militaryCtx.fillStyle="#c4cbb8";militaryCtx.fillRect(-2.5,-5.5,5,1.2);
+   militaryCtx.fillStyle="#1a2921";militaryCtx.fillRect(-2.2,5.8,4.4,1);
+   militaryCtx.fillStyle="rgba(223,230,212,.45)";militaryCtx.fillRect(-1.9,-3.8,.7,7.5);
+  }else{militaryCtx.fillStyle="#26332b";militaryCtx.fillRect(-2.8,-4.8,5.6,11.4);}
+  militaryCtx.fillStyle="#d0a45f";militaryCtx.fillRect(-3.2,-6.7,6.4,1);
   militaryCtx.restore();
  }
- // Side-mounted rotating radar dish and compact mast.
- militaryCtx.strokeStyle="#aebda4";militaryCtx.lineWidth=1.5;militaryCtx.beginPath();militaryCtx.moveTo(20,2);militaryCtx.lineTo(20,-12);militaryCtx.stroke();
- militaryCtx.save();militaryCtx.translate(20,-13);militaryCtx.rotate(radarAngle);
- militaryCtx.strokeStyle="#d3dfc7";militaryCtx.lineWidth=1.5;militaryCtx.beginPath();militaryCtx.moveTo(-7,0);militaryCtx.quadraticCurveTo(0,-5,7,0);militaryCtx.stroke();
- militaryCtx.strokeStyle="#70d7e8";militaryCtx.lineWidth=1;militaryCtx.beginPath();militaryCtx.moveTo(0,0);militaryCtx.lineTo(0,-7);militaryCtx.stroke();
- militaryCtx.fillStyle="#a8b99b";militaryCtx.beginPath();militaryCtx.arc(0,0,1.8,0,Math.PI*2);militaryCtx.fill();militaryCtx.restore();
- militaryCtx.fillStyle="#d7a85f";militaryCtx.fillRect(-21,5,2,1.5);militaryCtx.fillRect(22,5,2,1.5);
- militaryCtx.fillStyle="rgba(232,239,220,.82)";militaryCtx.font="bold 3px Arial";militaryCtx.textAlign="center";militaryCtx.fillText("DW",0,8.5);
+ // Bolted side plates, access panels and restrained status lamps.
+ militaryCtx.strokeStyle="rgba(202,214,195,.72)";militaryCtx.lineWidth=.65;
+ militaryCtx.strokeRect(-20,2,6,5);militaryCtx.strokeRect(14,2,6,5);
+ for(var bi=0;bi<6;bi++){militaryCtx.fillStyle="#c0c8b7";militaryCtx.beginPath();militaryCtx.arc(-19+bi*7.5,14,.55,0,Math.PI*2);militaryCtx.fill();}
+ militaryCtx.fillStyle="#e0b65f";militaryCtx.fillRect(-22,9,2,1.4);militaryCtx.fillStyle="#72c9d0";militaryCtx.fillRect(20,9,2,1.4);
+ // Independent radar pedestal beside the launcher; only its antenna assembly rotates.
+ militaryCtx.save();militaryCtx.translate(39,7);
+ militaryCtx.shadowColor="rgba(0,0,0,.45)";militaryCtx.shadowBlur=2;
+ militaryCtx.fillStyle="#26392f";militaryCtx.strokeStyle="#a8b5a1";militaryCtx.lineWidth=.8;
+ militaryCtx.beginPath();militaryCtx.moveTo(-7,15);militaryCtx.lineTo(-5,9);militaryCtx.lineTo(5,9);militaryCtx.lineTo(7,15);militaryCtx.closePath();militaryCtx.fill();militaryCtx.stroke();
+ militaryCtx.fillStyle="#53664e";militaryCtx.fillRect(-2.2,-4,4.4,14);
+ militaryCtx.strokeStyle="#bac6b2";militaryCtx.lineWidth=1.1;militaryCtx.beginPath();militaryCtx.moveTo(0,0);militaryCtx.lineTo(0,-11);militaryCtx.stroke();
+ militaryCtx.translate(0,-12);militaryCtx.rotate(radarAngle);
+ // Distinct asymmetrical rotating cross-arm and directional radar face make rotation unmistakable.
+ militaryCtx.strokeStyle="#d4dfca";militaryCtx.lineWidth=2.1;militaryCtx.beginPath();militaryCtx.moveTo(-9,0);militaryCtx.lineTo(9,0);militaryCtx.stroke();
+ militaryCtx.fillStyle="#8fa18a";militaryCtx.fillRect(-10,-2.2,5,4.4);
+ militaryCtx.fillStyle="#b8c6ad";militaryCtx.beginPath();militaryCtx.moveTo(5,-4);militaryCtx.lineTo(12,-2);militaryCtx.lineTo(12,2);militaryCtx.lineTo(5,4);militaryCtx.closePath();militaryCtx.fill();militaryCtx.strokeStyle="#dce8d2";militaryCtx.stroke();
+ militaryCtx.fillStyle="rgba(82,210,226,.24)";militaryCtx.beginPath();militaryCtx.moveTo(12,-2);militaryCtx.lineTo(23,-7);militaryCtx.lineTo(23,7);militaryCtx.closePath();militaryCtx.fill();
+ militaryCtx.restore();
+ // Faint scanning sweep and pulse are independent of the launcher body.
+ militaryCtx.save();militaryCtx.translate(39,-5);militaryCtx.rotate(radarAngle*.42);
+ militaryCtx.strokeStyle="rgba(87,211,225,.35)";militaryCtx.lineWidth=.7;militaryCtx.beginPath();militaryCtx.arc(0,0,16,-.48,.48);militaryCtx.stroke();
+ militaryCtx.restore();
  militaryCtx.restore();
 }
 function drawMilitarySprite(marker,time){
  var x=marker.x,y=marker.y,phase=time*.0015+(marker.seed||0),bob=Math.sin(phase)*.7,type=marker.type;
  if(type==="fighter"||type==="bomber"||type==="transport")x+=Math.sin(phase*.7)*1.15;
  if(type==="helicopter")y+=bob;
- var scale=type==="carrier"||type==="battleship"?.58:type==="tank"?Math.min(1.8,1+Math.log(Math.max(1,zoom))*.12):1;
+ var scale=type==="carrier"||type==="battleship"?.58:type==="tank"?Math.min(1.8,1+Math.log(Math.max(1,zoom))*.12):type==="air-defense"?Math.min(1.85,1.25+Math.log(Math.max(1,zoom))*.1):1;
  militaryCtx.save();militaryCtx.translate(x,y+bob);if(type==="launcher")militaryCtx.rotate(0);militaryCtx.scale(scale,scale);
  militaryCtx.lineJoin="round";militaryCtx.lineCap="round";militaryCtx.lineWidth=1;
  militaryCtx.shadowColor="rgba(0,0,0,.7)";militaryCtx.shadowBlur=4;militaryCtx.shadowOffsetY=2;
