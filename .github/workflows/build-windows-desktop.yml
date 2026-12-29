@@ -72,6 +72,9 @@ jobs:
       - name: Test autonomous military AI
         run: npm run test:military-ai
 
+      - name: Test Apache-inspired helicopter visuals
+        run: npm run test:helicopter-visual
+
       - name: Test intelligence operations and daily limits
         run: npm run test:intelligence
 

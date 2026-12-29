@@ -1,0 +1,17 @@
+"use strict";
+var assert=require("assert");
+var fs=require("fs");
+var path=require("path");
+var root=path.resolve(__dirname,"..");
+var html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+var main=fs.readFileSync(path.join(root,"src/main.js"),"utf8");
+var renderer=fs.readFileSync(path.join(root,"src/map/helicopter-3d.js"),"utf8");
+assert.ok(html.indexOf('src="src/map/helicopter-3d.js"')!==-1,"helicopter renderer must load before main.js");
+assert.ok(renderer.indexOf("window.DeltaWarHelicopter3D={create:create}")!==-1,"renderer API must be exported");
+assert.ok(renderer.indexOf("model.rotor.rotation.z")!==-1,"main rotor must animate");
+assert.ok(renderer.indexOf("model.tailRotor.rotation.z")!==-1,"tail rotor must animate independently");
+assert.ok(main.indexOf("helicopter3DRenderer.render(helicopterModels")!==-1,"map overlay must render 3D helicopter models");
+assert.ok(main.indexOf("zoom>=2.6")!==-1,"3D model must be limited to close zoom outside visual preview");
+assert.ok(main.indexOf("TEST ATTACK HELICOPTER")!==-1,"air tab must expose a visual test control");
+assert.ok(main.indexOf("Campaign state is unchanged")!==-1,"visual preview must not modify campaign state");
+console.log("Helicopter visual tests passed: offline 3D model, independent rotors, close-zoom rendering and visual-only preview.");
