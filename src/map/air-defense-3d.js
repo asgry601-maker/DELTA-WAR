@@ -77,23 +77,28 @@ function create(canvas){
   box(root,-5,0,9.2,39,28,4.2,mats.armorDark);
   box(root,-5,0,11.5,35,25,1.2,mats.armorLight);
   for(var rib=0;rib<5;rib++)box(root,-21+rib*8,-11,12.5,1.3,1.2,2.2,mats.steelDark);
-  // Four independent missile canisters in a precise two-by-two arrangement.
-  var missileParts=[];
+  // Four exposed missiles on individual open cradles (no tubes or canisters).
+  // Their familiar silver body, pointed nose and compact tail fins are retained.
+  var missileParts=[],missileFlights=[];
+  var missileTilt=Math.PI/2-.38;
   for(var row=0;row<2;row++)for(var col=0;col<2;col++){
-   var x=-15+col*19,y=-7+row*14;
-   box(root,x,y,13.2,11.8,11.8,2.2,mats.armorDark);
-   cylinder(root,x,y,22.2,4.65,17.2,mats.steelDark);
-   cylinder(root,x,y,22.5,4.05,16.5,mats.armor);
-   torus(root,x,y,30.9,4.2,.48,mats.steel);
-   cylinder(root,x,y,31.0,3.35,.35,mats.rubber);
-   // Visible missile body and pointed nose above the canister rim.
-   var missile=new THREE.Group();root.add(missile);
-   cylinder(missile,0,0,34.4,2.05,9.4,mats.missile);
-   mesh(missile,coneGeo,mats.steel,0,0,40.2,2.05,3.6,2.05,Math.PI/2,0,0);
-   box(missile,-2.25,0,32.2,1.5,1.1,2.1,mats.missileDark);
-   box(missile,2.25,0,32.2,1.5,1.1,2.1,mats.missileDark);
-   box(missile,0,-2.2,32.2,1.1,1.5,2.1,mats.missileDark);
-   box(missile,0,2.2,32.2,1.1,1.5,2.1,mats.missileDark);
+   var x=-14+col*18,y=-7+row*14;
+   var mount=new THREE.Group();mount.position.set(x,y,13.4);mount.rotation.x=missileTilt;root.add(mount);
+   box(mount,0,0,1.0,8.2,7.2,1.8,mats.armorDark);
+   box(mount,-2.15,0,2.2,1.15,1.25,3.2,mats.steelDark);
+   box(mount,2.15,0,2.2,1.15,1.25,3.2,mats.steelDark);
+   box(mount,-2.15,0,4.1,.72,1.45,5.4,mats.armorLight);
+   box(mount,2.15,0,4.1,.72,1.45,5.4,mats.armorLight);
+   box(mount,0,0,2.0,5.2,1.4,1.0,mats.steel);
+   for(var boltSide=-1;boltSide<=1;boltSide+=2)bolt(mount,boltSide*3.35,0,1.8,.34,mats.steel);
+   var missile=new THREE.Group();missile.position.set(x,y,13.7);missile.rotation.x=missileTilt;root.add(missile);
+   cylinder(missile,0,0,5.2,1.12,8.8,mats.missile,16);
+   mesh(missile,coneGeo,mats.steel,0,0,10.8,1.12,2.3,1.12,Math.PI/2,0,0);
+   cylinder(missile,0,0,.8,.82,1.3,mats.missileDark,12);
+   box(missile,-1.35,0,1.5,1.15,.42,1.7,mats.missileDark);
+   box(missile,1.35,0,1.5,1.15,.42,1.7,mats.missileDark);
+   box(missile,0,-1.35,1.5,.42,1.15,1.7,mats.missileDark);
+   box(missile,0,1.35,1.5,.42,1.15,1.7,mats.missileDark);
    missileParts.push(missile);
   }
   // Side access panels, hinges, handles and status indicators.
@@ -122,7 +127,7 @@ function create(canvas){
   // Small warning beacons remain fixed to the radar base.
   bolt(root,radarX-7,radarY-7,6,.8,mats.amber);
   bolt(root,radarX+7,radarY+7,6,.8,mats.lamp);
-  return {root:root,radar:rotating,missiles:missileParts,shadow:shadow};
+  return {root:root,radar:rotating,missiles:missileParts,missileFlights:missileFlights,spent:0,shadow:shadow};
  }
  function getModel(item,index){
   var key=item.seed===undefined?"preview":String(item.seed);
@@ -147,7 +152,21 @@ function create(canvas){
    model.root.scale.set(s,s,s);
    model.radar.rotation.z=(time||0)*.00115;
    var spent=Math.max(0,Math.min(4,Math.floor(item.launchCount||0)));
+   if(spent>model.spent){
+    for(var fired=model.spent;fired<spent;fired++){
+     var flight=model.missiles[fired].clone(true),origin=model.missiles[fired].position.clone();
+     flight.position.copy(origin);flight.visible=true;model.root.add(flight);
+     model.missileFlights.push({object:flight,origin:origin,start:time||0,duration:950});
+    }
+   }
+   model.spent=spent;
    for(var m=0;m<model.missiles.length;m++)model.missiles[m].visible=m>=spent;
+   for(var fi=model.missileFlights.length-1;fi>=0;fi--){
+    var flightState=model.missileFlights[fi],progress=Math.max(0,Math.min(1,((time||0)-flightState.start)/flightState.duration));
+    flightState.object.position.set(flightState.origin.x,flightState.origin.y-progress*31,flightState.origin.z+progress*13);
+    flightState.object.visible=progress<1;
+    if(progress>=1){model.root.remove(flightState.object);model.missileFlights.splice(fi,1);}
+   }
   }
   for(var key in cache){if(Object.prototype.hasOwnProperty.call(cache,key)){var active=false;for(var j=0;j<items.length;j++)if((items[j].seed===undefined?"preview":String(items[j].seed))===key){active=true;break;}cache[key].root.visible=active;}}
   renderer.render(scene,camera);
