@@ -63,11 +63,11 @@ function drawFighterJetGameSprite(x,y,angle,alpha,thrust){
  militaryCtx.fillStyle="#d7e7ec";militaryCtx.beginPath();militaryCtx.moveTo(-13,-2.1);militaryCtx.lineTo(-19,-4.2);militaryCtx.lineTo(-17,-1.4);militaryCtx.closePath();militaryCtx.fill();militaryCtx.beginPath();militaryCtx.moveTo(-13,2.1);militaryCtx.lineTo(-19,4.2);militaryCtx.lineTo(-17,1.4);militaryCtx.closePath();militaryCtx.fill();
  militaryCtx.restore();
 }
-function drawMissileGameSprite(x,y,angle,alpha,scale){
+function drawMissileGameSprite(x,y,angle,alpha,scale,withExhaust){
  militaryCtx.save();militaryCtx.translate(x,y);militaryCtx.rotate(angle);militaryCtx.scale(scale||1,scale||1);militaryCtx.globalAlpha=alpha;
- militaryCtx.shadowColor="rgba(255,132,52,.8)";militaryCtx.shadowBlur=7;
+ if(withExhaust!==false){militaryCtx.shadowColor="rgba(255,132,52,.8)";militaryCtx.shadowBlur=7;
  var flame=militaryCtx.createLinearGradient(-19,0,-29,0);flame.addColorStop(0,"rgba(255,239,177,.95)");flame.addColorStop(.45,"rgba(255,139,55,.8)");flame.addColorStop(1,"rgba(255,82,28,0)");
- militaryCtx.fillStyle=flame;militaryCtx.beginPath();militaryCtx.moveTo(-17,-2);militaryCtx.lineTo(-29,0);militaryCtx.lineTo(-17,2);militaryCtx.closePath();militaryCtx.fill();
+ militaryCtx.fillStyle=flame;militaryCtx.beginPath();militaryCtx.moveTo(-17,-2);militaryCtx.lineTo(-29,0);militaryCtx.lineTo(-17,2);militaryCtx.closePath();militaryCtx.fill();}
  militaryCtx.shadowBlur=2;militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
  var shell=militaryCtx.createLinearGradient(0,-5,0,5);shell.addColorStop(0,"#e0e8e8");shell.addColorStop(.32,"#83959a");shell.addColorStop(.68,"#45565d");shell.addColorStop(1,"#1d3039");
  militaryCtx.fillStyle="#263942";militaryCtx.strokeStyle="#d3e0df";militaryCtx.lineWidth=.8;
@@ -81,6 +81,7 @@ function drawMissileGameSprite(x,y,angle,alpha,scale){
  militaryCtx.fillStyle="#ffcc78";militaryCtx.beginPath();militaryCtx.arc(-16,0,1.15,0,Math.PI*2);militaryCtx.fill();
  militaryCtx.restore();
 }
+window.DeltaWarMissileSpriteCanvas=function(withExhaust){var spriteCanvas=document.createElement("canvas");spriteCanvas.width=64;spriteCanvas.height=32;var previousContext=militaryCtx;militaryCtx=spriteCanvas.getContext("2d");try{drawMissileGameSprite(32,16,0,1,1,withExhaust!==false);}finally{militaryCtx=previousContext;}return spriteCanvas;};
 function drawNavalShipGameSprite(x,y,angle,type,scale){
  militaryCtx.save();militaryCtx.translate(x,y);militaryCtx.rotate(angle);militaryCtx.scale(scale||1,scale||1);
  militaryCtx.lineJoin="round";militaryCtx.lineCap="round";
@@ -635,7 +636,7 @@ function drawMilitaryOverlay(){
  for(var i=0;i<markers.length;i++){if(markers[i].type==="air-defense")airDefenseModels.push({x:markers[i].x,y:markers[i].y,scale:Math.min(1.85,1.25+Math.log(Math.max(1,zoom))*.1),phase:time*.0015+(markers[i].seed||0),launchCount:markers[i].defenseLaunchCount||0});else drawMilitarySprite(markers[i],time);}
  if(tankVisualPreview){if(time-tankVisualPreview.start<tankVisualPreview.duration){drawMilitarySprite({type:"tank",x:tankVisualPreview.x,y:tankVisualPreview.y,count:0,seed:0},time);}else{tankVisualPreview=null;}}
  if(launcherVisualPreview){var launcherElapsed=time-launcherVisualPreview.start,launcherLift=Math.max(0,Math.min(1,launcherElapsed/1050));launcherLift=launcherLift<1?launcherLift*launcherLift*(3-2*launcherLift):1;if(launcherElapsed<launcherVisualPreview.duration){drawMilitarySprite({type:"launcher",x:launcherVisualPreview.x,y:launcherVisualPreview.y,count:0,seed:0,launcherLift:launcherLift},time);if(launcherElapsed>1250&&!launcherVisualPreview.missileStarted){launcherVisualPreview.missileStarted=true;var ltx=mapBox.x+mapBox.w*.68,lty=mapBox.y+mapBox.h*.36;addBattlefieldEffect("missile",launcherVisualPreview.x+24,launcherVisualPreview.y-13,ltx,lty,2600);}}else{launcherVisualPreview=null;}}
- if(airDefenseVisualPreview){var defenseElapsed=time-airDefenseVisualPreview.start,launchCount=defenseElapsed<350?0:Math.min(4,Math.floor((defenseElapsed-350)/850)+1);if(defenseElapsed<6200){airDefenseModels.push({x:airDefenseVisualPreview.x,y:airDefenseVisualPreview.y,scale:Math.min(1.85,1.25+Math.log(Math.max(1,zoom))*.1),phase:time*.00215,launchCount:Math.max(0,Math.min(4,launchCount))});for(var di=0;di<4;di++){var dt=defenseElapsed-(350+di*850);if(dt>=0&&dt<1250){var dp=Math.min(1,dt/1250),dx=airDefenseVisualPreview.x-15+di*9,dy=airDefenseVisualPreview.y-8-dp*38;militaryCtx.save();militaryCtx.globalAlpha=1-dp*.45;militaryCtx.strokeStyle="rgba(255,173,79,.72)";militaryCtx.lineWidth=1.5;militaryCtx.beginPath();militaryCtx.moveTo(dx,dy+5);militaryCtx.lineTo(dx,dy+12);militaryCtx.stroke();militaryCtx.fillStyle="#d7e2dc";militaryCtx.fillRect(dx-1.3,dy-4,2.6,8);militaryCtx.fillStyle="#ffb45c";militaryCtx.fillRect(dx-.8,dy+3,1.6,3);militaryCtx.restore();}}}else{airDefenseVisualPreview=null;}}
+ if(airDefenseVisualPreview){var defenseElapsed=time-airDefenseVisualPreview.start,launchCount=defenseElapsed<350?0:Math.min(4,Math.floor((defenseElapsed-350)/850)+1);if(defenseElapsed<6200){airDefenseModels.push({x:airDefenseVisualPreview.x,y:airDefenseVisualPreview.y,scale:Math.min(1.85,1.25+Math.log(Math.max(1,zoom))*.1),phase:time*.00215,launchCount:Math.max(0,Math.min(4,launchCount))});}else{airDefenseVisualPreview=null;}}
  if(airDefense3DRenderer)airDefense3DRenderer.render(airDefenseModels,w,h,time);else{for(var ai=0;ai<airDefenseModels.length;ai++){militaryCtx.save();militaryCtx.translate(airDefenseModels[ai].x,airDefenseModels[ai].y);militaryCtx.scale(airDefenseModels[ai].scale,airDefenseModels[ai].scale);drawAirDefenseGameSprite(time*.0015,airDefenseModels[ai].launchCount);militaryCtx.restore();}}
  drawBattlefieldEffects(time);
  if(markers.length||battlefieldEffects.length||tankVisualPreview||launcherVisualPreview||airDefenseVisualPreview){
