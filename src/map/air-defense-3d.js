@@ -77,28 +77,36 @@ function create(canvas){
   box(root,-5,0,9.2,39,28,4.2,mats.armorDark);
   box(root,-5,0,11.5,35,25,1.2,mats.armorLight);
   for(var rib=0;rib<5;rib++)box(root,-21+rib*8,-11,12.5,1.3,1.2,2.2,mats.steelDark);
-  // Four exposed missiles on individual open cradles (no tubes or canisters).
-  // Their familiar silver body, pointed nose and compact tail fins are retained.
+  // Four individually mounted exposed missiles. The missile artwork is the
+  // same canvas sprite used by the live battlefield missile-flight renderer.
   var missileParts=[],missileFlights=[];
-  var missileTilt=Math.PI/2-.38;
-  for(var row=0;row<2;row++)for(var col=0;col<2;col++){
-   var x=-14+col*18,y=-7+row*14;
-   var mount=new THREE.Group();mount.position.set(x,y,13.4);mount.rotation.x=missileTilt;root.add(mount);
-   box(mount,0,0,1.0,8.2,7.2,1.8,mats.armorDark);
-   box(mount,-2.15,0,2.2,1.15,1.25,3.2,mats.steelDark);
-   box(mount,2.15,0,2.2,1.15,1.25,3.2,mats.steelDark);
-   box(mount,-2.15,0,4.1,.72,1.45,5.4,mats.armorLight);
-   box(mount,2.15,0,4.1,.72,1.45,5.4,mats.armorLight);
-   box(mount,0,0,2.0,5.2,1.4,1.0,mats.steel);
-   for(var boltSide=-1;boltSide<=1;boltSide+=2)bolt(mount,boltSide*3.35,0,1.8,.34,mats.steel);
-   var missile=new THREE.Group();missile.position.set(x,y,13.7);missile.rotation.x=missileTilt;root.add(missile);
-   cylinder(missile,0,0,5.2,1.12,8.8,mats.missile,16);
-   mesh(missile,coneGeo,mats.steel,0,0,10.8,1.12,2.3,1.12,Math.PI/2,0,0);
-   cylinder(missile,0,0,.8,.82,1.3,mats.missileDark,12);
-   box(missile,-1.35,0,1.5,1.15,.42,1.7,mats.missileDark);
-   box(missile,1.35,0,1.5,1.15,.42,1.7,mats.missileDark);
-   box(missile,0,-1.35,1.5,.42,1.15,1.7,mats.missileDark);
-   box(missile,0,1.35,1.5,.42,1.15,1.7,mats.missileDark);
+  var mountedCanvas=window.DeltaWarMissileSpriteCanvas?window.DeltaWarMissileSpriteCanvas(false):null;
+  var flightCanvas=window.DeltaWarMissileSpriteCanvas?window.DeltaWarMissileSpriteCanvas(true):null;
+  var mountedTexture=mountedCanvas?new THREE.CanvasTexture(mountedCanvas):null;
+  var flightTexture=flightCanvas?new THREE.CanvasTexture(flightCanvas):mountedTexture;
+  if(mountedTexture){mountedTexture.needsUpdate=true;mountedTexture.minFilter=THREE.LinearFilter;mountedTexture.magFilter=THREE.LinearFilter;}
+  if(flightTexture){flightTexture.needsUpdate=true;flightTexture.minFilter=THREE.LinearFilter;flightTexture.magFilter=THREE.LinearFilter;}
+  var mountedMissileMat=mountedTexture?new THREE.MeshBasicMaterial({map:mountedTexture,transparent:true,side:THREE.DoubleSide,depthWrite:false}):mats.missile;
+  var flightMissileMat=flightTexture?new THREE.MeshBasicMaterial({map:flightTexture,transparent:true,side:THREE.DoubleSide,depthWrite:false}):mats.missile;
+  var missilePlaneGeo=new THREE.PlaneGeometry(42,21);
+  var missileSlots=[{x:-5,y:-10,z:17},{x:-5,y:10,z:17},{x:-5,y:-10,z:29},{x:-5,y:10,z:29}];
+  for(var mi=0;mi<4;mi++){
+   var slot=missileSlots[mi],mount=new THREE.Group();
+   mount.position.set(slot.x,slot.y,8.2);root.add(mount);
+   // Independent open steel cradle with visible feet, uprights and saddle clamps.
+   box(mount,0,0,.65,13,7.5,1.3,mats.armorDark);
+   box(mount,-4.8,0,2.1,1.35,2.2,3.8,mats.steelDark);
+   box(mount,4.8,0,2.1,1.35,2.2,3.8,mats.steelDark);
+   box(mount,-4.8,0,4.25,2.1,3.2,.9,mats.steel);
+   box(mount,4.8,0,4.25,2.1,3.2,.9,mats.steel);
+   box(mount,0,0,1.55,5.4,2.2,.8,mats.armorLight);
+   for(var boltSide=-1;boltSide<=1;boltSide+=2)bolt(mount,boltSide*5.7,0,1.45,.28,mats.steel);
+   var missile=new THREE.Mesh(missilePlaneGeo,mountedMissileMat);
+   missile.position.set(slot.x,slot.y,slot.z);
+   // Plane lies in the X/Z screen plane and faces the camera; sprite nose points +X.
+   missile.rotation.x=Math.PI/2;
+   missile.userData.slotIndex=mi;
+   root.add(missile);
    missileParts.push(missile);
   }
   // Side access panels, hinges, handles and status indicators.
@@ -154,8 +162,8 @@ function create(canvas){
    var spent=Math.max(0,Math.min(4,Math.floor(item.launchCount||0)));
    if(spent>model.spent){
     for(var fired=model.spent;fired<spent;fired++){
-     var flight=model.missiles[fired].clone(true),origin=model.missiles[fired].position.clone();
-     flight.position.copy(origin);flight.visible=true;model.root.add(flight);
+     var source=model.missiles[fired],origin=source.position.clone();
+     var flight=new THREE.Mesh(missilePlaneGeo,flightMissileMat);flight.position.copy(origin);flight.rotation.x=Math.PI/2;flight.visible=true;model.root.add(flight);
      model.missileFlights.push({object:flight,origin:origin,start:time||0,duration:950});
     }
    }
@@ -163,7 +171,7 @@ function create(canvas){
    for(var m=0;m<model.missiles.length;m++)model.missiles[m].visible=m>=spent;
    for(var fi=model.missileFlights.length-1;fi>=0;fi--){
     var flightState=model.missileFlights[fi],progress=Math.max(0,Math.min(1,((time||0)-flightState.start)/flightState.duration));
-    flightState.object.position.set(flightState.origin.x,flightState.origin.y-progress*31,flightState.origin.z+progress*13);
+    flightState.object.position.set(flightState.origin.x+progress*36,flightState.origin.y,flightState.origin.z+progress*7);
     flightState.object.visible=progress<1;
     if(progress>=1){model.root.remove(flightState.object);model.missileFlights.splice(fi,1);}
    }
