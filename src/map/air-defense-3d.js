@@ -95,10 +95,11 @@ function create(canvas){
    mount.position.set(slot.x,slot.y,8.2);root.add(mount);
    // Independent open steel cradle with visible feet, uprights and saddle clamps.
    box(mount,0,0,.65,13,7.5,1.3,mats.armorDark);
-   box(mount,-4.8,0,2.1,1.35,2.2,3.8,mats.steelDark);
-   box(mount,4.8,0,2.1,1.35,2.2,3.8,mats.steelDark);
-   box(mount,-4.8,0,4.25,2.1,3.2,.9,mats.steel);
-   box(mount,4.8,0,4.25,2.1,3.2,.9,mats.steel);
+   var uprightHeight=slot.z-8.2-1.6;
+   box(mount,-4.8,0,uprightHeight/2+1,1.35,2.2,uprightHeight,mats.steelDark);
+   box(mount,4.8,0,uprightHeight/2+1,1.35,2.2,uprightHeight,mats.steelDark);
+   box(mount,-4.8,0,uprightHeight+1.2,2.1,3.2,.9,mats.steel);
+   box(mount,4.8,0,uprightHeight+1.2,2.1,3.2,.9,mats.steel);
    box(mount,0,0,1.55,5.4,2.2,.8,mats.armorLight);
    for(var boltSide=-1;boltSide<=1;boltSide+=2)bolt(mount,boltSide*5.7,0,1.45,.28,mats.steel);
    var missile=new THREE.Mesh(missilePlaneGeo,mountedMissileMat);
