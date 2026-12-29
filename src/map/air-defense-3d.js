@@ -12,7 +12,7 @@ function create(canvas){
  renderer.autoClear=true;
  if(renderer.outputEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
  var scene=new THREE.Scene();
- var camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,1200);
+ var camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,4000);
  camera.up.set(0,0,1);
  camera.position.set(0,-240,180);
  camera.lookAt(0,0,0);
@@ -41,7 +41,7 @@ function create(canvas){
  var sphereGeo=new THREE.SphereGeometry(1,8,6);
  var torusGeo=new THREE.TorusGeometry(1,.12,6,20);
  var shadowGeo=new THREE.CircleGeometry(1,32);
- var cache=Object.create(null),cosGround=.6;
+ var cache=Object.create(null),cosGround=.6,renderWidth=0,renderHeight=0;
  function mesh(parent,geo,mat,x,y,z,sx,sy,sz,rx,ry,rz){
   var o=new THREE.Mesh(geo,mat);o.position.set(x||0,y||0,z||0);o.scale.set(sx||1,sy||1,sz||1);
   if(rx)o.rotation.x=rx;if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;
@@ -132,7 +132,7 @@ function create(canvas){
  function render(items,w,h,time){
   if(!w||!h)return;
   var width=Math.max(1,Math.floor(w)),height=Math.max(1,Math.floor(h));
-  if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
+  if(renderWidth!==width||renderHeight!==height){renderer.setSize(width,height,false);renderWidth=width;renderHeight=height;}
   canvas.style.width=w+"px";canvas.style.height=h+"px";
   camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;
   camera.updateProjectionMatrix();
