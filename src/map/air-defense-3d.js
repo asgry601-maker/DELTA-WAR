@@ -35,7 +35,7 @@ function create(canvas){
  function uploadGeometry(data,buffer,attrib,size){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);gl.enableVertexAttribArray(attrib);gl.vertexAttribPointer(attrib,size,gl.FLOAT,false,0,0);}
  function drawGeom(geometry,matrix,baseColor){uploadGeometry(geometry,pos,aPos,3);var cs=new Float32Array(geometry.length);for(var i=0;i<geometry.length/3;i++){cs[i*3]=baseColor[0];cs[i*3+1]=baseColor[1];cs[i*3+2]=baseColor[2];}uploadGeometry(cs,col,aColor,3);gl.uniformMatrix4fv(uModel,false,new Float32Array(matrix));gl.drawArrays(gl.TRIANGLES,0,geometry.length/3);}
  function cube(m,x,y,z,w,d,h,tint){var model=tr(m,x,y,z);model=sc(model,w,d,h);drawGeom(box,model,tint||[1,1,1]);}
- function tube(m,x,y,z,r,h,angle,tint,taper){var model=tr(m,x,y,z);model=rz(model,angle||0);model=rx(model,Math.PI/2);model=sc(model,r*2,r*2,h);drawGeom(taper?cone:cyl,model,tint||[1,1,1]);}
+ function tube(m,x,y,z,r,h,angle,tint,taper){var model=tr(m,x,y,z);model=rz(model,angle||0);model=sc(model,r*2,r*2,h);drawGeom(taper?cone:cyl,model,tint||[1,1,1]);}
  function install(item,time){
   var scale=Math.max(.85,Math.min(2.5,item.scale||1.3)),root=tr(identity(),item.x,item.y,0);root=sc(root,scale,scale,scale);
   // Fixed concrete-and-steel installation foundation.
